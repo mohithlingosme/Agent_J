@@ -1,0 +1,61 @@
+name: CI
+
+# The target machine is Windows 11, and a handful of tests exercise NT-only
+# behaviour (NTFS ACLs, console events), so the runner matches production rather
+# than saving minutes on Ubuntu. GitHub's included compute for a private repo is
+# $12/month (~2,000 Linux minutes, counted at 2x on Windows); a 15-minute run is
+# about 30 billable minutes, which is enough for roughly 30 runs a month. If that
+# becomes tight, the next step is a Linux job for the OS-neutral subset, not a
+# narrower suite.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Secret scan
+        run: python scripts/secret_scan.py
+
+      - name: Test suite
+        shell: pwsh
+        run: |
+          $started = Get-Date
+          python -m pytest --durations=10 2>&1 | Tee-Object -FilePath pytest.out
+          $code = $LASTEXITCODE
+          $elapsed = (Get-Date) - $started
+          $summary = (Select-String -Path pytest.out -Pattern '\d+ (passed|failed|error)' |
+            Select-Object -Last 1).Line
+          "TEST SUMMARY: $summary" | Out-File -Append -FilePath $env:GITHUB_STEP_SUMMARY
+          "DURATION: $($elapsed.ToString('hh\:mm\:ss'))" | Out-File -Append -FilePath $env:GITHUB_STEP_SUMMARY
+          if ($code -ne 0) { exit $code }
+
+      - name: Keep the test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-log
+          path: pytest.out
+          if-no-files-found: ignore
+          retention-days: 7
