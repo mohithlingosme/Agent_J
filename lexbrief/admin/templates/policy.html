@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block content %}
+{% set meanings = {
+     'AI_BUDGET_INR': 'the lifetime allowance, as the engine reads it. 0.0, not "small".',
+     'ALLOW_PAID_AI': 'paid AI of any kind, anywhere in the platform.',
+     'ALLOW_PAID_INFERENCE': 'a paid model call — the thing a slow night tempts you toward.',
+     'ALLOW_PAID_IMAGE_GENERATION': 'a metered image API in place of the local renderer or a free Space.',
+     'ALLOW_PAID_VIDEO_GENERATION': 'rented GPU time to make a video.',
+     'ALLOW_PAID_TTS': 'a commercial voice in place of local Piper.',
+     'ALLOW_PAID_TRANSCRIPTION': 'a metered transcription API in place of local whisper.cpp.',
+     'ALLOW_PAID_RENDERING': 'a hosted render service for SVG cards.',
+     'ALLOW_AUTO_BILLING': 'any charge that could land without a person authorising it.',
+     'ALLOW_CREDIT_PURCHASE': 'buying credits up front, which shows as ₹0 spent today after money left.',
+     'ALLOW_PAID_FALLBACK': 'trying the free route and falling through to a metered one — what most systems call resilience.',
+     'ALLOW_GPU_RENTAL': 'renting a GPU by the minute, which is the same bill under a different name.'
+   } %}
+<div class="page-head">
+  <h1>Cost and network policy</h1>
+  <span class="muted">The rules that make ₹0 a fact rather than an intention. Everything here is a
+    constant in <span class="mono">lexbrief/policy.py</span>, printed as the module returns it — and there
+    is nothing to edit, because a switch that flipped any of it would be a way to spend money.</span>
+</div>
+
+{% if report.error %}
+<section class="card">
+  <p class="badge danger">{{ report.error }}</p>
+  <p class="muted">The policy report could not be read, so the rules below are absent rather than empty. An
+    empty list here would claim the engine enforces nothing.</p>
+</section>
+{% endif %}
+
+<section class="stats">
+  <div class="stat">
+    <span class="label">budget</span>
+    <strong>₹{{ '%.2f' | format(budget_inr) }}</strong>
+    <span class="muted">lifetime, every capability</span>
+  </div>
+  <div class="stat">
+    <span class="label">flags</span>
+    <strong>{{ flags | length }}</strong>
+    <span class="muted">all off, none editable</span>
+  </div>
+  <div class="stat">
+    <span class="label">capabilities</span>
+    <strong>{{ capabilities | length }}</strong>
+    <span class="muted">each with its own host allow-list</span>
+  </div>
+  <div class="stat">
+    <span class="label">blocked hosts</span>
+    <strong>{{ blocked | length }}</strong>
+    <span class="muted">metered, even where nothing reaches them</span>
+  </div>
+  <div class="stat">
+    <span class="label">manual only</span>
+    <strong>{{ manual | length }}</strong>
+    <span class="muted">a person, or nothing</span>
+  </div>
+  <div class="stat accent">
+    <span class="label">when a route is down</span>
+    <strong>{{ outcome or 'unknown' }}</strong>
+    <span class="muted">never a paid fallback</span>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Flags</h2>
+    <span class="badge {{ 'ok' if not flags_editable else 'danger' }}">
+      editable: {{ flags_editable }}</span>
+  </div>
+  <p class="muted">A read-only mapping whose values are all <span class="mono">False</span> except the
+    budget, which is <span class="mono">0.0</span>. Nothing in the codebase reads an environment variable to
+    change one, so there is no <span class="mono">ALLOW_PAID_AI=true</span> that works — not on this machine,
+    not in the scheduled task, not in a test. That is deliberate: the owner's constraint is absolute, and a
+    constraint someone can flip is not a constraint.</p>
+  {% if flags %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Flag</th><th>Value</th><th>What keeping it off makes impossible</th></tr></thead>
+    <tbody>
+    {% for name, value in flags | dictsort %}
+      <tr>
+        <td class="mono">{{ name }}</td>
+        <td><span class="badge {{ 'ok' if value in (False, 0, 0.0) else 'danger' }}">{{ value }}</span></td>
+        <td class="detail">{{ meanings.get(name, '') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>What may be reached, by capability</h2>
+    <a href="{{ url_for('providers_page') }}">provider states</a>
+  </div>
+  <p class="muted">Outbound access is deny by default: <span class="mono">guard_url()</span> raises
+    <span class="mono">PolicyViolation</span> unless the host appears on the list for the capability actually
+    in use. A host that is not listed is not merely discouraged — the socket is never opened.</p>
+  {% if capabilities %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Capability</th><th>Allowed hosts</th><th>Why these</th></tr></thead>
+    <tbody>
+    {% for row in capabilities %}
+      <tr>
+        <td><span class="mono">{{ row.capability }}</span></td>
+        <td class="detail">
+          {% if row.hosts %}
+            {% for host in row.hosts %}<span class="badge run">{{ host }}</span> {% endfor %}
+          {% else %}
+            <span class="badge pending">nothing — no outbound call is permitted</span>
+          {% endif %}
+          {% if row.extra_hosts %}
+          <br><span class="meta">plus, for this run only: {% for host in row.extra_hosts %}{{ host }}{{ ', ' if not loop.last }}{% endfor %}</span>
+          {% endif %}
+        </td>
+        <td class="detail">{{ row.reason }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+  <p class="meta">Loopback hosts, always permitted because they leave no packet:
+    {% for host in loopback %}<span class="mono">{{ host }}</span>{{ ', ' if not loop.last }}{% endfor %}.</p>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Structurally impossible</h2>
+    <span class="muted">blocked even where a list would allow them</span>
+  </div>
+  <p class="muted">These are known to bill per request or to gate on a card. They stay listed even for
+    capabilities that would never reach them, so a future edit to an allow-list cannot accidentally open a
+    paid endpoint — the "paid fallback is impossible" rule, enforced by a blocklist that outranks the
+    allow-list.</p>
+  {% if blocked %}
+  <p>
+    {% for host in blocked %}<span class="badge danger">{{ host }}</span> {% endfor %}
+  </p>
+  {% endif %}
+  <h3>Billing-shaped URLs and credentials</h3>
+  <p class="muted">Independent of host: a URL or a credential field carrying any of these substrings is
+    refused, because a metered route often hides behind an ordinary domain. This is what
+    <span class="mono">billing_shaped()</span> screens before the request is built.</p>
+  <p>{% for marker in billing_markers %}<span class="badge warn mono">{{ marker }}</span> {% endfor %}</p>
+  <h3>Manual-only providers</h3>
+  <p class="muted">Reached by a person in a browser, never by an adapter: the registry refuses to store a
+    route as automatically usable while it is flagged this way, and a check that measured it as free and
+    available is rejected as a <span class="mono">PolicyViolation</span> instead of written.</p>
+  <p>{% for name in manual %}<span class="badge pending mono">{{ name }}</span> {% endfor %}</p>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>What happens when a free route is unavailable</h2>
+  </div>
+  <p class="lead">{{ outcome or 'The report did not say.' }}</p>
+  <p class="muted">A deferral keeps its job: the queue holds it and the next pass tries again, or the
+    owner is handed a ready-to-run package and a written manual step. Nothing in this platform converts a
+    failure into a paid call, and the database carries <span class="mono">CHECK (cost_inr = 0)</span> so a
+    non-zero cost cannot be written even by code that ignores
+    <span class="mono">assert_free()</span>.</p>
+  <p class="muted"><a href="{{ url_for('providers_page') }}">Providers</a> shows which routes each
+    capability actually has, and what measured them.</p>
+</section>
+{% endblock %}

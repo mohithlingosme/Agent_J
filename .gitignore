@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+data/
+# The two trees below hold copies of the live database and hand-written probes. They
+# are working scratch, and an excluded tree is the only thing standing between a probe
+# credential file and a published copy of this one.
+.scratch/
+.sandbox/
+*.db
+*.db-wal
+*.db-shm

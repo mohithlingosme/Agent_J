@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>YouTube agent</h1>
+  <span class="muted">One DeepSeek call makes a weekly outline from published briefs.</span>
+</div>
+
+<section class="card">
+  <h2>New weekly pack</h2>
+  {% if published %}
+  <form method="post" action="{{ url_for('youtube_generate') }}" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <fieldset>
+      <legend>Pick up to four briefs (leave empty for the newest multi-source picks)</legend>
+      {% for brief in published[:20] %}
+      <label class="check">
+        <input type="checkbox" name="brief_id" value="{{ brief.brief_id }}">
+        <span>{{ (brief.published_at or '')[:10] }} · {{ brief.headline }}
+          <span class="muted">{{ brief.source_count or 0 }} source(s)</span></span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <div class="row">
+      <label class="grow">Label (optional)
+        <input type="text" name="label" maxlength="40" placeholder="2026-W45">
+      </label>
+      <button type="submit" class="primary" {{ 'disabled' if active_job else '' }}>Generate pack</button>
+    </div>
+  </form>
+  <p class="muted">
+    Output is a working script outline (hook, chapters, talking points, outro),
+    three titles, description and tags. The 2048-token context keeps it compact;
+    export the Markdown and expand it by hand if needed. One model job at a time.
+  </p>
+  {% else %}
+  <p class="muted">Approve a brief first. YouTube packs only use published briefs.</p>
+  {% endif %}
+</section>
+
+{% if packs %}
+<section class="card">
+  <h2>Recent packs</h2>
+  <table>
+    <thead><tr><th>Week</th><th>Created</th><th>Titles</th><th>Briefs</th><th></th></tr></thead>
+    <tbody>
+    {% for pack in packs %}
+      <tr>
+        <td class="mono">{{ pack.week }}</td>
+        <td class="mono">{{ (pack.created_at or '')[:16].replace('T', ' ') }}</td>
+        <td>{{ (pack.title_options or [''])[0] }}</td>
+        <td>{{ (pack.source_brief_ids or [])|length }}</td>
+        <td><a class="button" href="{{ url_for('youtube_detail', pack_name=pack.pack_name) }}">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<section class="empty"><p>No YouTube packs yet.</p></section>
+{% endif %}
+{% endblock %}

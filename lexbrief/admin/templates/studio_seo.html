@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>SEO studio</h1>
+  <span class="muted">Deterministic on-page findings from the stored records. {{ honest_note }}</span>
+</div>
+
+{% set data = summary.data %}
+{% if not summary.ok %}
+<section class="card"><p class="badge danger">{{ summary.error }}</p></section>
+{% endif %}
+{% if summary.ok %}
+<section class="stats">
+  <div class="stat accent">
+    <span class="label">Records</span>
+    <strong>{{ data.records }}</strong>
+    <span class="muted">{{ data.content_items }} content items · {{ data.missing }} without a record</span>
+  </div>
+  <div class="stat">
+    <span class="label">Average score</span>
+    <strong>{{ data.score_average }}</strong>
+    <span class="muted">{{ data.score_total }} total across stored records</span>
+  </div>
+  <div class="stat {{ 'danger' if data.findings.blockers }}">
+    <span class="label">Blockers</span>
+    <strong>{{ data.findings.blockers }}</strong>
+    <span class="muted">{{ data.findings.warnings }} warnings · {{ data.findings.info }} info</span>
+  </div>
+  <div class="stat">
+    <span class="label">Slug collisions</span>
+    <strong>{{ data.duplicates | length }}</strong>
+    <span class="muted">{{ data.base_url or 'no public origin set' }}</span>
+  </div>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <div class="card-head"><h2>Findings by code</h2><span class="muted">counted across stored records</span></div>
+    {% if data.findings.by_code %}
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Code</th><th>Occurrences</th></tr></thead>
+      <tbody>
+      {% for code, count in data.findings.by_code | dictsort %}
+        <tr><td class="mono">{{ code }}</td><td>{{ count }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="empty">No findings recorded.</p>
+    {% endif %}
+    {% if (data.not_connected or {}).note %}<p class="note">{{ data.not_connected.note }}</p>{% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card-head"><h2>Lowest scores</h2><a href="{{ url_for('studio_seo') }}">clear the pick</a></div>
+    {% if data.lowest %}
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Piece</th><th>Score</th><th>Blockers</th><th>Slug</th></tr></thead>
+      <tbody>
+      {% for row in data.lowest %}
+        <tr>
+          <td><a href="{{ url_for('studio_seo', item=row.item_id) }}">{{ row.title or row.item_id }}</a><br><span class="meta mono">{{ row.item_id }}</span></td>
+          <td><strong>{{ row.score }}</strong></td>
+          <td>{% if row.blockers %}<span class="badge danger">{{ row.blockers }}</span>{% else %}0{% endif %} <span class="meta">{{ row.warnings }} warn</span></td>
+          <td class="mono">{{ row.slug }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="muted">A blank name here is the record's own blank title, not a missing lookup — those pieces have no stored headline to build a slug from.</p>
+    {% else %}
+    <p class="empty">Nothing scored yet.</p>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Duplicate slugs</h2><span class="muted">two pieces at one URL is one piece that will not be found</span></div>
+  {% if data.duplicates %}
+  <ul class="todo-list">
+    {% for group in data.duplicates %}
+    <li class="todo-row">
+      <div class="todo-main">
+        <span class="mono">{{ group.slug }}</span>
+        <span class="meta">{{ group.count }} pieces</span>
+        <p class="meta">
+          {% for owner in group.owners %}
+          <a class="mono" href="{{ url_for('studio_seo', item=owner) }}">{{ owner }}</a>{{ ', ' if not loop.last }}
+          {% endfor %}
+        </p>
+      </div>
+      <span class="badge danger">collision</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No two pieces share a slug.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Near-duplicate pieces</h2><span class="muted">shared focus terms, from the records themselves</span></div>
+  {% if overlaps.ok and overlaps.data %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Piece</th><th>Against</th><th>Shared terms</th><th>Jaccard</th></tr></thead>
+    <tbody>
+    {% for pair in overlaps.data %}
+      <tr>
+        <td><a href="{{ url_for('studio_seo', item=pair.first.item_id) }}">{{ pair.first.title | truncate(60, true) }}</a><br><span class="meta">{{ pair.first.domain }} · {{ pair.first.state }}</span></td>
+        <td><a href="{{ url_for('studio_seo', item=pair.second.item_id) }}">{{ pair.second.title | truncate(60, true) }}</a><br><span class="meta">{{ pair.second.domain }} · {{ pair.second.state }}</span></td>
+        <td class="tags">{{ pair.shared_terms | join(', ') }}</td>
+        <td>{{ pair.jaccard }} <span class="meta">({{ pair.shared }} terms)</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">Two pieces that share most of their terms are one story told twice. This counts overlap; it does not decide which one to keep.</p>
+  {% else %}
+  <p class="empty">{{ overlaps.error or 'No pair shares enough terms to be worth naming.' }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if item %}
+<section class="card">
+  <div class="card-head">
+    <h2>{{ record.data.headline or item }}</h2>
+    <span class="row">
+      <a href="{{ url_for('studio_seo') }}">all records</a>
+      <form method="post" action="{{ url_for('studio_seo_build') }}" class="press-form"
+            data-confirm="Build the SEO record for {{ item }}? A verified backup is taken first. The stored row is rewritten only where the findings differ.">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="item" value="{{ item }}">
+        <button type="submit" class="small">build this record</button>
+      </form>
+      {% if ready_route %}
+      <form method="post" action="{{ url_for('studio_seo_ready') }}" class="press-form"
+            data-confirm="Walk {{ item }} to SEO-ready? {{ ready_route | join(' → ') }} is appended to the piece's state history under {{ admin_id }}, and a backup is taken first.">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="item" value="{{ item }}">
+        <input type="text" name="reason" maxlength="200" placeholder="note (optional)">
+        <button type="submit" class="small">mark SEO ready</button>
+      </form>
+      {% endif %}
+    </span>
+  </div>
+  {% if not state %}
+  <p class="note"><span class="badge danger">no such piece</span> <span class="muted">Nothing named <code>{{ item }}</code> is in <code>content_items</code>, so neither press above can write — the first one answers "no content item" and the second never gets as far as a backup.</span></p>
+  {% elif not ready_route %}
+  <p class="note"><span class="badge {{ 'ok' if state == 'seo_ready' else 'warn' }}">{{ state }}</span> <span class="muted">{% if state == 'seo_ready' %}Already SEO-ready: the module answers <code>already seo_ready</code> and writes nothing, so no button is offered.{% else %}The lifecycle has no strictly-forward run from {{ state }} to seo_ready — a piece that has passed the gate is not walked backwards through it, so no button is offered. <code>scripts\seo.cmd ready --item {{ item }}</code> would answer the same way.{% endif %}</span></p>
+  {% elif ready_route | length > 1 %}
+  <p class="note"><span class="muted">Marking this SEO-ready writes {{ ready_route | length }} state rows — {{ state }} → {{ ready_route | join(' → ') }} — because the lifecycle is only ever walked along edges that exist. {{ admin_id }} is the name on all of them.</span></p>
+  {% endif %}
+  {% if not record.ok %}
+  <p class="badge danger">{{ record.error }}</p>
+  {% elif not record.data %}
+  <p class="empty">This piece has no stored SEO record, so there is nothing to read back.</p>
+  <p class="muted">Building one is a write, and <em>build this record</em> above is that write — the same call <code>scripts\seo.cmd show --item {{ item }} --write</code> makes for this piece alone. <code>scripts\seo.cmd build --write</code> is the one that does every item that lacks a record, which is too wide a sweep for a button. Either way it is never a page load.</p>
+  {% else %}
+  {% set one = record.data %}
+  <p class="scores">
+    <span><strong>{{ one.score }}</strong> score</span>
+    <span><strong>{{ one.counts.blockers }}</strong> blockers</span>
+    <span><strong>{{ one.counts.warnings }}</strong> warnings</span>
+    <span class="muted">measured with {{ one.measured_with }} · stored {{ one.updated_at | moment }}</span>
+  </p>
+  <dl class="facts">
+    <dt>slug</dt><dd class="mono">{{ one.slug }}</dd>
+    <dt>item</dt>
+    <dd class="mono">{{ one.item_id }}
+      <a href="{{ url_for('studio_evidence', item=one.item_id) }}">evidence</a>
+      <a href="{{ url_for('studio_media', item=one.item_id) }}">media</a>
+    </dd>
+    <dt>state</dt><dd><span class="badge {{ one.item_state | badge }}">{{ one.item_state }}</span> <span class="meta">{{ one.domain }}</span></dd>
+    <dt>title tag</dt>
+    <dd>{{ one.title_tag.text }}
+      <span class="badge {{ 'ok' if one.title_tag.within_budget else 'warn' }}">{{ one.title_tag.chars }}/{{ one.title_tag.budget_chars }} chars</span>
+      <span class="meta">{{ one.title_tag.basis }}</span>
+    </dd>
+    <dt>description</dt>
+    <dd>{{ one.meta_description.text }}
+      <span class="badge {{ 'ok' if one.meta_description.within_budget else 'warn' }}">{{ one.meta_description.chars }}/{{ one.meta_description.budget_chars }} chars</span>
+    </dd>
+    <dt>demand</dt><dd><span class="badge {{ one.keyword_data | badge }}">{{ one.keyword_data }}</span></dd>
+    <dt>rank</dt><dd><span class="badge {{ one.ranking_data | badge }}">{{ one.ranking_data }}</span></dd>
+  </dl>
+
+  {% if one.checks %}
+  <h3>Checks</h3>
+  <ul class="todo-list">
+    {% for check in one.checks %}
+    <li class="todo-row">
+      <div class="todo-main">
+        <span class="badge {{ check.severity | badge }}">{{ check.severity }}</span>
+        <span class="mono">{{ check.code }}</span>
+        <p class="detail">{{ check.message }}</p>
+      </div>
+      <span class="meta">{{ check.field }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">The record carries no checks — it was stored before the audit wrote them, or the piece has no text to audit.</p>
+  {% endif %}
+
+  {% if one.focus_terms %}
+  <h3>Focus terms</h3>
+  <p class="tags">
+    {% for term in one.focus_terms %}
+    <span>{{ term.term }} ×{{ term.occurrences }}{% if term.in_headline %} in headline{% endif %}</span>{{ ' · ' if not loop.last }}
+    {% endfor %}
+  </p>
+  <p class="muted">Counted on {{ one.focus_terms[0].measured_on }}: these are occurrences inside this text, never search volume or difficulty.</p>
+  {% endif %}
+
+  <h3>Links and headings</h3>
+  <p class="meta">{{ one.internal_links | length }} internal · {{ one.outbound_links | length }} outbound · {{ one.headings | length }} headings</p>
+  {% if one.outbound_links %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Text</th><th>Target</th><th>From</th></tr></thead>
+    <tbody>
+    {% for link in one.outbound_links[:12] %}
+      <tr><td>{{ link.text | truncate(70, true) }}</td><td class="mono detail">{{ link.url | truncate(80, true) }}</td><td class="meta">{{ link.from }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+
+  <h3>Internal-link candidates</h3>
+  {% if suggestions.data %}
+  <ul class="todo-list">
+    {% for row in suggestions.data %}
+    <li class="todo-row">
+      <div class="todo-main">
+        <a href="{{ url_for('studio_seo', item=row.item_id) }}">{{ row.title | truncate(70, true) }}</a>
+        <p class="detail">{{ row.why }}</p>
+      </div>
+      <span class="meta">{{ row.domain }} · <span class="mono">{{ row.slug }}</span></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">{{ suggestions.error or 'Nothing shares a source article or enough focus terms with this piece.' }}</p>
+  {% endif %}
+
+  {% if base_url %}
+  <p class="muted">Canonical origin for these readings: <code>{{ base_url }}</code>, from <code>LEXBRIEF_PUBLIC_BASE_URL</code>.</p>
+  {% else %}
+  <p class="muted">No public origin is set (<code>LEXBRIEF_PUBLIC_BASE_URL</code>), so slugs are shown as stored paths rather than as URLs anyone could open.</p>
+  {% endif %}
+  <p class="muted">The <em>build this record</em> press measures <code>canonical_present</code> against <code>{{ feed_url }}</code> — <code>LEXBRIEF_FEED_URL</code>, which is what <code>scripts\seo.cmd build --write</code> passes. The origin in the line above is what a page link means; this one is what the stored findings were judged on.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

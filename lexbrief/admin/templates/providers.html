@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Providers</h1>
+  <span class="muted">What this machine is allowed to reach, and what says so. Every state below is a
+    probe's answer, a call's outcome or a declaration written in the catalogue — never a model's guess
+    about what is installed. {{ declared }} routes are declared; the ledger is the row, not this page.</span>
+</div>
+
+<section class="stats">
+  <div class="stat">
+    <span class="label">routes</span>
+    <strong>{{ rows | length }}</strong>
+    <span class="muted">{{ groups | length }} capability groups, {{ declared }} declared</span>
+  </div>
+  <div class="stat">
+    <span class="label">usable now</span>
+    <strong>{{ usable }}</strong>
+    <span class="muted">a check or a real call said so</span>
+  </div>
+  <div class="stat {{ 'danger' if never_checked | length > 4 else '' }}">
+    <span class="label">not checked</span>
+    <strong>{{ never_checked | length }}</strong>
+    <span class="muted">no probe and no call yet</span>
+  </div>
+  <div class="stat">
+    <span class="label">by hand</span>
+    <strong>{{ manual }}</strong>
+    <span class="muted">no automatic route — a person does it, or it is not done</span>
+  </div>
+  <div class="stat">
+    <span class="label">calls</span>
+    <strong>{{ call_total }}</strong>
+    <span class="muted">every attempt the ledger recorded</span>
+  </div>
+  <div class="stat accent">
+    <span class="label">spend</span>
+    <strong>₹{{ '%.2f' | format(budget_inr) }}</strong>
+    <span class="muted">cost_inr is pinned to zero by the schema</span>
+  </div>
+</section>
+
+{% if error %}
+<section class="card">
+  <p class="badge danger">{{ error }}</p>
+  <p class="muted">The registry could not be read, so the tables below are absent rather than empty. An
+    empty table would be a claim about the machine.</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>Controls</h2>
+    <a href="{{ url_for('policy_page') }}">Cost and network policy</a>
+  </div>
+
+  <form method="post" action="{{ url_for('providers_sync') }}" class="stack"
+        data-confirm="Sync the declared catalogue into the providers table? This writes what is declared — it measures nothing and changes no state.">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="row">
+      <button type="submit">Sync catalogue</button>
+      <span class="muted">Adds a row per declared route and updates one whose declaration changed. A row
+        that already matches is left completely alone — its <span class="mono">updated_at</span> is what the
+        model gate ages a refusal against, and re-stamping it on every press would keep a block permanently
+        fresh. A verified backup is taken first, and a failed backup stops the write.</span>
+    </div>
+  </form>
+
+  <form method="post" action="{{ url_for('providers_check') }}" class="stack"
+        data-confirm="Re-probe every route and store what the probes answer? This measures the machine — it reads free RAM and asks the local model server. With the box ticked it also reaches the two public Spaces.">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="check"><input type="checkbox" name="remote" value="yes">
+      <span>Ask the declared public Spaces whether they are running
+        ({{ remote_providers | join(', ') or 'none declared' }} — one unauthenticated GET each,
+        8-second timeout, through the policy guard)</span></label>
+    <div class="row">
+      <button type="submit" class="primary">Re-check every route</button>
+      <span class="muted">Runs as one job. Unticked, no request leaves this machine — and a route whose
+        only open question is remote stays <em>not checked</em> instead of being guessed either way.</span>
+    </div>
+  </form>
+
+  <p class="note">A check is not free of consequence. If free RAM is under the {{ min_free_mb }} MB floor at
+    the moment it runs, the <span class="mono">ollama</span> row is written as
+    <span class="mono">FREE_BUT_QUEUED</span> and the next model call defers. That is the honest reading of
+    the machine at that second, and it expires by itself: the gate re-derives a queued model state with a
+    local-only probe once the row is older than thirty minutes. Pressing Re-check while a scheduled pass is
+    running is the one thing not to do — it measures the machine that pass is working on.</p>
+</section>
+
+{% for group in groups %}
+<section class="card">
+  <div class="card-head">
+    <h2>{{ group.capability }}</h2>
+    <span class="muted">{{ group.providers | length }} route(s)</span>
+  </div>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Route</th><th>State</th><th>What it costs</th><th>Automation</th><th>Quota</th><th>Evidence</th></tr></thead>
+    <tbody>
+    {% for row in group.providers %}
+      {% set cls = 'ok' if row.usable else 'pending' if row.state in ('unchecked', 'MANUAL_BROWSER_REQUIRED') else 'warn' if row.deferred else 'danger' %}
+      <tr>
+        <td>{{ row.label }}<br><span class="meta mono">{{ row.provider_id }}</span></td>
+        <td>
+          <span class="badge {{ cls }}">{{ row.state_label }}</span>
+          <span class="meta">{{ row.meaning }}</span>
+        </td>
+        <td>{{ row.cost_model }}{% if row.manual_only %}<br><span class="meta">manual only</span>{% endif %}</td>
+        <td>{{ row.automation }}</td>
+        <td class="detail">documented: {{ row.quota.documented }}<br>reported: {{ row.quota.reported }}</td>
+        <td class="detail">
+          {{ row.detail or 'no detail recorded' }}
+          {% if row.setup_hint %}<br><span class="meta">to change it: {{ row.setup_hint }}</span>{% endif %}
+          {% if row.licence %}<br><span class="meta">licence: {{ row.licence }}</span>{% endif %}
+          {% if row.last_call %}
+          <br><span class="meta">last call {{ row.last_call.status }} at {{ row.last_call.requested_at | moment }}{{ ' — ' + row.last_call.detail if row.last_call.detail }}</span>
+          {% else %}
+          <br><span class="meta">{{ row.attempts }} calls recorded</span>
+          {% endif %}
+          {% if row.checked_at %}<br><span class="meta">probed {{ row.checked_at | moment }}</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+
+{% if empty and not error %}
+<section class="card">
+  <p class="empty">The providers table is empty: nothing has been synced on this database yet. Press
+    Sync catalogue — that is what <span class="mono">scripts\providers.cmd</span> does on first run.</p>
+</section>
+{% endif %}
+
+{% if problems %}
+<section class="card">
+  <div class="card-head"><h2>Catalogue problems</h2><span class="muted">{{ problems | length }}</span></div>
+  <p class="muted">Raised by <span class="mono">catalogue.validate()</span> — the check that runs in a test,
+    so a row that points at a metered host or reuses an id is caught before an adapter ever trusts it.</p>
+  <ul class="todo-list">
+    {% for problem in problems %}<li class="todo-row"><span class="badge danger">problem</span> <span class="detail">{{ problem }}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>The last {{ calls.data | length if calls.ok else 0 }} calls</h2>
+    <a href="{{ url_for('action_log') }}">action log</a>
+  </div>
+  {% if calls.error %}
+  <p class="badge danger">{{ calls.error }}</p>
+  {% endif %}
+  {% if by_state %}
+  <p class="meta">By state:
+    {% for name, count in by_state.items() %}{{ name }} {{ count }}{{ ', ' if not loop.last }}{% endfor %}
+  </p>
+  {% endif %}
+  {% if never_checked %}
+  <p class="meta">Never probed: {{ never_checked | join(', ') }}.</p>
+  {% endif %}
+  <p class="muted">A genuine call can revise a stored state on its own, which is how a route becomes
+    <span class="mono">FREE_AND_AVAILABLE</span> without anyone pressing Re-check. These are the attempts
+    that did that work. <span class="mono">requested_at</span> is stamped when the outcome is recorded, so
+    a row's time is when the answer was known — the wait itself is the seconds column.</p>
+  {% if calls.data %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Recorded</th><th>Route</th><th>Capability</th><th>Outcome</th><th>Seconds</th><th>Said</th></tr></thead>
+    <tbody>
+    {% for call in calls.data %}
+      <tr>
+        <td class="meta">{{ call.requested_at | moment }}</td>
+        <td><span class="mono">{{ call.provider_id }}</span></td>
+        <td>{{ call.capability }}</td>
+        <td><span class="badge {{ call.status | badge }}">{{ call.status }}</span></td>
+        <td>{{ '%.1f' | format(call.duration_seconds or 0) }}</td>
+        <td class="detail">{{ call.detail }}{% if call.item_id %}<br><span class="meta mono">{{ call.item_id }}</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">No call rows. Nothing has asked a provider to work on this database, which is the
+    normal state of a fresh one — the ledger fills on the first pass, not on a check.</p>
+  {% endif %}
+</section>
+{% endblock %}

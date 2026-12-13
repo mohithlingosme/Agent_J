@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Instagram agent</h1>
+  <span class="muted">One caption call, then locally drawn cards, then one quality review.</span>
+</div>
+
+<section class="card">
+  <h2>New pack</h2>
+  {% if published %}
+  <form method="post" action="{{ url_for('instagram_generate') }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="grow">Published brief
+      <select name="brief_id" required>
+        {% for brief in published %}
+        <option value="{{ brief.brief_id }}" {{ 'selected' if brief.brief_id == selected else '' }}>
+          {{ (brief.published_at or '')[:10] }} · {{ brief.headline }}
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="primary" {{ 'disabled' if active_job else '' }}>Generate pack</button>
+  </form>
+  <p class="muted">
+    DeepSeek writes the caption. The pictures are then drawn on this machine from the brief's
+    own headline, figures and quotes — no internet, no account, ₹0 — as a square feed card, a
+    wide header and a vertical story frame. The model cannot see pixels, so you pick the final
+    image. One model job runs at a time.
+  </p>
+  {% else %}
+  <p class="muted">Approve a brief first. Social packs are only built from published briefs.</p>
+  {% endif %}
+</section>
+
+{% if packs %}
+<section class="pack-grid">
+  {% for pack in packs %}
+  <article class="card pack">
+    <div class="brief-head">
+      <div>
+        <h2><a href="{{ url_for('instagram_detail', brief_id=pack.pack_id.split('/')[0], pack_stamp=pack.pack_id.split('/')[1]) }}">{{ pack.headline or pack.brief_id }}</a></h2>
+        <p class="meta"><span class="mono">{{ pack.pack_id }}</span> · {{ pack.created_at }}</p>
+      </div>
+      <span class="badge {{ 'ok' if pack.status == 'reviewed' else 'warn' }}">{{ pack.status }}</span>
+    </div>
+
+    {% if pack.images %}
+    <div class="thumbs">
+      {% for image in pack.images[:4] %}
+      <img loading="lazy" src="/media/instagram/{{ pack.pack_id }}/images/{{ image.name }}"
+           alt="Generated option {{ image.index }}"
+           class="{{ 'chosen' if pack.chosen and pack.chosen.image == image.name else '' }}">
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No images yet.</p>
+    {% endif %}
+
+    <p class="caption">{{ (pack.caption or '')[:220] }}{% if pack.caption and pack.caption|length > 220 %}…{% endif %}</p>
+
+    {% if pack.review %}
+    <p class="scores">
+      <span>Relevance <strong>{{ pack.review.scores.relevance }}</strong></span>
+      <span>Quality <strong>{{ pack.review.scores.quality }}</strong></span>
+      <span>IG fit <strong>{{ pack.review.scores.instagram_suitability }}</strong></span>
+      <span class="badge {{ 'ok' if pack.review.verdict == 'publish' else 'warn' }}">{{ pack.review.verdict }}</span>
+    </p>
+    {% else %}
+    <p class="muted">Not reviewed yet.</p>
+    {% endif %}
+
+    {% if pack.chosen %}<p class="muted">Chosen: {{ pack.chosen.image }}</p>{% endif %}
+    {% if pack.posted %}
+      <p><span class="badge ok">posted</span> <span class="muted">{{ pack.posted.posted_at }}</span></p>
+    {% elif pack.ready_exists %}
+      <p><span class="badge ok">ready to post</span></p>
+    {% endif %}
+    <a class="button" href="{{ url_for('instagram_detail', brief_id=pack.pack_id.split('/')[0], pack_stamp=pack.pack_id.split('/')[1]) }}">Open pack</a>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="empty"><p>No Instagram packs yet.</p></section>
+{% endif %}
+{% endblock %}

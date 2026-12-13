@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Studio</h1>
+  <span class="muted">The five engines Phases 2-7 built, read back. Opening any page here still writes nothing: a load cannot move a piece, open a connection to a platform, spend a model call or create a row — the publish controls included, which this header reads as defaults rather than seeding. A sweep of every page changes no count anywhere. The <a href="#move">move card</a> below is the one place this screen does write, and only when a button on it is pressed.</span>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Pipeline</h2>
+    <span class="muted">content items by lifecycle state</span>
+  </div>
+  {% if pipeline %}
+  <p class="scores">
+    {% for entry in pipeline %}
+    <span><strong>{{ entry.count }}</strong> <span class="badge {{ entry.state | badge }}">{{ entry.label }}</span></span>
+    {% endfor %}
+  </p>
+  {% elif pipeline_error %}
+  <p class="badge danger">{{ pipeline_error }}</p>
+  {% else %}
+  <p class="empty">No content items yet — the mirror in Phase 2 fills this from stored briefs.</p>
+  {% endif %}
+  <p class="muted">States are the lifecycle's own words, and the edges between them are its own rule: <code>lexbrief\content\lifecycle.py</code>. The move card below lists only what that table allows, and <code>scripts\content.cmd move</code> remains the same call from a console.</p>
+</section>
+
+<section class="card" id="move">
+  <div class="card-head">
+    <h2>Move a piece</h2>
+    <span class="muted">{% if move.found %}{{ move.item_id }}{% else %}{{ pick_items | length }} newest-touched pieces{% endif %}</span>
+  </div>
+  {% if move.error %}
+  <p class="badge danger">{{ move.error }}</p>
+  {% endif %}
+
+  {% if move.found %}
+  <h3>{{ move.title }} <span class="meta mono">{{ move.item_id }}</span></h3>
+  <p>
+    <span class="badge {{ move.state | badge }}">{{ move.label }}</span>
+    <span class="muted">{{ move.meaning }}</span>
+  </p>
+  {% if move.locked %}
+  <p class="note"><span class="badge warn">locked</span> <span class="muted">The store refuses a move of a locked piece unless the caller passes <code>force=True</code> with a reason. This page never does — a lock is the owner's word, and pressing a button is not how it gets lifted. <code>scripts\content.cmd move --force</code> is.</span></p>
+  {% endif %}
+  {% if move.protected %}
+  <p class="note"><span class="badge warn">committed</span> <span class="muted">This state is one the piece has been approved at or published in. Moving out of it changes what the record says about it.</span></p>
+  {% endif %}
+  {% if move.terminal %}
+  <p class="empty">Terminal state: the lifecycle offers no way out of it, and recovery means a new item. Nothing on this page can change that.</p>
+  {% endif %}
+
+  {% if move.targets %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Move to</th><th>What that means</th><th>Reason</th><th></th></tr></thead>
+    <tbody>
+    {% for target in move.targets %}
+      <tr>
+        <td><span class="badge {{ target.state | badge }}">{{ target.label }}</span></td>
+        <td class="detail">{{ target.meaning }}</td>
+        <td>{% if target.reason %}<span class="badge warn">required</span>{% else %}<span class="muted">optional</span>{% endif %}</td>
+        <td>
+          <form method="post" action="{{ url_for('studio_move') }}" class="press-form"
+                {% if target.confirm %}data-confirm="Move {{ move.item_id }} to {{ target.label }}? The state history records it under {{ admin_id }}."{% endif %}>
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="item" value="{{ move.item_id }}">
+            <input type="hidden" name="to_state" value="{{ target.state }}">
+            <input type="text" name="reason" maxlength="200"
+                   placeholder="{{ 'why — written into the state history' if target.reason else 'note (optional)' }}"
+                   {% if target.reason %}required{% endif %}>
+            <button type="submit" {% if target.protected %}class="danger"{% endif %}>move</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">These rows are <code>allowed_next</code> read back — a state the lifecycle will not reach from here has no button, and a POST for one still gets refused by the module rather than by the page.</p>
+  {% elif not move.terminal %}
+  <p class="empty">The lifecycle offers no move out of this state that this build knows, so there is nothing to press.</p>
+  {% endif %}
+
+  {% if move.history %}
+  <h4>State history <span class="muted">newest {{ move.history | length }} of {{ move.history_total }}{% if move.history_error %} · unreadable{% endif %}</span></h4>
+  <ul class="todo-list">
+    {% for row in move.history %}
+    <li class="todo-row">
+      <span class="badge {{ row.from_state | badge }}">{{ row.from_label }}</span>
+      <span class="muted">→</span>
+      <span class="badge {{ row.to_state | badge }}">{{ row.to_label }}</span>
+      <span class="detail">{{ row.reason or '—' }}</span>
+      <span class="meta">{{ row.actor }} · {{ row.created_at | moment }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% elif move.history_error %}
+  <p class="badge danger">{{ move.history_error }}</p>
+  {% endif %}
+  <p class="muted"><a href="{{ url_for('studio') }}">clear the chosen piece</a> · <a href="{{ url_for('studio_evidence', item=move.item_id) }}">its evidence ledger</a>{% if move.has_brief %} · <a href="{{ url_for('cms_report', brief_id=move.brief_id) }}">its report</a>{% endif %}</p>
+  {% endif %}
+
+  {% if pick_error %}
+  <p class="badge danger">{{ pick_error }}</p>
+  {% endif %}
+  {% if pick_items %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Piece</th><th>State</th><th>Domain</th><th></th></tr></thead>
+    <tbody>
+    {% for row in pick_items %}
+      <tr{% if row.chosen %} class="chosen"{% endif %}>
+        <td>{{ row.title }}<br><span class="meta mono">{{ row.item_id }}</span></td>
+        <td>
+          <span class="badge {{ row.state | badge }}">{{ row.label }}</span>
+          {% if row.locked %}<span class="badge warn">locked</span>{% endif %}
+          {% if row.protected %}<span class="badge warn">committed</span>{% endif %}
+        </td>
+        <td>{{ row.domain or '—' }}</td>
+        <td>{% if row.chosen %}<span class="muted">chosen above</span>{% else %}<a href="{{ url_for('studio', move=row.item_id) }}">move this</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">The forty most recently touched pieces, the same list <code>scripts\content.cmd list</code> prints. Archived pieces do not appear unless the lifecycle has moved a piece through them this session.</p>
+  {% elif not move.found %}
+  <p class="empty">No content items, so nothing to move. The Phase 2 mirror writes them from stored briefs: <code>scripts\content.cmd backfill --dry-run</code> says how many it would touch.</p>
+  {% endif %}
+</section>
+
+<section class="grid two">
+  {% for card in cards %}
+  <article class="card">
+    <div class="card-head">
+      <h2><a href="{{ card.href }}">{{ card.name }}</a></h2>
+      <span class="badge {{ card.state }}">{{ 'unreadable' if card.error else 'open' }}</span>
+    </div>
+    {% if card.error %}
+    <p class="badge danger">{{ card.error }}</p>
+    {% else %}
+    <dl class="facts">
+      {% for label, value in card.facts %}
+      <dt>{{ label }}</dt><dd>{{ value }}</dd>
+      {% endfor %}
+    </dl>
+    {% endif %}
+    <p class="muted">{{ card.note }}</p>
+  </article>
+  {% endfor %}
+</section>
+
+<p class="muted">Phase 1 built two more pages before any of those five existed, and they are one press
+away rather than a console: <a href="{{ url_for('providers_page') }}">Providers</a> prints which routes
+answer, from this machine's own probes and nothing else, and
+<a href="{{ url_for('policy_page') }}">Cost and network policy</a> prints the ₹0 and loopback rules as
+the code holds them — a reader, never a form. Both are in the navigation too; the hub links them because
+every number on this screen was produced by a route one of those two pages says something about.</p>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Backups</h2>
+    <span class="muted">the same facts, and the same two presses, as the morning screen</span>
+  </div>
+  {% if backup.available %}
+  <dl class="facts">
+    <dt>copies</dt>
+    <dd>{{ backup.copies }} in the folder · {{ backup.rotating }} under rotation (keep {{ backup.keep }}) · {{ backup.bytes | size }}</dd>
+    <dt>a restore picks</dt>
+    <dd class="mono">{{ backup.picks or 'nothing to pick' }} <span class="muted">({{ backup.newest_age | ago }} old)</span></dd>
+    <dt>behind live</dt>
+    <dd><span class="badge {{ 'ok' if backup.gap >= 0 and backup.gap < 86400 else 'warn' }}">{{ backup.gap | ago }}</span> <span class="muted">what a plain restore would lose</span></dd>
+    <dt>a copy is due</dt>
+    <dd>
+      {% if backup.due_error %}
+      <span class="badge danger">{{ backup.due_error }}</span>
+      {% else %}
+      <span class="badge {{ 'warn' if backup.due else 'ok' }}">{{ 'due now' if backup.due else 'not yet' }}</span>
+      <span class="muted">the newest copy is {{ backup.due_age | ago }} old against a <span class="mono">{{ '%g' | format(backup.due_allowance) }} h</span> allowance{% if backup.due_newest %} ({{ backup.due_newest }}){% endif %}</span>
+      {% endif %}
+    </dd>
+    <dt>last drill</dt>
+    <dd>
+      {% if backup.never %}
+        <span class="badge danger">never drilled</span>
+      {% else %}
+        <span class="badge {{ 'ok' if backup.drilled else 'danger' }}">{{ 'ok' if backup.drilled else 'failed' }}</span>
+        {{ backup.drilled_at | moment }} <span class="muted">({{ backup.drilled_age | ago }} ago)</span>
+      {% endif %}
+    </dd>
+    {% if backup.drilled_reads %}
+    <dt>it read</dt>
+    <dd class="mono">{{ backup.drilled_reads }}</dd>
+    {% endif %}
+    {% if backup.drilled_deltas %}
+    <dt>copy vs live</dt>
+    <dd class="mono">{{ backup.drilled_deltas }}</dd>
+    {% endif %}
+    {% if backup.drilled_refusals %}
+    <dt>it refused</dt>
+    <dd class="muted">{{ backup.drilled_refusals }}</dd>
+    {% endif %}
+    <dt>credential</dt>
+    <dd><span class="badge {{ 'ok' if backup.credential else 'danger' }}">{{ 'present' if backup.credential else 'missing' }}</span> <span class="muted">data\admin\admin.json</span></dd>
+  </dl>
+  {% if backup.drilled_missing %}
+  <p class="note">The drill's own copy was missing tables this build later added: <code>{{ backup.drilled_missing }}</code>. A newer copy has to be drilled before that line can read as a clean restore.</p>
+  {% endif %}
+  <div class="row">
+    <form method="post" action="{{ url_for('restore_drill') }}" class="press-form"
+          data-confirm="Drill {{ backup.picks or 'the copy a plain restore would pick' }}? It is rebuilt into a temporary file and opened by the app; the live database is only ever read. This rewrites data\backups\last_drill.txt.">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="page" value="studio">
+      <button type="submit" class="small">drill the copy above</button>
+    </form>
+    <form method="post" action="{{ url_for('restore_ensure') }}" class="press-form"
+          data-confirm="Take a copy if the newest is past {{ '%g' | format(backup.due_allowance) }} h? Rotation keeps {{ backup.keep }}, so a copy taken now retires the oldest one.">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="page" value="studio">
+      <button type="submit" class="small">take a copy if one is due</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="badge danger">{{ backup.error or 'The backup folder could not be read.' }}</p>
+  <p class="muted">Full picture: <code>scripts\restore.cmd status</code>, and no press until that reads.</p>
+  {% endif %}
+  {% if backup.available %}
+  <p class="muted">Both buttons are those commands: <code>scripts\restore.cmd drill</code> walks the path with a copy, <code>scripts\restore.cmd ensure --apply</code> takes a fresh one when the newest has fallen behind. Neither is the morning screen's <em>Back up the database now</em>, which copies whatever is there and spends a rotation slot doing it. What stays on a console is the swap itself and the credentials: <code>scripts\restore.cmd restore --from &lt;copy&gt; --apply</code>, which refuses while anything holds the live file, and <code>scripts\restore.cmd snapshot --to &lt;folder&gt; --apply</code>.</p>
+  {% endif %}
+</section>
+
+{% if errors %}
+<section class="card">
+  <h2>What could not be read</h2>
+  {% for error in errors %}
+  <p class="badge danger">{{ error }}</p>
+  {% endfor %}
+  <p class="muted">Each studio owns its own numbers. A page that cannot read one says which, and never substitutes a zero for it.</p>
+</section>
+{% endif %}
+{% endblock %}

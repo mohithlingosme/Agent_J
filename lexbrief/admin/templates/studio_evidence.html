@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Evidence ledger</h1>
+  <span class="muted">Every claim the pipeline recorded, with the status the ledger derived for it. Statuses are computed from stored sources — nothing here is a model's opinion about its own text. Loading this page still writes nothing; the two presses on it — re-verify, and record a decision on one claim — are POSTs, and each one is the same call its CLI verb makes.</span>
+</div>
+
+<section class="stats">
+  {% for entry in statuses %}
+  <div class="stat {{ 'danger' if entry.status in ('conflicting', 'requires_human_review') else '' }}">
+    <span class="label">{{ entry.status | replace('_', ' ') }}</span>
+    <strong>{{ entry.count }}</strong>
+    <span class="muted">{{ (entry.count * 100 / entry.of) | round | int }}% of claims</span>
+  </div>
+  {% endfor %}
+  {% if not totals.ok %}
+  <div class="stat danger"><span class="label">ledger</span><strong>unreadable</strong><span class="muted">{{ totals.error }}</span></div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Pieces with claims</h2>
+    <span class="muted">newest touched first · {{ items | length }} shown</span>
+  </div>
+  {% if items_error %}
+  <p class="badge danger">{{ items_error }}</p>
+  {% endif %}
+  {% if items %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Piece</th><th>State</th><th>Domain</th><th>Claims</th><th>Weak</th><th>Report</th><th></th></tr></thead>
+    <tbody>
+    {% for row in items %}
+      <tr>
+        <td><a href="{{ url_for('studio_evidence', item=row.item_id) }}">{{ row.title }}</a><br><span class="meta mono">{{ row.item_id }}</span></td>
+        <td><span class="badge {{ row.state | badge }}">{{ row.state }}</span></td>
+        <td>{{ row.domain }}</td>
+        <td>{{ row.claims }}{% if row.error %} <span class="badge danger">unreadable</span>{% endif %}</td>
+        <td>{% if row.weak %}<span class="badge warn">{{ row.weak }}</span>{% else %}0{% endif %}</td>
+        <td>
+          <form method="post" action="{{ url_for('studio_evidence_verify') }}" class="press-form"
+                data-confirm="Re-verify {{ row.item_id }}? This appends a new verdict row — it never overwrites the stored one.">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="item" value="{{ row.item_id }}">
+            <button type="submit" class="small">re-verify</button>
+          </form>
+        </td>
+        <td class="detail">{{ row.error }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if item %}<p class="muted">Pieces with no recorded claims are the honest case a report already names: the ledger can neither support nor contradict them.</p>{% endif %}
+  <p class="muted">Re-verify is <code>scripts\evidence.cmd report --item &lt;id&gt;</code>: it reads the sources already in the database and stores what the ledger derives from them. No model call, no network, no backup — a report row is append-only and the newest one is what every reader picks up.</p>
+  {% else %}
+  <p class="empty">No content items, so no ledger rows. The backfill in Phase 2 writes claims from stored briefs.</p>
+  {% endif %}
+</section>
+
+{% if item %}
+<section class="card">
+  <div class="card-head">
+    <h2>{{ item }}</h2>
+    <span>
+      <a href="{{ url_for('cms') }}">review queue</a>
+      <a href="{{ url_for('studio_seo', item=item) }}">SEO record</a>
+      <a href="{{ url_for('studio_media', item=item) }}">media</a>
+    </span>
+  </div>
+  {% if detail.summary.error or detail.claims.error %}
+  <p class="badge danger">{{ detail.summary.error }}{{ detail.claims.error }}</p>
+  {% endif %}
+  {% set summary = detail.summary.data %}
+  {% if summary %}
+  <p class="scores">
+    <span><strong>{{ summary.claims }}</strong> claims</span>
+    <span><strong>{{ summary.material }}</strong> material</span>
+    <span><strong>{{ summary.verified }}</strong> verified</span>
+    <span><strong>{{ summary.unverified_material }}</strong> unverified material</span>
+    <span><strong>{{ summary.citations }}</strong> citations</span>
+    <span><strong>{{ summary.links }}</strong> claim↔citation links</span>
+    {% if summary.conflicting %}<span class="badge danger">{{ summary.conflicting }} conflicting</span>{% endif %}
+    {% if summary.requires_human_review %}<span class="badge danger">{{ summary.requires_human_review }} need a human</span>{% endif %}
+  </p>
+  <p class="muted">“Material” excludes only the claims the piece itself marks as uncertain — leaving one of those unverified is honesty, not a gap.</p>
+  {% endif %}
+
+  {% set report = detail.report.data %}
+  {% if report %}
+  <h3>Stored verdict <span class="badge {{ report.verdict | badge }}">{{ report.verdict }}</span> <span class="meta">{{ report.created_at | moment }} · {{ report.report_id }}</span></h3>
+  <p class="row">
+    <form method="post" action="{{ url_for('studio_evidence_verify') }}" class="press-form"
+          data-confirm="Re-verify {{ item }}? A new report row is appended; the one above stays.">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="item" value="{{ item }}">
+      <button type="submit" class="small">re-verify this piece</button>
+    </form>
+    <span class="muted">Appends a row; it cannot change the verdict above.</span>
+  </p>
+  <p class="meta">{{ report.reason }}</p>
+  {% if report.blockers %}
+  <ul class="todo-list">{% for finding in report.blockers %}<li class="todo-row"><span class="badge danger">{{ finding.kind }}</span> <span class="detail">{{ finding.message or finding.text }}</span> <span class="meta">{{ finding.origin }}</span></li>{% endfor %}</ul>
+  {% endif %}
+  {% if report.warnings %}
+  <ul class="todo-list">{% for finding in report.warnings %}<li class="todo-row"><span class="badge warn">{{ finding.kind }}</span> <span class="detail">{{ finding.message or finding.text }}</span> <span class="meta">{{ finding.origin }}</span></li>{% endfor %}</ul>
+  {% endif %}
+  {% if report.identifiers %}
+  <p class="meta">Identifiers: {{ report.identifiers.total | default(0, true) }} found · {{ (report.identifiers.status_counts or {}).grounded | default(0, true) }} grounded · {{ (report.identifiers.counts or {}) | tojson }}</p>
+  {% endif %}
+  {% if report.brief_id %}
+  <p class="muted"><a href="{{ url_for('cms_report', brief_id=report.brief_id) }}">Full report as markdown</a> — that page recomputes; the block above is the stored row.</p>
+  {% endif %}
+  {% else %}
+  <p class="empty">No verification report stored for this piece yet. <code>scripts\evidence.cmd report --item {{ item }}</code> writes one, and so does the press in the row above in the pieces table.</p>
+  {% endif %}
+
+  {% set weak = detail.weak.data or [] %}
+  {% if weak %}
+  <h3>Claims that need standing behind</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Claim</th><th>Kind</th><th>Status</th><th>Confidence</th><th>Why the ledger says so</th></tr></thead>
+    <tbody>
+    {% for claim in weak %}
+      <tr>
+        <td>{{ claim.text }}</td>
+        <td>{{ claim.kind }}</td>
+        <td><span class="badge {{ claim.status | badge }}">{{ claim.status | replace('_', ' ') }}</span></td>
+        <td>{{ claim.confidence }}</td>
+        <td class="detail">{{ claim.rationale }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">Every one of these is also a row in the full table below, where the decision form sits. They are not repeated here: two forms for one claim is two ways to press the wrong one.</p>
+  {% endif %}
+
+  {% set claims = detail.claims.data or [] %}
+  {% if claims %}
+  <h3>All {{ claims | length }} claims</h3>
+
+  <details>
+    <summary>What each status means, and what recording one does</summary>
+    <dl class="facts">
+      {% for entry in status_guide %}
+      <dt>{{ entry.status | replace('_', ' ') }}</dt><dd>{{ entry.meaning }}</dd>
+      {% endfor %}
+    </dl>
+    <p class="muted">The full text of these rules is the module docstring of <code>lexbrief\evidence\ledger.py</code>; the sentences above are that, shortened to what a decision needs. Two things the ledger protects and this page does not override: a claim is only as strong as the check behind it, so pressing <em>verified</em> does not make one — it records your word, and a recompute then reports the claim as held rather than re-derived. And every press here takes a verified backup first, because a manual status overwrites a derivation.</p>
+  </details>
+
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Kind</th><th>Status</th><th>Claim</th><th>Updated</th><th>Decide</th></tr></thead>
+    <tbody>
+    {% for claim in claims %}
+      <tr>
+        <td>{{ claim.kind }}</td>
+        <td>
+          <span class="badge {{ claim.status | badge }}">{{ claim.status | replace('_', ' ') }}</span>
+          {% if claim.owner_marked %}<span class="badge run">your word</span>{% endif %}
+        </td>
+        <td>{{ claim.text }}<br><span class="meta mono">{{ claim.claim_id }}</span></td>
+        <td class="meta">{{ claim.updated_at | moment }}</td>
+        <td>
+          <details>
+            <summary>{{ 'change' if not claim.owner_marked else 'change again' }}</summary>
+            <form method="post" action="{{ url_for('studio_evidence_claim') }}" class="press-form"
+                  data-confirm="Record {{ claim.claim_id }} as {{ claim.status | replace('_',' ') }}? A backup is taken first, and the ledger stops re-deriving this claim.">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input type="hidden" name="item" value="{{ item }}">
+              <input type="hidden" name="claim" value="{{ claim.claim_id }}">
+              <select name="status">
+                {% for entry in status_guide %}
+                <option value="{{ entry.status }}"{% if entry.status == claim.current_status %} selected{% endif %}>{{ entry.status | replace('_', ' ') }}</option>
+                {% endfor %}
+              </select>
+              <input type="text" name="reason" maxlength="200" placeholder="why — written into the rationale" required>
+              <button type="submit" class="small">record</button>
+            </form>
+          </details>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">The form is inside a closed block on purpose: the row is a fact you are reading, and the press is a decision you are making, and only one of those should happen by accident. <code>scripts\evidence.cmd status &lt;claim&gt; --set &lt;status&gt; --reason "..."</code> is the same call from a console.</p>
+  {% endif %}
+
+  {% set citations = detail.citations.data or [] %}
+  {% if citations %}
+  <h3>Citations these claims point at</h3>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Publisher</th><th>Title</th><th>Verified</th><th>Quote</th></tr></thead>
+    <tbody>
+    {% for row in citations %}
+      <tr>
+        <td>{{ row.publisher or row.domain }}</td>
+        <td>{{ row.title }}<br><span class="meta mono">{{ row.url | truncate(70, true) }}</span></td>
+        <td><span class="badge {{ row.verification_status | badge }}">{{ row.verification_status }}</span></td>
+        <td class="detail">{{ row.quote | truncate(160, true) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

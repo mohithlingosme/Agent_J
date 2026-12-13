@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Review queue</h1>
+  <span class="muted">{{ pending|length }} pending · approve publishes and deploys · reject deletes</span>
+</div>
+
+{% if not pending %}
+<section class="empty">
+  <h2>Nothing waiting</h2>
+  <p>New briefs stay private here until you approve them.</p>
+</section>
+{% endif %}
+
+{% for brief in pending %}
+<article class="card brief">
+  <div class="brief-head">
+    <div>
+      <h2>{{ brief.headline or 'Untitled brief' }}</h2>
+      <p class="meta">
+        <span class="mono">{{ brief.brief_id }}</span> ·
+        {{ brief.event_id }} ·
+        {{ brief.domain or 'news' }} ·
+        {{ (brief.created_at or '')[:16].replace('T', ' ') }} UTC ·
+        {{ brief.source_count or brief.article_count or 0 }} source(s)
+      </p>
+    </div>
+    <span class="badge pending">pending</span>
+  </div>
+
+  <p class="lead">{{ brief.lead }}</p>
+
+  {% set check = brief.verification %}
+  <p class="meta">
+    {% if check %}
+      <span class="badge {{ 'ok' if check.ready_for_approval else ('danger' if check.blockers else 'warn') }}">
+        {% if check.ready_for_approval %}verification clear{% elif check.blockers %}verification blocked{% else %}verification: override needed{% endif %}
+      </span>
+      {{ check.reason }}
+      <a href="{{ url_for('cms_report', brief_id=brief.brief_id) }}">full report</a>
+    {% else %}
+      <span class="badge pending">not verified yet</span>
+      Approval will run the check first; a brief it does not clear needs a written override reason.
+    {% endif %}
+  </p>
+
+  {% if brief.why_it_matters %}
+  <p><strong>Why it matters.</strong> {{ brief.why_it_matters }}</p>
+  {% endif %}
+
+  {% if brief.key_points %}
+  <ul class="points">
+    {% for point in brief.key_points %}<li>{{ point }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <details>
+    <summary>Full draft and sources</summary>
+    {% for paragraph in brief.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    {% if brief.sources %}
+    <ul class="sources">
+      {% for source in brief.sources %}
+      <li>
+        <a href="{{ source.url }}" target="_blank" rel="noreferrer noopener">{{ source.title or source.url }}</a>
+        <span class="muted">{{ source.source }} · {{ (source.published_at or '')[:10] }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </details>
+
+  <div class="actions">
+    <form method="post" action="{{ url_for('cms_approve', brief_id=brief.brief_id) }}"
+          data-confirm="Publish {{ brief.brief_id }}? This exports the brief and runs the deploy command.">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="text" name="override_reason" maxlength="200"
+             placeholder="Override reason (only needed if verification says no)">
+      <button type="submit" class="primary">Approve &amp; publish</button>
+    </form>
+    <form method="post" action="{{ url_for('cms_verify', brief_id=brief.brief_id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit">Run verification</button>
+    </form>
+    <form method="post" action="{{ url_for('cms_reject', brief_id=brief.brief_id) }}"
+          class="reject-form"
+          data-confirm="Reject {{ brief.brief_id }}? The brief and all its files are deleted permanently.">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="text" name="reason" maxlength="200" placeholder="Reason (optional)">
+      <button type="submit" class="danger">Reject &amp; delete</button>
+    </form>
+  </div>
+</article>
+{% endfor %}
+
+{% if published %}
+<section class="card">
+  <h2>Recently published</h2>
+  <table>
+    <thead><tr><th>Published</th><th>Brief</th><th>Headline</th></tr></thead>
+    <tbody>
+    {% for brief in published %}
+      <tr>
+        <td class="mono">{{ (brief.published_at or '')[:16].replace('T', ' ') }}</td>
+        <td class="mono">{{ brief.brief_id }}</td>
+        <td>{{ brief.headline }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

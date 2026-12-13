@@ -1,0 +1,438 @@
+:root {
+  --ink: #17222e;
+  --muted: #66737f;
+  --line: #dfe4e8;
+  --paper: #f6f4ef;
+  --card: #ffffff;
+  --accent: #146c63;
+  --accent-ink: #ffffff;
+  --amber: #9a5b00;
+  --red: #a3282c;
+  --ok: #1d6b3a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 0.86em; }
+.muted { color: var(--muted); }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 28px;
+  background: var(--ink);
+  color: #f2f4f5;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.brand { font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  border-radius: 7px;
+  background: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.topbar nav { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+.topbar nav a {
+  color: #c8d1d8;
+  padding: 6px 11px;
+  border-radius: 6px;
+}
+.topbar nav a:hover { background: #26343f; text-decoration: none; }
+.topbar nav a.active { background: #33434f; color: #ffffff; }
+.who { display: flex; align-items: center; gap: 12px; color: #c8d1d8; }
+.who form { margin: 0; }
+.link-button {
+  background: none;
+  border: 0;
+  color: #c8d1d8;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 28px 60px; }
+footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px 32px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+h1 { font-size: 26px; margin: 0; letter-spacing: -0.02em; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+h3 { font-size: 14px; margin: 18px 0 6px; }
+p { margin: 8px 0; }
+
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.flash {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-left: 4px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 7px;
+  margin-bottom: 16px;
+}
+.flash.error { border-left-color: var(--red); }
+.flash.warn { border-left-color: var(--amber); }
+.flash.info { border-left-color: #2f5f8f; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat.accent { border-top: 3px solid var(--accent); }
+.stat.danger { border-top: 3px solid var(--red); }
+.morning-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stat .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+.stat .stat-time { font-size: 18px; }
+.stat .muted, .notification-note, .facts dd { overflow-wrap: anywhere; }
+.table-scroll { overflow-x: auto; }
+.stat strong { font-size: 24px; font-weight: 600; overflow-wrap: anywhere; }
+
+.grid.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 10px 6px;
+}
+td { padding: 8px 10px; border-bottom: 1px solid #eef0f2; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.detail { color: var(--muted); max-width: 340px; }
+
+.facts { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: #eef0f2;
+  color: #4a545d;
+  text-transform: lowercase;
+}
+.badge.ok { background: #e2f2e8; color: var(--ok); }
+.badge.warn { background: #fbeed8; color: var(--amber); }
+.badge.run { background: #e3edf9; color: #22507d; }
+.badge.pending { background: #f1eadb; color: #6b5422; }
+.badge.danger { background: #f8e2e2; color: var(--red); }
+
+.nav-badge {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 6px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pending-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #fbf3e2;
+  border: 1px solid #ecd9b0;
+  border-left: 4px solid var(--amber);
+  border-radius: 9px;
+  padding: 14px 18px;
+  margin-bottom: 8px;
+}
+.pending-banner strong { font-size: 16px; display: block; }
+.notification-note { margin: 0 0 18px; font-size: 12.5px; }
+
+.ram-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #fbeaea;
+  border: 1px solid #ecc6c6;
+  border-left: 4px solid var(--red);
+  border-radius: 9px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+}
+.ram-banner strong { font-size: 16px; display: block; color: var(--red); }
+
+.todo-list { list-style: none; margin: 0; padding: 0; }
+.todo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eef0f2;
+}
+.todo-row:last-child { border-bottom: 0; }
+.todo-row form { margin: 0; flex-shrink: 0; }
+.todo-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.todo-main a { font-weight: 600; overflow-wrap: anywhere; }
+.todo-main .meta { font-size: 12px; }
+/* A profile diff is a row of buttons beside a block of CLI-shaped text, so it stands from the top
+   rather than centre-line like a one-line task row, and keeps its two buttons in a column. */
+.diff-row { align-items: flex-start; }
+.diff-row .press { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+/* The diff a press just answered, marked so the owner finds it again in the queue it stays in. */
+.diff-row.decided { border-left: 3px solid var(--accent); padding-left: 10px; }
+
+button, .button {
+  display: inline-block;
+  border: 1px solid var(--line);
+  background: #f3f5f6;
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 7px 13px;
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover, .button:hover { background: #e9edef; text-decoration: none; }
+button.primary, .button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.primary:hover, .button.primary:hover { background: #0f5a53; }
+button.danger { border-color: #e3b6b6; background: #fff5f5; color: var(--red); }
+button.danger:hover { background: #fbe6e6; }
+button.small { padding: 3px 9px; font-size: 12px; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+input[type="text"], input[type="password"], select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd2d8;
+  border-radius: 7px;
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+}
+input:focus, select:focus, button:focus, .button:focus {
+  outline: 2px solid #8fc7c0;
+  outline-offset: 1px;
+}
+label { display: block; color: #3d4852; font-size: 13.5px; }
+.stack { display: grid; gap: 12px; }
+.row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.grow { flex: 1; min-width: 220px; }
+
+.login-card {
+  max-width: 380px;
+  margin: 8vh auto 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 28px 30px;
+}
+.login-card h1 { font-size: 22px; margin-bottom: 6px; }
+.login-card form { margin-top: 18px; }
+
+.empty {
+  background: var(--card);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 22px;
+  margin-bottom: 16px;
+}
+
+.brief-head { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+.brief-head h2 { margin-bottom: 4px; }
+.meta { color: var(--muted); font-size: 12.5px; margin: 0; }
+.lead { font-size: 16px; }
+.points li { margin: 3px 0; }
+details summary { cursor: pointer; color: var(--accent); margin: 10px 0 4px; }
+.sources { padding-left: 18px; }
+.sources li { margin: 5px 0; }
+.sources .muted { margin-left: 8px; }
+
+.actions { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; margin-top: 16px; }
+.reject-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.reject-form input { width: 200px; }
+
+/* Press forms that sit inside a table row, acting on that row. The panel-wide
+   ``input[type=text] { width: 100% }`` is right on a login card and wrong in a cell: it stretches
+   the column until the table scrolls sideways on an 8 GB laptop's window. Fixed widths here, so a
+   control stays beside the fact it changes. */
+.press-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0; }
+.press-form input[type="text"] { width: 220px; }
+.press-form select { width: auto; }
+tr.chosen td { background: #f1faf7; }
+
+.pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+.pack-grid .pack { margin: 0; }
+.thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+.thumbs img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 2px solid transparent;
+}
+.thumbs img.chosen { border-color: var(--accent); }
+
+/* One fixed preview inside a table cell, for the media library. It has to be a class: this
+   panel's Content-Security-Policy is ``style-src 'self'``, which refuses a ``style=`` attribute,
+   so an inline size would silently render a full-size PNG in the middle of a row. */
+.thumb {
+  width: 92px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+  border: 2px solid var(--line);
+  background: #fbfbfa;
+}
+.thumb.selected { border-color: var(--accent); }
+
+.steps { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+button.copied { border-color: var(--accent); color: var(--ok); background: #e2f2e8; }
+.caption { white-space: pre-wrap; }
+.tags { color: var(--accent); font-size: 13px; }
+.scores { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.scores strong { font-size: 15px; }
+
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.image-grid figure {
+  margin: 0;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  padding: 8px;
+  background: #fbfbfa;
+}
+.image-grid figure.chosen { border-color: var(--accent); }
+.image-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; }
+.image-grid figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  font-size: 12.5px;
+}
+.note {
+  background: #fbf7ec;
+  border-left: 3px solid var(--amber);
+  padding: 8px 12px;
+  font-size: 12.5px;
+  border-radius: 0 6px 6px 0;
+}
+.danger-zone {
+  border-color: #ecd0d0;
+  display: flex;
+  justify-content: flex-end;
+}
+/* A ship or package report, kept in the monospaced shape the CLI prints so the same words line up
+   in both places. Scrolls sideways rather than wrapping, because a misaligned column is the whole
+   point of the table. */
+.report {
+  background: #f6f8f9;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  white-space: pre;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 0; }
+legend { color: var(--muted); font-size: 12.5px; padding: 0 6px; }
+.check { display: flex; gap: 8px; align-items: start; padding: 4px 0; }
+.check input { margin-top: 4px; }
+.titles li, .chapter li { margin: 4px 0; }
+.chapter { border-top: 1px solid #eef0f2; padding-top: 10px; margin-top: 12px; }
+.chapter:first-of-type { border-top: 0; margin-top: 0; }
+
+@media (max-width: 720px) {
+  .topbar { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
+  .topbar nav { flex-basis: 100%; order: 3; }
+  .who { margin-left: auto; }
+  .wrap { padding: 18px 16px 48px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.two { grid-template-columns: minmax(0, 1fr); }
+  .todo-row { flex-wrap: wrap; }
+  .todo-main { flex: 1; min-width: 180px; }
+  .thumbs { grid-template-columns: repeat(2, 1fr); }
+}

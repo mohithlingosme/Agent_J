@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Media library</h1>
+  <span class="muted">Cards drawn on this machine and rights rows for the ones that were not. Nothing here renders a new image: drawing spends the renderer, so it stays a CLI action. What the presses below do write are three owner decisions — which card fills a slot, what the rights answer is, and whether a row still matches its file.</span>
+</div>
+
+{% set data = summary.data %}
+{% if not summary.ok %}
+<section class="card"><p class="badge danger">{{ summary.error }}</p></section>
+{% endif %}
+{% if summary.ok %}
+<section class="stats">
+  <div class="stat accent">
+    <span class="label">Assets</span>
+    <strong>{{ data.assets }}</strong>
+    <span class="muted">{{ data.bytes | size }} · {{ data.items_with_assets }} piece{{ '' if data.items_with_assets == 1 else 's' }} · {{ data.unassigned }} unassigned</span>
+  </div>
+  <div class="stat">
+    <span class="label">Selected</span>
+    <strong>{{ data.selected }}</strong>
+    <span class="muted">{{ data.selected_roles | length }} filled slots</span>
+  </div>
+  <div class="stat {{ 'danger' if data.needs_rights_review_count }}">
+    <span class="label">Rights to review</span>
+    <strong>{{ data.needs_rights_review_count }}</strong>
+    <span class="muted">{{ data.unreviewed }} not marked reviewed</span>
+  </div>
+  <div class="stat {{ '' if (probe.data or {}).available else 'danger' }}">
+    <span class="label">Local renderer</span>
+    <strong class="stat-time">{{ 'available' if (probe.data or {}).available else 'unavailable' }}</strong>
+    <span class="muted">{{ (probe.data or {}).free_mb | default('?', true) }} MB free of {{ (probe.data or {}).min_free_mb | default('?', true) }} needed</span>
+  </div>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <div class="card-head"><h2>By status, kind and role</h2></div>
+    {% for heading, tally in (('status', data.by_status), ('kind', data.by_kind), ('role', data.by_role), ('provider', data.by_provider)) %}
+    <p class="scores">
+      <span class="muted">{{ heading }}</span>
+      {% for name, count in (tally or {}) | dictsort %}
+      <span><strong>{{ count }}</strong> <span class="badge {{ name | badge }}">{{ name }}</span></span>
+      {% endfor %}
+    </p>
+    {% endfor %}
+    {% if data.without_live_item %}
+    <p class="note">{{ data.without_live_item }} asset row(s) point at a piece that no longer exists. They are counted and never deleted by a page load.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card-head"><h2>The renderer's own answer</h2><span class="meta">{{ (probe.data or {}).checked_at | moment }}</span></div>
+    {% if probe.ok %}
+    <dl class="facts">
+      <dt>engine</dt><dd class="mono">{{ probe.data.engine }}</dd>
+      <dt>renderer</dt><dd><span class="badge {{ 'ok' if probe.data.available else 'danger' }}">{{ probe.data.renderer }}</span></dd>
+      <dt>detail</dt><dd class="detail">{{ probe.data.detail or probe.data.reason }}</dd>
+      <dt>free RAM</dt><dd>{{ probe.data.free_mb }} MB of {{ probe.data.min_free_mb }} MB floor</dd>
+      <dt>cost</dt><dd>₹{{ probe.data.cost_inr }} — drawn locally, by headless Chromium already installed</dd>
+    </dl>
+    {% else %}
+    <p class="badge danger">{{ probe.error }}</p>
+    {% endif %}
+    <p class="muted">Draw with <code>scripts\creative.cmd make --item &lt;item_id&gt; --apply</code> — dry-run without <code>--apply</code>. The card is refused, not faked, when the RAM floor is not met.</p>
+  </article>
+</section>
+
+{% if item %}
+<section class="card">
+  <div class="card-head">
+    <h2>Filtered to <span class="mono">{{ item }}</span></h2>
+    <span class="row">
+      <a href="{{ url_for('studio_media') }}">show all</a>
+      <form method="post" action="{{ url_for('studio_media_open') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="item" value="{{ item }}">
+        <button type="submit" class="small">Open folder</button>
+      </form>
+    </span>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>Assets</h2>
+    <span class="row">
+      <span class="muted">{{ (assets.data or []) | length }} shown{% if item %} for {{ item }}{% endif %} · {{ media_root }}</span>
+      <form method="post" action="{{ url_for('studio_media_verify') }}" class="press-form"
+            data-confirm="Re-measure {% if item %}every row of {{ item }}{% else %}every row in the library{% endif %} against the files on disk? A row whose file drifted is corrected to the new measurement and keeps the old hash in its detail. Nothing is deleted, moved or re-drawn, and a verified backup is taken first.">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% if item %}<input type="hidden" name="item" value="{{ item }}">{% endif %}
+        <button type="submit" class="small">re-check the rows</button>
+      </form>
+    </span>
+  </div>
+  {% if not assets.ok %}
+  <p class="badge danger">{{ assets.error }}</p>
+  {% elif assets.data %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Card</th><th>Piece</th><th>Role</th><th>Provider</th><th>Status</th><th>Rights</th><th>Notes</th><th></th></tr></thead>
+    <tbody>
+    {% for asset in assets.data %}
+      <tr>
+        <td>
+          {% if asset.file_exists and asset.kind in ('png', 'jpg', 'jpeg', 'webp', 'gif') %}
+          <img class="thumb {{ 'selected' if asset.selected }}" src="{{ url_for('studio_media_file', asset_id=asset.asset_id) }}" alt="{{ asset.role }} card for {{ asset.item_id }}">
+          {% else %}
+          <span class="badge pending">no file</span>
+          {% endif %}
+          <span class="meta mono">{{ asset.width }}×{{ asset.height }} · {{ asset.bytes | size }}</span>
+        </td>
+        <td>
+          <a class="mono" href="{{ url_for('studio_evidence', item=asset.item_id) }}">{{ asset.item_id }}</a>
+          {% if asset.selected %}<br><span class="badge ok">selected</span>{% endif %}
+        </td>
+        <td>{{ asset.role }}<br><span class="meta mono">{{ asset.model or asset.kind }}</span></td>
+        <td>{{ asset.provider }}<br><span class="badge {{ asset.provider_state | badge }}">{{ asset.provider_state }}</span></td>
+        <td><span class="badge {{ asset.status | badge }}">{{ asset.status }}</span><br><span class="meta">{{ asset.updated_at | moment }}</span></td>
+        <td>
+          {% if asset.rights_reviewed %}<span class="badge ok">reviewed</span>{% else %}<span class="badge warn">to review</span>{% endif %}
+          <p class="detail">{{ asset.licence | truncate(90, true) }}</p>
+          {% if asset.rights_reviewed %}
+          <form method="post" action="{{ url_for('studio_media_licence') }}" class="press-form"
+                data-confirm="Withdraw the rights review on {{ asset.asset_id }}? The licence text stays on the row — only the flag moves back.">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="asset" value="{{ asset.asset_id }}">
+            {% if asset.item_id %}<input type="hidden" name="item" value="{{ asset.item_id }}">{% endif %}
+            <input type="hidden" name="unmark" value="1">
+            <button type="submit" class="small">withdraw review</button>
+          </form>
+          {% endif %}
+        </td>
+        <td class="detail">
+          {{ asset.error }}
+          {% if asset.detail.alt %}<p class="meta">{{ asset.detail.alt | truncate(120, true) }}</p>{% endif %}
+        </td>
+        <td>
+          {% if asset.selected %}
+          <span class="badge ok">chosen</span>
+          {% elif asset.status == 'ready' and asset.file_exists %}
+          <form method="post" action="{{ url_for('studio_media_select') }}" class="press-form"
+                data-confirm="Select {{ asset.asset_id }} as the {{ asset.role }} card for {{ asset.item_id }}? Whatever else holds that slot is deselected, and a verified backup is taken first.">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="asset" value="{{ asset.asset_id }}">
+            <input type="hidden" name="item" value="{{ asset.item_id }}">
+            <input type="text" name="reason" maxlength="200" placeholder="why this one (optional)">
+            <button type="submit" class="small">select</button>
+          </form>
+          {% else %}
+          <span class="muted">{{ 'the file is gone — re-draw it' if asset.status == 'ready' else 'not selectable while ' ~ asset.status }}</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if not item %}
+  <p class="muted">Click a piece id to filter this page to it. A card is selectable only while it is <code>ready</code> and its file is on disk — <code>select_asset</code> refuses anything else, because a selection is what a ready pack reads. Rights go in the list below, and the same two writes are <code>scripts\creative.cmd select --asset &lt;ast_…&gt;</code> and <code>scripts\creative.cmd review --asset &lt;ast_…&gt; --licence "…"</code>.</p>
+  {% endif %}
+  {% else %}
+  <p class="empty">{{ 'No assets recorded for this piece.' if item else 'No assets in the library yet.' }}</p>
+  {% endif %}
+</section>
+
+{% if data.needs_rights_review %}
+<section class="card">
+  <div class="card-head"><h2>Waiting on a rights decision</h2><span class="muted">{{ data.needs_rights_review | length }} of {{ data.needs_rights_review_count }} listed — the newest ready rows</span></div>
+  <ul class="todo-list">
+    {% for asset in data.needs_rights_review %}
+    <li class="todo-row">
+      <div class="todo-main">
+        <span class="mono">{{ asset.asset_id }}</span>
+        <span class="meta">{{ asset.provider }} · {{ asset.role }} · <a href="{{ url_for('studio_media', item=asset.item_id) }}">{{ asset.item_id }}</a></span>
+        <p class="detail">{{ asset.licence or 'no licence recorded' }}{% if asset.attribution %} — {{ asset.attribution }}{% endif %}</p>
+        <form method="post" action="{{ url_for('studio_media_licence') }}" class="press-form"
+              data-confirm="Record a rights decision for {{ asset.asset_id }}? The licence text is stored as your word, the audit log carries {{ admin_id }} as the name, and a verified backup is taken first.">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="asset" value="{{ asset.asset_id }}">
+          {% if asset.item_id %}<input type="hidden" name="item" value="{{ asset.item_id }}">{% endif %}
+          <input type="text" name="licence" maxlength="200" placeholder="licence, as the source states it">
+          <input type="text" name="licence_url" maxlength="300" placeholder="where it says so (optional)">
+          <input type="text" name="attribution" maxlength="300" placeholder="credit line (optional)">
+          <button type="submit" class="small">mark reviewed</button>
+        </form>
+      </div>
+      <span class="badge warn">unreviewed</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="muted">An empty box is left alone rather than cleared: a review that states nothing still settles the flag, and the row then reads as <em>the source never said</em> instead of inventing a licence name. Only ready rows appear here — a deferred or failed attempt has no file to have rights in.</p>
+</section>
+{% endif %}
+{% endblock %}

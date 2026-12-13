@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="login-card">
+  <h1>LexBrief admin</h1>
+  <p class="muted">Single super-admin access. Local machine only.</p>
+  <p class="meta">This machine's clock reads {{ machine_clock }}. Authenticator codes come from
+     that clock, so if it is wrong every correct code is refused.</p>
+
+  {% if clock_moved %}
+  <div class="flash warn">
+    A stored lockout was ignored rather than enforced. It still asked for
+    {% if clock_moved >= 7200 %}about {{ clock_moved // 3600 }} hours
+    {% else %}{{ (clock_moved // 60) + 1 }} minute(s){% endif %} -- longer than this
+    panel's {{ lock_minutes }}-minute lock can produce, so the clock moved while it was waiting
+    instead of there being more failed attempts. Correct the clock
+    (<code>docs\RUNBOOK.md</code>); the record is replaced by the next failed sign-in.
+  </div>
+  {% endif %}
+
+  {% if locked_for %}
+  <div class="flash error">
+    Too many failed attempts. Try again in {{ (locked_for // 60) + 1 }} minute(s).
+  </div>
+  {% endif %}
+
+  {% if not admin_configured %}
+    {% if credential_problem %}
+  <div class="flash error">
+    An admin account exists on this machine but cannot be used: <code>data\admin\admin.json</code>
+    {{ credential_problem }}. <strong>Do not run setup</strong> -- it writes a new admin id and a new
+    authenticator secret, which would leave the code in your app useless. Repair or restore that
+    file; <code>scripts\admin.cmd status</code> says the same thing in words.
+  </div>
+    {% else %}
+  <div class="flash warn">
+    No admin is configured yet. Run <code>scripts\admin.cmd setup</code> in the
+    project folder, then reload this page.
+  </div>
+    {% endif %}
+  {% else %}
+  <form method="post" action="{{ url_for('login') }}" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Admin ID
+      <input type="text" name="admin_id" autocomplete="username" required maxlength="64">
+    </label>
+    <label>Password
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    {% if totp_enabled %}
+    <label>Authenticator code
+      <input type="text" name="totp" inputmode="numeric" pattern="[0-9]{6}"
+             autocomplete="one-time-code" maxlength="6" required>
+    </label>
+    {% endif %}
+    <button type="submit" class="primary">Sign in</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

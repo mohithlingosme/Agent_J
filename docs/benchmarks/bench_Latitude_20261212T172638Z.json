@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-12T17:26:38+00:00",
+  "started_at": "2026-12-12T17:22:50+00:00",
+  "host": {
+    "hostname": "Latitude",
+    "system": "Windows",
+    "release": "10",
+    "version": "10.0.22631",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "cpu_count": 4
+  },
+  "ollama": {
+    "base_url": "http://localhost:11434",
+    "model": "deepseek-r1:latest",
+    "reachable": true,
+    "version": "0.40.18",
+    "installed_models": [
+      "deepseek-r1:latest"
+    ],
+    "model_installed": true,
+    "error": null
+  },
+  "settings": {
+    "model": "deepseek-r1:latest",
+    "base_url": "http://localhost:11434",
+    "num_predict": 256,
+    "temperature": 0.0,
+    "timeout_seconds": 1800.0,
+    "min_free_ram_mb": 1500,
+    "keep_loaded": false,
+    "ram_floor_mb": 1500
+  },
+  "prompt": {
+    "path": "C:\\LexBrief\\lexbrief\\bench_prompt.txt",
+    "chars": 1623,
+    "estimated_tokens": 405
+  },
+  "memory_before_run": {
+    "platform": "windows",
+    "total_mb": 8073.1,
+    "available_mb": 5087.6,
+    "used_percent": 36
+  },
+  "cases": [
+    {
+      "num_ctx": 8192,
+      "status": "ok",
+      "memory_before": {
+        "platform": "windows",
+        "total_mb": 8073.1,
+        "available_mb": 4604.9,
+        "used_percent": 42
+      },
+      "memory_monitor": {
+        "samples": 854,
+        "start_available_mb": 4604.9,
+        "min_available_mb": 0.4,
+        "max_used_percent": 99,
+        "end_available_mb": 2966.2
+      },
+      "memory_after": {
+        "platform": "windows",
+        "total_mb": 8073.1,
+        "available_mb": 3017.5,
+        "used_percent": 62
+      },
+      "load_seconds": 37.544,
+      "prompt_eval_seconds": 41.666,
+      "eval_seconds": 140.244,
+      "total_seconds": 220.222,
+      "wall_seconds": 222.764,
+      "prompt_tokens": 365,
+      "generated_tokens": 256,
+      "tokens_per_second": 1.825,
+      "content_chars": 0,
+      "thinking_chars": 1179,
+      "done_reason": "length"
+    }
+  ],
+  "recommendation": {
+    "num_ctx": null,
+    "safe": false,
+    "observed_num_ctx": 8192,
+    "observed_tokens_per_second": 1.825,
+    "observed_min_available_mb": 0.4,
+    "ram_floor_mb": 1500,
+    "reason": "no context kept free RAM above the floor; do not schedule AI until memory is freed or the target is upgraded"
+  }
+}

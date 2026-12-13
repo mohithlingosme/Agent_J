@@ -1,0 +1,58 @@
+LEXBRIEF WINDOWS DESKTOP APP — DELIVERY AND VERIFICATION
+
+Deliverables
+  C:\LexBrief\LexBrief.exe (28 KB native Windows launcher)
+  C:\Users\mohit\OneDrive\Desktop\LexBrief.lnk
+  Source: scripts\LexBriefDesktop.cs
+  Local lifecycle: scripts\desktop_app.py and lexbrief\admin\desktop.py
+  Rebuild: scripts\build_desktop.cmd
+  Screenshot: docs\desktop-launcher-preview.png
+
+The EXE uses the existing C:\LexBrief installation and .venv. It opens the
+protected dashboard in the default browser; it does not bundle Python, Ollama
+or an embedded browser. Do not move the EXE away from its installation folder.
+It is unsigned and uses the installed Windows .NET Framework.
+
+First use
+1. Double-click the LexBrief desktop shortcut.
+2. Select Create admin. Enter your own admin ID and password in the visible local
+   console. Save the TOTP secret to your authenticator before closing the console.
+3. The launcher starts the local panel and opens its login page. Sign in to
+   manage existing briefs, approvals/rejections, social packs, jobs, logs and
+   backups. No account, password or TOTP secret was created on your behalf.
+4. Window X minimizes to tray. Open the tray menu to reopen or Quit. Quitting
+   waits for work owned by this panel; an externally started panel is left alone.
+
+Verified
+- C#5 compilation succeeded with the installed Windows compiler.
+- EXE --diagnose returned 0; CMD rebuild also succeeded.
+- Desktop shortcut target and working directory point to C:\LexBrief.
+- Native first-run UI inspected: Open dashboard disabled, Create admin enabled.
+- Titlebar close leaves the launcher alive in the tray; another launch restores
+  the existing window and the duplicate exits 0.
+- Native Quit button closes the launcher. No production admin was configured.
+- 279 regression tests passed, including seven new desktop lifecycle tests.
+- Real sandbox HTTP checks cover login redirect, CSP, hostile Host rejection,
+  owned startup, existing-panel attachment, detach without stopping the owner,
+  EOF shutdown, job drain ordering, non-overwriting setup and redirect refusal.
+- Windows port-reuse issue found during testing was fixed with exclusive bind.
+
+Build environment
+PowerShell script execution is disabled on this PC. Policy was not changed.
+The EXE was compiled directly, and the CMD builder was verified. The optional
+PowerShell builder remains available for machines that already permit scripts.
+The shortcut was created through the standard Windows shortcut API.
+
+Remaining user/external steps
+There is no permanent super-admin account yet; the user must complete Create
+admin. The prior live Instagram pack is still image_failed. Perchance previously
+required an anti-bot challenge. After signing in, resolve that in its visible
+browser and explicitly request regeneration/selection from the Instagram pack
+page. No bypass, automatic posting, alternate production image source, public
+listener, firewall change or remote connection has been added.
+
+Verification limits
+The native GUI was exercised in first-run mode, not using real user credentials.
+Authenticated server lifecycle was tested against sandbox accounts. No production
+brief was approved, rejected or posted during desktop-app verification. No live
+Perchance generation or model-quality check is claimed.

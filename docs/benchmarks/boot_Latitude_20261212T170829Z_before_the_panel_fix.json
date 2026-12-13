@@ -1,0 +1,204 @@
+{
+  "measured_at": "2026-12-12T17:08:29+00:00",
+  "host": {
+    "total_mb": 8073.1,
+    "free_mb_before": 4641.1,
+    "cpus": 4,
+    "platform": "windows",
+    "available_mb": 4632.6,
+    "used_percent": 42,
+    "hostname": "Latitude",
+    "system": "Windows",
+    "release": "10",
+    "version": "10.0.22631",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "cpu_count": 4,
+    "free_mb_after": 4619.7
+  },
+  "copy": {
+    "seconds": 0.399,
+    "bytes": 37240832
+  },
+  "commands": {
+    "python -c pass": {
+      "command": "-X utf8 -c pass",
+      "runs": 3,
+      "seconds_fastest": 0.106,
+      "seconds_median": 0.106,
+      "seconds_slowest": 0.108,
+      "free_mb_dropped_median": 1.1,
+      "exit_codes": [
+        0
+      ],
+      "last_line": ""
+    },
+    "import lexbrief": {
+      "command": "-X utf8 -c import lexbrief",
+      "runs": 3,
+      "seconds_fastest": 0.104,
+      "seconds_median": 0.104,
+      "seconds_slowest": 0.112,
+      "free_mb_dropped_median": 2.5,
+      "exit_codes": [
+        0
+      ],
+      "last_line": ""
+    },
+    "import lexbrief.orchestrator": {
+      "command": "-X utf8 -c import lexbrief.orchestrator",
+      "runs": 3,
+      "seconds_fastest": 1.214,
+      "seconds_median": 1.263,
+      "seconds_slowest": 1.268,
+      "free_mb_dropped_median": 36.5,
+      "exit_codes": [
+        0
+      ],
+      "last_line": ""
+    },
+    "lexbrief --show-config": {
+      "command": "-X utf8 -m lexbrief --show-config",
+      "runs": 3,
+      "seconds_fastest": 0.204,
+      "seconds_median": 0.204,
+      "seconds_slowest": 0.214,
+      "free_mb_dropped_median": 1.8,
+      "exit_codes": [
+        0
+      ],
+      "last_line": "}"
+    }
+  },
+  "in_process": {
+    "import lexbrief": {
+      "seconds": 0.002,
+      "free_mb_before": 4620.2,
+      "free_mb_after": 4620.2,
+      "free_mb_dropped": 0.0,
+      "working_set_mb": 12.8,
+      "working_set_grew_mb": 0.0
+    },
+    "import lexbrief.admin.panel": {
+      "seconds": 1.21,
+      "free_mb_before": 4625.5,
+      "free_mb_after": 4591.2,
+      "free_mb_dropped": 34.3,
+      "working_set_mb": 43.2,
+      "working_set_grew_mb": 30.4
+    },
+    "import requests": {
+      "seconds": 0.694,
+      "free_mb_before": 4624.7,
+      "free_mb_after": 4608.2,
+      "free_mb_dropped": 16.5,
+      "working_set_mb": 27.4,
+      "working_set_grew_mb": 14.6
+    },
+    "import lexbrief.orchestrator": {
+      "seconds": 1.011,
+      "free_mb_before": 4627.3,
+      "free_mb_after": 4607.4,
+      "free_mb_dropped": 19.9,
+      "working_set_mb": 38.1,
+      "working_set_grew_mb": 25.5
+    },
+    "import bs4": {
+      "seconds": 0.203,
+      "free_mb_before": 4635.5,
+      "free_mb_after": 4616.4,
+      "free_mb_dropped": 19.1,
+      "working_set_mb": 22.9,
+      "working_set_grew_mb": 10.1
+    }
+  },
+  "import_breakdown": [
+    {
+      "module": "lexbrief.orchestrator",
+      "cumulative_ms": 1441.0
+    },
+    {
+      "module": "lexbrief.ai",
+      "cumulative_ms": 846.5
+    },
+    {
+      "module": "lexbrief.ai.client",
+      "cumulative_ms": 846.5
+    },
+    {
+      "module": "lexbrief.ai.client",
+      "cumulative_ms": 845.3
+    },
+    {
+      "module": "requests",
+      "cumulative_ms": 839.6
+    },
+    {
+      "module": "requests.api",
+      "cumulative_ms": 512.1
+    },
+    {
+      "module": "requests.sessions",
+      "cumulative_ms": 510.9
+    },
+    {
+      "module": "requests.adapters",
+      "cumulative_ms": 509.7
+    },
+    {
+      "module": "lexbrief.scraper.controller",
+      "cumulative_ms": 322.5
+    },
+    {
+      "module": "lexbrief.scraper.extract",
+      "cumulative_ms": 211.7
+    },
+    {
+      "module": "urllib3",
+      "cumulative_ms": 211.4
+    },
+    {
+      "module": "bs4",
+      "cumulative_ms": 207.3
+    }
+  ],
+  "database": {
+    "size_mb": 35.52,
+    "connect_and_query_seconds": {
+      "fastest": 0.006,
+      "median": 0.009
+    },
+    "quick_check_seconds": 0.065,
+    "quick_check": "ok",
+    "tables_with_rows": {
+      "agent_runs": 47,
+      "articles": 2847,
+      "briefs": 34,
+      "citations": 91,
+      "content_items": 36,
+      "content_states": 38,
+      "content_versions": 36,
+      "event_sources": 2847,
+      "events": 2571,
+      "evidence_claims": 496,
+      "evidence_links": 546,
+      "jobs": 38,
+      "media_assets": 5,
+      "meta": 1,
+      "provider_calls": 47,
+      "providers": 16,
+      "publish_controls": 6,
+      "runs": 141,
+      "seo_records": 36,
+      "verification_reports": 3
+    }
+  },
+  "panel": {
+    "boot_seconds": null,
+    "error": "URLError: <urlopen error timed out>",
+    "request_ms_median": null,
+    "request_ms_slowest": null,
+    "port": 8794
+  },
+  "disk_free_mb": 165496.5
+}

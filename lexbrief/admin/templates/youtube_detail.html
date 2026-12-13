@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>YouTube pack {{ pack.week }}</h1>
+  <span class="muted">{{ pack.created_at }} · {{ pack.model }} · {{ pack.prompt_version }}</span>
+</div>
+
+<p>
+  <a href="{{ url_for('youtube_page') }}">← All packs</a> ·
+  <a href="{{ url_for('youtube_download', pack_name=pack.pack_name) }}">Download script.md</a>
+</p>
+
+<section class="card steps">
+  <span class="badge ok">script outline</span>
+  <span class="badge ok">{{ (pack.title_options or [])|length }} titles</span>
+  <span class="badge ok">{{ (pack.chapters or [])|length }} chapters</span>
+  <span class="badge ok">{{ (pack.tags or [])|length }} tags</span>
+  <span class="badge ok">{{ pack.status }}</span>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Ready to record</h2>
+    <span class="badge {{ 'ok' if pack.ready_exists else 'pending' }}">{{ 'ready' if pack.ready_exists else 'not packed' }}</span>
+  </div>
+  <p class="muted">A clean folder with <code>script.md</code>, <code>titles.txt</code>,
+    <code>description.txt</code>, <code>tags.txt</code> and <code>thumbnail.txt</code>.
+    Record from the script and copy the metadata by hand — nothing is uploaded.</p>
+  <p class="mono">{{ pack.ready_dir if pack.ready_exists else pack.directory }}</p>
+  <div class="actions">
+    <form method="post" action="{{ url_for('youtube_open_folder', pack_name=pack.pack_name) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit" class="primary">Open folder</button>
+    </form>
+    <form method="post" action="{{ url_for('youtube_ready', pack_name=pack.pack_name) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit">Rebuild folder</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Title options</h2>
+  <ol class="titles">
+    {% for title in pack.title_options %}<li>{{ title }}</li>{% endfor %}
+  </ol>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>Hook</h2>
+    <p>{{ pack.hook }}</p>
+    <h2>Outro</h2>
+    <p>{{ pack.outro }}</p>
+  </article>
+  <article class="card">
+    <div class="card-head">
+      <h2>Description</h2>
+      <button type="button" class="small" data-copy="#yt-description"
+              title="Copy the description and tags">Copy description</button>
+    </div>
+    <div id="yt-description">
+      <p class="caption">{{ pack.description }}</p>
+      <p class="tags">{{ (pack.tags or [])|join(', ') }}</p>
+    </div>
+    <h3>Thumbnail idea</h3>
+    <p class="muted">{{ pack.thumbnail_idea }}</p>
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Script outline</h2>
+    <button type="button" class="small" data-copy="#yt-outline"
+            title="Copy the hook, chapters and outro">Copy outline</button>
+  </div>
+  <div id="yt-outline">
+    <p>{{ pack.hook }}</p>
+    {% for chapter in pack.chapters %}
+    <div class="chapter">
+      <h3>Chapter {{ loop.index }} — {{ chapter.title }}</h3>
+      <ul class="points">
+        {% for point in chapter.talking_points %}<li>{{ point }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+    <p>{{ pack.outro }}</p>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Source briefs</h2>
+  <ul class="sources">
+    {% for brief_id in pack.source_brief_ids %}
+    <li><span class="mono">{{ brief_id }}</span>
+      {% if pack.source_headlines and pack.source_headlines[loop.index0] %}
+      — {{ pack.source_headlines[loop.index0] }}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="muted">Deleting or rejecting a source brief also removes this pack.</p>
+</section>
+
+<section class="card danger-zone">
+  <form method="post" action="{{ url_for('youtube_delete', pack_name=pack.pack_name) }}"
+        data-confirm="Delete this YouTube pack?">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" class="danger">Delete pack</button>
+  </form>
+</section>
+{% endblock %}

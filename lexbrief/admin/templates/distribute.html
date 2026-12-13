@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Channels</h1>
+  <span class="muted">Nothing leaves this machine unless you press it. The pause holds every send;
+    opting a channel in only decides whether a schedule may press it.</span>
+</div>
+
+{% if view.paused %}
+<section class="pending-banner">
+  <div>
+    <strong>Master pause is ON — no channel can send.</strong>
+    <span class="muted">
+      {% if state.reason %}“{{ state.reason }}” · {% endif %}held by {{ state.actor or 'unknown' }}
+      {% if state.changed_at %}since {{ state.changed_at[:19] }}{% endif %}
+    </span>
+  </div>
+  <a class="button" href="#master-pause">Pause controls</a>
+</section>
+{% endif %}
+
+<section class="grid two">
+  <article class="card" id="master-pause">
+    <div class="card-head">
+      <h2>Master pause</h2>
+      <span class="badge {{ 'warn' if view.paused else 'ok' }}">{{ 'ON' if view.paused else 'off' }}</span>
+    </div>
+    <p class="muted">{{ state.summary }}</p>
+    {% if state.paused %}
+      <dl class="facts">
+        <dt>Held by</dt><dd>{{ state.actor or 'unknown' }}</dd>
+        <dt>Since</dt><dd class="mono">{{ state.changed_at or 'unknown' }}</dd>
+        <dt>Reason</dt><dd>{{ state.reason or 'none given' }}</dd>
+      </dl>
+    {% endif %}
+    {% if state.blocked_platforms %}
+      <p class="meta">Held right now: {{ state.blocked_platforms|join(', ') }}.</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('distribute_pause') }}" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="brief_id" value="{{ brief_id }}">
+      <label>Channel
+        <select name="platform">
+          <option value="">every channel (master)</option>
+          {% for name in platform_names %}
+          <option value="{{ name }}">{{ name }} only</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Reason <span class="muted">(written to the audit log and the control row)</span>
+        <input type="text" name="reason" maxlength="400" placeholder="e.g. holiday, nothing goes out tonight">
+      </label>
+      <div class="row">
+        <button type="submit" {% if view.paused %}disabled{% endif %}>Hold publishing</button>
+        <span class="muted">A held channel still builds its files; it only stops the send.</span>
+      </div>
+    </form>
+    <form method="post" action="{{ url_for('distribute_resume') }}" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Reason for releasing <span class="muted">(optional)</span>
+        <input type="text" name="reason" maxlength="400" placeholder="e.g. back to normal">
+      </label>
+      <div class="row">
+        <button type="submit" class="primary" {% if not view.paused %}disabled{% endif %}>
+          Release every channel
+        </button>
+        <span class="muted">Releasing does not send anything. It makes the next press possible.</span>
+      </div>
+    </form>
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <h2>Publication ledger</h2>
+      <a href="{{ url_for('distribute_page', platform='', state='') }}">Clear filters</a>
+    </div>
+    <section class="stats">
+      <div class="stat">
+        <span class="label">Rows</span>
+        <strong>{{ ledger.total }}</strong>
+      </div>
+      <div class="stat accent">
+        <span class="label">Out</span>
+        <strong>{{ ledger.out }}</strong>
+        <span class="muted">published or marked posted</span>
+      </div>
+      <div class="stat">
+        <span class="label">Held</span>
+        <strong>{{ ledger.held }}</strong>
+        <span class="muted">pause, credential, dependency</span>
+      </div>
+      <div class="stat {{ 'danger' if ledger.failed else '' }}">
+        <span class="label">Failed</span>
+        <strong>{{ ledger.failed }}</strong>
+      </div>
+      <div class="stat">
+        <span class="label">Checked</span>
+        <strong>{{ ledger.verified }}</strong>
+        <span class="muted">a file measured here or a page read back</span>
+      </div>
+      <div class="stat">
+        <span class="label">Cost</span>
+        <strong>₹0.00</strong>
+        <span class="muted">every row is pinned to zero</span>
+      </div>
+    </section>
+    <p class="meta">By state:
+      {% if ledger.by_state %}
+        {% for name, count in ledger.by_state.items() %}{{ name }} {{ count }}{{ ', ' if not loop.last }}{% endfor %}
+      {% else %}nothing recorded yet{% endif %}
+    </p>
+    <p class="meta">This month, by this machine:
+      {% set sent = [] %}
+      {% for name, count in view.monthly_outbound.items() %}{% if count %}{% if sent.append(name ~ ' ' ~ count) %}{% endif %}{% endif %}{% endfor %}
+      {{ sent|join(', ') if sent else 'nothing has gone out' }}
+      <span class="muted">— our own count, not a provider's meter.</span>
+    </p>
+    <p class="muted">{{ state.automatic_note }}</p>
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Channels</h2>
+    <span class="muted">{{ view.configured }}/{{ view.total }} configured ·
+      {{ view.can_act }}/{{ view.total }} able to act unattended</span>
+  </div>
+  <div class="table-scroll">
+  <table>
+    <thead>
+      <tr><th>Channel</th><th>Ready</th><th>Unattended</th><th>Rows</th><th>Outstanding</th><th>What this means</th></tr>
+    </thead>
+    <tbody>
+    {% for channel in view.channels %}
+      <tr>
+        <td><strong>{{ channel.platform }}</strong>
+          {% if channel.depends_on %}<span class="meta">needs {{ channel.depends_on }}</span>{% endif %}
+          {% if channel.manual_only %}<span class="meta">manual route</span>{% endif %}
+        </td>
+        <td><span class="badge {{ 'ok' if channel.ready else 'warn' }}">{{ 'yes' if channel.ready else 'no' }}</span></td>
+        <td>
+          <span class="badge {{ 'warn' if state.platforms[channel.platform].automatic else '' }}">
+            {{ 'on' if state.platforms[channel.platform].automatic else 'off' }}
+          </span>
+          {% if state.platforms[channel.platform].blocked %}<span class="badge danger">held</span>{% endif %}
+        </td>
+        <td>{{ channel.rows or 0 }}</td>
+        <td>{{ channel.outstanding or 0 }}</td>
+        <td class="detail">{{ channel.summary }}
+          {% if channel.setup_steps %}
+          <details>
+            <summary>How to finish setup</summary>
+            <ul class="points">
+              {% for step in channel.setup_steps %}<li class="mono">{{ step }}</li>{% endfor %}
+            </ul>
+          </details>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if view.manual_channels %}
+  <p class="note">Manual by design: {{ view.manual_channels|join(', ') }}. A press from you ships
+    them; a schedule never will, because the provider catalogue declares those routes untrustworthy
+    alone.</p>
+  {% endif %}
+
+  <h3>Per-channel controls</h3>
+  <div class="stack">
+  {% for channel in view.channels %}
+    {% set held = state.platforms[channel.platform] %}
+    <fieldset>
+      <legend>{{ channel.platform }}</legend>
+      <p class="meta">
+        {% if held.paused %}Held on its own row since {{ held.changed_at[:19] }} by {{ held.actor }}
+          {% if held.reason %}· “{{ held.reason }}”{% endif %}
+        {% elif view.paused %}Held only by the master pause — releasing the master frees it.{% endif %}
+        {% if held.automatic %}Unattended allowed, decided by {{ held.actor }}
+          {{ held.changed_at[:19] }}{% if held.reason %} · “{{ held.reason }}”{% endif %}.{% endif %}
+      </p>
+      <div class="row">
+        <form method="post" action="{{ url_for('distribute_pause', brief=brief_id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="platform" value="{{ channel.platform }}">
+          <input type="hidden" name="reason" value="held from the panel">
+          <button type="submit" class="small" {% if held.paused %}disabled{% endif %}>Hold this channel</button>
+        </form>
+        <form method="post" action="{{ url_for('distribute_resume', brief=brief_id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="platform" value="{{ channel.platform }}">
+          <input type="hidden" name="reason" value="released from the panel">
+          <button type="submit" class="small" {% if not held.paused %}disabled{% endif %}>Release it</button>
+        </form>
+        <form method="post" action="{{ url_for('distribute_auto', brief=brief_id) }}" class="reject-form">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="platform" value="{{ channel.platform }}">
+          {% if held.automatic %}
+          <input type="hidden" name="action" value="off">
+          <button type="submit" class="small">Stop unattended publishing</button>
+          {% else %}
+          <input type="hidden" name="action" value="on">
+          <input type="text" name="reason" maxlength="400" placeholder="why a schedule may press it">
+          <label class="check"><input type="checkbox" name="i_understand" value="yes">
+            <span>I understand a schedule will post without asking me first</span></label>
+          <button type="submit" class="small">Allow unattended</button>
+          {% endif %}
+        </form>
+      </div>
+    </fieldset>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Publication rows</h2>
+    <form method="get" action="{{ url_for('distribute_page') }}" class="row">
+      <input type="hidden" name="brief" value="{{ brief_id }}">
+      <label>Channel
+        <select name="platform">
+          <option value="">all</option>
+          {% for name in platform_names %}
+          <option value="{{ name }}" {% if request.args.get('platform') == name %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>State
+        <select name="state">
+          <option value="">any</option>
+          {% for name in state_names %}
+          <option value="{{ name }}" {% if request.args.get('state') == name %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="out" value="1"
+        {% if request.args.get('out') == '1' %}checked{% endif %}>
+        <span>out only</span></label>
+      <button type="submit" class="small">Filter</button>
+    </form>
+  </div>
+  {% if rows %}
+  <div class="table-scroll">
+  <table>
+    <thead>
+      <tr><th>Channel</th><th>State</th><th>Brief</th><th>Attempts</th><th>Checked</th><th>Address / last word</th><th>Owner action</th></tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td><strong>{{ row.platform }}</strong></td>
+        <td>
+          <span class="badge {{ 'ok' if row.is_out else ('danger' if row.state == 'failed' else ('warn' if row.is_held else 'pending')) }}">
+            {{ row.state }}
+          </span>
+          <span class="meta">{{ row.state_meaning }}</span>
+        </td>
+        <td class="mono">
+          {% if row.brief_id %}<a href="{{ url_for('distribute_page', brief=row.brief_id) }}">{{ row.brief_id }}</a>{% else %}—{% endif %}
+        </td>
+        <td>{{ row.attempts }}</td>
+        <td>{{ 'yes' if row.verified_flag else 'no' }}</td>
+        <td class="detail">
+          {% if row.url %}<a href="{{ row.url }}" rel="noreferrer noopener" target="_blank">{{ row.url }}</a>
+          {% elif row.external_id %}<span class="mono">{{ row.external_id }}</span>{% else %}<span class="muted">no address recorded</span>{% endif %}
+          {% if row.error %}<span class="meta">{{ row.error }}</span>{% endif %}
+          <span class="meta">{{ row.updated_at[:19] }}{% if row.published_at %} · out {{ row.published_at[:19] }}{% endif %}</span>
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('distribute_mark_posted', platform=row.platform, brief_id=row.brief_id) }}" class="reject-form">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="text" name="url" placeholder="post address (optional)" value="{{ row.url }}" maxlength="500">
+            <input type="text" name="note" placeholder="note for the ledger (optional)" maxlength="400">
+            <label class="check"><input type="checkbox" name="force" value="yes">
+              <span>replace</span></label>
+            <button type="submit" class="small">Mark as posted</button>
+          </form>
+          {% if row.package_path %}
+          <form method="post" action="{{ url_for('distribute_open_folder', platform=row.platform, brief_id=row.brief_id) }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button type="submit" class="small">Open folder</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">“Mark as posted” writes <code>marked_posted</code> — your word, not a check this
+    build made — and leaves <em>checked</em> false in the ledger. A row the platform already answered
+    for is not overwritten unless you tick <em>replace</em>.</p>
+  {% else %}
+  <p class="muted">No publication rows{% if brief_id %} for these filters{% endif %}. A row appears when
+    a channel is built, pushed, held or refused.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Packages and shipping for one brief</h2>
+    <span class="muted">Building writes files and sends nothing. Shipping may push bytes.</span>
+  </div>
+  {% if published %}
+  <form method="get" action="{{ url_for('distribute_page') }}" class="row">
+    <label class="grow">Brief
+      <select name="brief">
+        {% for brief in published %}
+        <option value="{{ brief.brief_id }}" {% if brief.brief_id == brief_id %}selected{% endif %}>
+          {{ (brief.published_at or '')[:10] }} · {{ brief.headline or brief.brief_id }}
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="small">Show this brief</button>
+  </form>
+  {% else %}
+  <p class="muted">Nothing is published yet, so there is nothing to ship. Approve a brief on the
+    review page first.</p>
+  {% endif %}
+
+  {% if view.brief %}
+    <p class="lead">{{ view.brief.headline or brief_id }}
+      {% if not view.brief.shipable %}<span class="badge danger">not shippable</span>{% endif %}
+    </p>
+    {% if not view.brief.shipable %}<p class="meta">{{ view.brief.why }}</p>{% endif %}
+    {% if view.brief.url %}<p class="meta">The address a package carries:
+      <a href="{{ view.brief.url }}" rel="noreferrer noopener" target="_blank">{{ view.brief.url }}</a></p>{% endif %}
+
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Channel</th><th>Artifact</th><th>Package</th><th>Ledger</th><th>Folder</th></tr></thead>
+      <tbody>
+      {% for entry in view.brief.channels %}
+        <tr>
+          <td><strong>{{ entry.platform }}</strong></td>
+          <td>{{ entry.kind }}</td>
+          <td>
+            <span class="badge {{ 'ok' if entry.complete else 'warn' }}">{{ 'ready' if entry.complete else 'incomplete' }}</span>
+            <span class="meta">{{ entry.files }} file(s), {{ entry.bytes }} byte(s)</span>
+            {% if entry.missing %}<span class="meta">missing: {{ entry.missing|join(', ') }}</span>{% endif %}
+            {% if entry.stale_row %}<span class="badge danger">row disagrees with disk</span>{% endif %}
+            {% for note in entry.notes %}<span class="meta">{{ note }}</span>{% endfor %}
+          </td>
+          <td>{{ entry.row_state or '—' }}</td>
+          <td class="detail mono">{{ entry.directory or '—' }}
+            {% if entry.exists %}
+            <form method="post" action="{{ url_for('distribute_open_folder', platform=entry.platform, brief_id=brief_id) }}">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <button type="submit" class="small">Open folder</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="meta">Ready to post: {{ view.brief.ready|join(', ') if view.brief.ready else 'nothing yet' }}.</p>
+
+    {% if view.plan %}
+    <details open>
+      <summary>If ship ran for this brief right now</summary>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>Channel</th><th>Files</th><th>Send</th><th>Row</th><th>Reading</th><th>Why</th></tr></thead>
+        <tbody>
+        {% for entry in view.plan %}
+          <tr>
+            <td><strong>{{ entry.platform }}</strong></td>
+            <td>{{ entry.local }}</td>
+            <td>{{ entry.send }}</td>
+            <td>{{ entry.row_state or '—' }}</td>
+            <td><span class="badge {{ 'ok' if entry.kind == 'clear' or entry.kind == 'ready' else ('danger' if entry.kind == 'failed' else 'warn') }}">{{ entry.kind }}</span></td>
+            <td class="detail">{{ entry.why or entry.route_summary }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      <p class="muted">This is the read-only preview. The run still asks each adapter, and the row it
+        writes is the fact.</p>
+    </details>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('distribute_packages') }}" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="brief_id" value="{{ brief_id }}">
+      <div class="row">
+        <button type="submit">Build packages</button>
+        <label class="check"><input type="checkbox" name="deck" value="yes" checked>
+          <span>Draw the LinkedIn carousel deck (up to 8 Chromium launches — leave it off to save RAM)</span></label>
+      </div>
+      <p class="muted">Runs as one job at a time. Opens no socket, so it works even while the pause is on.</p>
+    </form>
+
+    <form method="post" action="{{ url_for('distribute_ship') }}" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="brief_id" value="{{ brief_id }}">
+      <fieldset>
+        <legend>Channels to ship (leave all unticked for the whole order)</legend>
+        <div class="row">
+          {% for channel in view.channels %}
+          <label class="check"><input type="checkbox" name="platform" value="{{ channel.platform }}">
+            <span>{{ channel.platform }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="deck" value="yes" checked>
+        <span>Draw the carousel deck as part of the run</span></label>
+      <div class="row">
+        <button type="submit" class="primary">Ship now</button>
+        <span class="muted">This can push bytes to a live platform. It respects the pause, the opt-in
+          and every adapter's own refusal, and it never re-sends a row that is already out.</span>
+      </div>
+    </form>
+  {% elif published %}
+    <p class="muted">Pick a brief above to see its packages and its shipping plan.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>What you can do next</h2>
+  {% if view.next %}
+  <ul class="todo-list">
+    {% for step in view.next %}
+    <li class="todo-row"><div class="todo-main"><span class="mono">{{ step }}</span></div></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nothing is blocking you. Every channel that can act is configured, and no pause is on.</p>
+  {% endif %}
+  <p class="muted">Same words as <code>scripts\distribute.cmd status</code>, from the same functions.
+    Cost for this page: {{ '%.2f'|format(view.cost_inr) }} INR.</p>
+</section>
+{% endblock %}

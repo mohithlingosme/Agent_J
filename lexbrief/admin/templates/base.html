@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · LexBrief Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
+  <script src="{{ url_for('static', filename='panel.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% if admin_id %}
+<header class="topbar">
+  <div class="brand"><span class="mark">LB</span> LexBrief <span class="muted">admin</span></div>
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if section == 'dashboard' else '' }}">Dashboard</a>
+    <a href="{{ url_for('cms') }}" class="{{ 'active' if section == 'cms' else '' }}">Review{% if pending_count %} <span class="nav-badge">{{ pending_count }}</span>{% endif %}</a>
+    <a href="{{ url_for('distribute_page') }}" class="{{ 'active' if section == 'distribute' else '' }}">Channels{% if distribution and distribution.paused %} <span class="nav-badge">held</span>{% endif %}</a>
+    <a href="{{ url_for('instagram_page') }}" class="{{ 'active' if section == 'instagram' else '' }}">Instagram</a>
+    <a href="{{ url_for('youtube_page') }}" class="{{ 'active' if section == 'youtube' else '' }}">YouTube</a>
+    <a href="{{ url_for('studio') }}" class="{{ 'active' if section == 'studio' else '' }}">Studio</a>
+    <a href="{{ url_for('providers_page') }}" class="{{ 'active' if section in ('providers', 'policy') else '' }}">Providers</a>
+    <a href="{{ url_for('action_log') }}" class="{{ 'active' if section == 'log' else '' }}">Log</a>
+  </nav>
+  <div class="who">
+    <span>{{ admin_id }}</span>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="link-button" type="submit">Sign out</button>
+    </form>
+  </div>
+</header>
+{% endif %}
+<main class="wrap">
+  {% if message %}<div class="flash {{ level }}">{{ message }}</div>{% endif %}
+  {% if active_job %}
+  <div class="flash info">
+    Running <a href="{{ url_for('job_detail', job_id=active_job.id) }}">{{ active_job.title }}</a>
+    · {{ active_job.message }}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>LexBrief admin · 127.0.0.1 only · deploy mode: {{ deploy_mode or 'none' }}</footer>
+</body>
+</html>

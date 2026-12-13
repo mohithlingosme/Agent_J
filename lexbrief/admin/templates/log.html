@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Action log</h1>
+  <span class="muted">Newest first · passwords, tokens and TOTP codes are never logged.</span>
+</div>
+
+<section class="card">
+  {% if actions %}
+  <table>
+    <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Status</th><th>Brief</th><th>Event</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for item in actions %}
+      <tr>
+        <td class="mono">{{ item.ts }}</td>
+        <td>{{ item.actor }}</td>
+        <td>{{ item.action }}</td>
+        <td><span class="badge {{ 'ok' if item.status in ('published', 'deleted', 'ok', 'resumed', 'marked', 'opted_out') else 'warn' }}">{{ item.status }}</span></td>
+        <td class="mono">{{ item.brief_id }}</td>
+        <td class="mono">{{ item.event_id }}</td>
+        <td class="detail">{{ item.detail }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No actions recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block head %}{% if job.running %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ job.title }}</h1>
+  <span class="badge {{ 'ok' if job.status == 'ok' else ('warn' if job.running else 'danger') }}">{{ job.status }}</span>
+</div>
+
+<section class="card">
+  <p class="lead">{{ job.message }}</p>
+  <p class="muted">Elapsed {{ job.seconds }}s · {{ job.kind }}</p>
+  {% if job.running %}
+    <p>This page refreshes every three seconds. The job runs one model call at a time.</p>
+  {% endif %}
+  {% if job.error %}<div class="flash error">{{ job.error }}</div>{% endif %}
+  {% if job.status == 'ok' and job.result %}
+    <p>
+    {% if job.result.pack_id %}
+      <a class="button primary" href="{{ url_for('instagram_detail', brief_id=job.result.pack_id.split('/')[0], pack_stamp=job.result.pack_id.split('/')[1]) }}">Open Instagram pack</a>
+    {% elif job.result.pack_name %}
+      <a class="button primary" href="{{ url_for('youtube_detail', pack_name=job.result.pack_name) }}">Open YouTube pack</a>
+    {% elif job.result.brief_id %}
+      <a class="button primary" href="{{ url_for('distribute_page', brief=job.result.brief_id) }}">Back to channels</a>
+    {% elif job.result.back %}
+      {# A job that belongs to no brief still has a page to go back to, and the work function knows which
+         one better than this template can guess. #}
+      <a class="button primary" href="{{ url_for(job.result.back) }}">{{ job.result.back_label or 'Back to the page' }}</a>
+    {% endif %}
+    </p>
+    {% if job.result.lines %}
+    {# The ship and package jobs hand back the same lines the CLI prints, so the report an owner reads
+       here is the report the terminal would have printed rather than a second summary of it. #}
+    <pre class="report mono">{{ job.result.lines|join('\n') }}</pre>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

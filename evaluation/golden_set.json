@@ -1,0 +1,881 @@
+{
+  "version": 1,
+  "created_at": "2026-11-07",
+  "description": "Golden set for LexBrief brief quality. Ten frozen single-source events across law, business, finance, technology and AI. Expected facts use all-of keywords plus exact normalized numbers.",
+  "thresholds": {
+    "body_words": [
+      300,
+      450
+    ],
+    "acceptable_words": [
+      280,
+      550
+    ],
+    "lead_words": [
+      35,
+      60
+    ],
+    "what_happened_words": [
+      180,
+      280
+    ],
+    "why_it_matters_words": [
+      70,
+      120
+    ],
+    "headline_words": [
+      4,
+      16
+    ],
+    "key_points": [
+      3,
+      5
+    ],
+    "fact_coverage_pass": 0.8,
+    "fact_coverage_review": 0.6
+  },
+  "cases": [
+    {
+      "case_id": "law_br_shetty",
+      "domain": "law",
+      "event_title": "NMC founder BR Shetty held liable for $5.4 billion healthcare fraud by Abu Dhabi court",
+      "event_date": "2026-11-07T11:01:15+00:00",
+      "articles": [
+        "articles/law_br_shetty.json"
+      ],
+      "expected_facts": [
+        {
+          "id": "liability",
+          "text": "The ADGM Court held BR Shetty and Prasanth Manghat liable for fraudulent and wrongful trading.",
+          "keywords": [
+            "shetty",
+            "manghat"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "starting_point",
+          "text": "The court used $5.397 billion as the starting point for assessing contributions.",
+          "keywords": [
+            "starting point"
+          ],
+          "numbers": [
+            "5.397"
+          ]
+        },
+        {
+          "id": "transfers",
+          "text": "More than 500 transfers into Shetty's accounts totalled AED 4.18 billion, about AED 2.6 billion net.",
+          "keywords": [
+            "transfers",
+            "personal"
+          ],
+          "numbers": [
+            "500",
+            "4.18",
+            "2.6"
+          ]
+        },
+        {
+          "id": "collapse",
+          "text": "NMC Healthcare collapsed in 2020; it was founded in 1975 and listed in London in 2012.",
+          "keywords": [
+            "nmc"
+          ],
+          "numbers": [
+            "2020"
+          ]
+        },
+        {
+          "id": "borrowings",
+          "text": "By December 2018 NMC had about $3.88 billion of undisclosed borrowings against $1.99 billion reported.",
+          "keywords": [
+            "borrowings"
+          ],
+          "numbers": [
+            "3.88",
+            "1.99"
+          ]
+        },
+        {
+          "id": "baroda",
+          "text": "Bank of Baroda settled and the court declined to make a finding against it.",
+          "keywords": [
+            "bank of baroda"
+          ],
+          "numbers": []
+        }
+      ],
+      "style_notes": [
+        "Name the ADGM Court of First Instance and both individuals in the lead.",
+        "Keep civil liability separate from criminal conviction.",
+        "State that the final monetary award, interest and costs are still to be decided.",
+        "Use AED and USD consistently and explain the net figure."
+      ],
+      "forbidden_claims": [
+        "criminal conviction",
+        "sentenced to prison",
+        "bank of baroda was found liable",
+        "ordered to pay $5.4 billion"
+      ]
+    },
+    {
+      "case_id": "law_linkedin_maintenance",
+      "domain": "law",
+      "event_title": "Wife's LinkedIn profile is not proof of sufficient income, Bengaluru court holds",
+      "event_date": "2026-11-03T14:35:44+00:00",
+      "articles": [
+        "articles/law_linkedin_maintenance.json"
+      ],
+      "expected_facts": [
+        {
+          "id": "profiles",
+          "text": "LinkedIn and Facebook profiles did not prove the wife had sufficient income.",
+          "keywords": [
+            "linkedin",
+            "facebook"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "claims",
+          "text": "The wife sought Rs 1 lakh per month maintenance and Rs 15,000 per month for the child.",
+          "keywords": [
+            "maintenance",
+            "15,000"
+          ],
+          "numbers": [
+            "15,000"
+          ]
+        },
+        {
+          "id": "salary",
+          "text": "The husband works in the US and declared a salary of Rs 3,37,845 per month.",
+          "keywords": [
+            "salary"
+          ],
+          "numbers": [
+            "337845"
+          ]
+        },
+        {
+          "id": "percentage",
+          "text": "The court said maintenance is usually up to 20% of income, not the 40% claimed.",
+          "keywords": [
+            "maintenance"
+          ],
+          "numbers": [
+            "20",
+            "40"
+          ]
+        },
+        {
+          "id": "qualification",
+          "text": "A B.E. Electronics degree and an SAP course do not bar maintenance.",
+          "keywords": [
+            "sap"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "custody",
+          "text": "The mother's care of the minor child was considered in the maintenance assessment.",
+          "keywords": [
+            "minor child"
+          ],
+          "numbers": []
+        }
+      ],
+      "style_notes": [
+        "Separate the amounts sought from any amount awarded.",
+        "Explain that social profiles are evidence, not proof of income.",
+        "Do not imply the court fixed the husband's exact salary; the article says he suppressed it."
+      ],
+      "forbidden_claims": [
+        "awarded rs 1 lakh",
+        "ordered the husband to pay rs 1 lakh",
+        "wife has no income",
+        "husband's exact salary was proven"
+      ]
+    },
+    {
+      "case_id": "law_ed_super_cop",
+      "domain": "law",
+      "event_title": "ED is not a super cop: Karnataka High Court quashes money laundering probe",
+      "event_date": "2026-11-07T10:43:04+00:00",
+      "articles": [
+        "articles/law_ed_super_cop.json"
+      ],
+      "expected_facts": [
+        {
+          "id": "quashed",
+          "text": "The Karnataka High Court quashed the ED investigation naming Congress leader KY Nanje Gowda.",
+          "keywords": [
+            "karnataka high court",
+            "nanje gowda"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "derivative",
+          "text": "The court held that ED power is derivative and requires a predicate offence.",
+          "keywords": [
+            "derivative",
+            "predicate offence"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "complaint",
+          "text": "The ED cannot file a private complaint or investigate on its own.",
+          "keywords": [
+            "private complaint"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "land",
+          "text": "The trigger was a land scam involving 80 acres granted to 38 persons.",
+          "keywords": [
+            "80 acres"
+          ],
+          "numbers": [
+            "80",
+            "38"
+          ]
+        },
+        {
+          "id": "sanction",
+          "text": "The land case was dismissed for lack of government sanction and police filed a closure report.",
+          "keywords": [
+            "sanction",
+            "closure"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "quote",
+          "text": "The court said the ED is not a super cop.",
+          "keywords": [
+            "super cop"
+          ],
+          "numbers": []
+        }
+      ],
+      "style_notes": [
+        "Explain predicate offence in one clause for non-specialist readers.",
+        "Use quashed the investigation, not acquitted.",
+        "Attribute the super cop phrase to Justice MI Arun.",
+        "Note that the ruling concerns jurisdiction, not the merits of the allegations."
+      ],
+      "forbidden_claims": [
+        "nanje gowda was acquitted",
+        "case dismissed on merits",
+        "supreme court quashed",
+        "ed convicted"
+      ]
+    },
+    {
+      "case_id": "business_ipo_samvat",
+      "domain": "business",
+      "event_title": "Best-ever Samvat for IPOs: record Rs 2.23 trillion raised, up 19.6%",
+      "event_date": "2026-11-06T18:02:09+00:00",
+      "articles": [
+        "articles/business_ipo_samvat.json"
+      ],
+      "expected_facts": [
+        {
+          "id": "record",
+          "text": "Samvat 2082 raised a record Rs 2.23 trillion through 375 IPOs, with 230 listing above issue price.",
+          "keywords": [
+            "2.23"
+          ],
+          "numbers": [
+            "2.23",
+            "375",
+            "230"
+          ]
+        },
+        {
+          "id": "mainboard",
+          "text": "Mainboard issues raised Rs 2.12 trillion through 131 issues, up 19.6% from Rs 1.78 trillion.",
+          "keywords": [
+            "mainboard"
+          ],
+          "numbers": [
+            "2.12",
+            "131",
+            "19.6",
+            "1.78"
+          ]
+        },
+        {
+          "id": "period",
+          "text": "Samvat 2082 ran from October 21, 2025 to November 6, 2026; the data came from Prime Database.",
+          "keywords": [
+            "prime database"
+          ],
+          "numbers": [
+            "2025",
+            "2026"
+          ]
+        },
+        {
+          "id": "fresh_ofs",
+          "text": "Fresh capital was Rs 1 trillion, up 42%, while offer for sale was Rs 1.12 trillion, 52.8% of the total.",
+          "keywords": [
+            "fresh capital"
+          ],
+          "numbers": [
+            "1",
+            "42",
+            "1.12",
+            "52.8"
+          ]
+        },
+        {
+          "id": "top",
+          "text": "Jio Platforms raised Rs 30,188 crore, NSE Rs 22,563 crore and ICICI Prudential AMC Rs 10,603 crore.",
+          "keywords": [
+            "jio"
+          ],
+          "numbers": [
+            "30,188",
+            "22,563",
+            "10,603"
+          ]
+        },
+        {
+          "id": "sme",
+          "text": "SME IPOs raised Rs 10,826 crore through 244 issues with a median return of -3.9%.",
+          "keywords": [
+            "sme"
+          ],
+          "numbers": [
+            "10,826",
+            "244",
+            "3.9"
+          ]
+        }
+      ],
+      "style_notes": [
+        "Define Samvat 2082 and its dates once, early.",
+        "Keep mainboard and SME totals separate.",
+        "Distinguish fresh capital from offer for sale.",
+        "Attribute the data to Prime Database and quotes to named executives."
+      ],
+      "forbidden_claims": [
+        "samvat 2083",
+        "sme ipos raised rs 2.12 trillion",
+        "all 375 ipos listed above issue price"
+      ]
+    },
+    {
+      "case_id": "business_paraguay_impeachment",
+      "domain": "business",
+      "event_title": "Paraguayan President Santiago Pena impeached and placed under house arrest",
+      "event_date": "2026-11-07T04:34:49+00:00",
+      "articles": [
+        "articles/business_paraguay_impeachment.json"
+      ],
+      "expected_facts": [
+        {
+          "id": "impeached",
+          "text": "Paraguay's Senate impeached President Santiago Pena; all 44 senators present voted for misconduct in office.",
+          "keywords": [
+            "senate",
+            "pena"
+          ],
+          "numbers": [
+            "44"
+          ]
+        },
+        {
+          "id": "ueno",
+          "text": "The trigger was the collapse of Ueno Bank, which locked nearly half of Paraguay's 6 million people out of savings.",
+          "keywords": [
+            "ueno"
+          ],
+          "numbers": [
+            "6"
+          ]
+        },
+        {
+          "id": "pension",
+          "text": "Lawmakers accused Pena of letting the state pension fund deposit $355 million at Ueno beyond legal limits.",
+          "keywords": [
+            "pension"
+          ],
+          "numbers": [
+            "355"
+          ]
+        },
+        {
+          "id": "charges",
+          "text": "He was placed under house arrest on breach of trust and influence peddling charges carrying up to 10 years.",
+          "keywords": [
+            "house arrest",
+            "influence peddling"
+          ],
+          "numbers": [
+            "10"
+          ]
+        },
+        {
+          "id": "alliana",
+          "text": "Vice President Pedro Alliana was sworn in as president; the term ends in August 2028.",
+          "keywords": [
+            "alliana"
+          ],
+          "numbers": [
+            "2028"
+          ]
+        },
+        {
+          "id": "stroessner",
+          "text": "Pena is the second Paraguayan president ousted by impeachment since Stroessner's dictatorship ended in 1989.",
+          "keywords": [
+            "stroessner"
+          ],
+          "numbers": [
+            "1989"
+          ]
+        }
+      ],
+      "style_notes": [
+        "Attribute contested details to AP, CNN and the prosecutors.",
+        "Distinguish impeachment from criminal conviction.",
+        "Name the caretaker president and when the term ends.",
+        "Explain the bank collapse's effect on savers, not only on politics."
+      ],
+      "forbidden_claims": [
+        "pena was convicted",
+        "pena resigned",
+        "alliana was elected president",
+        "ueno bank was bailed out"
+      ]
+    },
+    {
+      "case_id": "finance_mobikwik_nbfc",
+      "domain": "finance",
+      "event_title": "MobiKwik to begin NBFC operations within six months after RBI registration",
+      "event_date": "2026-11-06T11:56:09+00:00",
+      "articles": [
+        "articles/finance_mobikwik_nbfc.json"
+      ],
+      "expected_facts": [
+        {
+          "id": "registration",
+          "text": "MobiKwik Financial Services received an RBI Certificate of Registration to operate as an NBFC.",
+          "keywords": [
+            "certificate of registration",
+            "nbfc"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "target",
+          "text": "It plans to disburse Rs 5,000 crore over three to four years.",
+          "keywords": [
+            "5,000"
+          ],
+          "numbers": [
+            "5,000"
+          ]
+        },
+        {
+          "id": "colending",
+          "text": "It will use a 10:90 co-lending model, needing about Rs 60 crore of capital to support Rs 600 crore in disbursals.",
+          "keywords": [
+            "10:90"
+          ],
+          "numbers": [
+            "10",
+            "90",
+            "60",
+            "600"
+          ]
+        },
+        {
+          "id": "profit",
+          "text": "Q2 FY27 net profit was Rs 11.8 crore versus a Rs 28.6 crore loss a year earlier.",
+          "keywords": [
+            "net profit"
+          ],
+          "numbers": [
+            "11.8",
+            "28.6"
+          ]
+        },
+        {
+          "id": "revenue",
+          "text": "Operating revenue rose 9.4% to Rs 295.7 crore, and financial services revenue rose 41.8% to Rs 86.9 crore.",
+          "keywords": [
+            "operating revenue"
+          ],
+          "numbers": [
+            "9.4",
+            "295.7",
+            "41.8",
+            "86.9"
+          ]
+        },
+        {
+          "id": "quarter",
+          "text": "It was the fourth consecutive profitable quarter, with disbursals up 34.1% to Rs 1,082.6 crore.",
+          "keywords": [
+            "fourth"
+          ],
+          "numbers": [
+            "34.1",
+            "1,082.6"
+          ]
+        }
+      ],
+      "style_notes": [
+        "Distinguish RBI registration from the start of operations.",
+        "Explain the 10:90 co-lending split in plain language.",
+        "Label disbursal targets as plans, not results.",
+        "Keep the NBFC subsidiary separate from the listed parent."
+      ],
+      "forbidden_claims": [
+        "banking licence",
+        "universal bank licence",
+        "began operations immediately",
+        "already disbursed rs 5,000 crore"
+      ]
+    },
+    {
+      "case_id": "finance_northern_arc_fund",
+      "domain": "finance",
+      "event_title": "Northern Arc diversified debt fund hits first close above Rs 400 crore",
+      "event_date": "2026-11-06T08:31:14+00:00",
+      "articles": [
+        "articles/finance_northern_arc_fund.json"
+      ],
+      "expected_facts": [
+        {
+          "id": "first_close",
+          "text": "Northern Arc Diversified Debt Fund held a first close above Rs 400 crore.",
+          "keywords": [
+            "400"
+          ],
+          "numbers": [
+            "400"
+          ]
+        },
+        {
+          "id": "target",
+          "text": "It is a Category II AIF targeting Rs 1,500 crore plus a Rs 500 crore greenshoe, with a five-year tenure and 16% XIRR.",
+          "keywords": [
+            "category ii"
+          ],
+          "numbers": [
+            "1,500",
+            "500",
+            "16"
+          ]
+        },
+        {
+          "id": "impact",
+          "text": "The India Impact Fund matured after supporting 60 businesses and deploying over Rs 1,398 crore.",
+          "keywords": [
+            "impact fund"
+          ],
+          "numbers": [
+            "60",
+            "1,398"
+          ]
+        },
+        {
+          "id": "platform",
+          "text": "The platform has deployed over Rs 16,500 crore across 15 AIFs and two PMS offerings.",
+          "keywords": [
+            "16,500"
+          ],
+          "numbers": [
+            "16,500",
+            "15"
+          ]
+        },
+        {
+          "id": "returns",
+          "text": "Seven funds have matured with a weighted average XIRR above 14.5%, without principal loss.",
+          "keywords": [
+            "14.5"
+          ],
+          "numbers": [
+            "14.5"
+          ]
+        },
+        {
+          "id": "q2",
+          "text": "Northern Arc Capital's Q2 FY27 profit after tax rose 41% to Rs 129 crore.",
+          "keywords": [
+            "profit after tax"
+          ],
+          "numbers": [
+            "41",
+            "129"
+          ]
+        }
+      ],
+      "style_notes": [
+        "Explain first close versus target corpus.",
+        "Do not present target XIRR as a guaranteed return.",
+        "Separate fund news from the parent's Q2 results.",
+        "Spell out AIF and PMS once."
+      ],
+      "forbidden_claims": [
+        "fund closed at rs 1,500 crore",
+        "16% guaranteed return",
+        "fund has already deployed rs 1,500 crore"
+      ]
+    },
+    {
+      "case_id": "technology_teen_social_law",
+      "domain": "technology",
+      "event_title": "Meta, Google and TikTok sue California AG over teen social media law",
+      "event_date": "2026-11-06T00:01:38+00:00",
+      "articles": [
+        "articles/technology_teen_social_law.json"
+      ],
+      "expected_facts": [
+        {
+          "id": "suits",
+          "text": "Meta, Google and TikTok each sued California Attorney General Rob Bonta.",
+          "keywords": [
+            "bonta"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "law",
+          "text": "AB 1709 was signed by Governor Gavin Newsom in September and takes effect at the start of the new year.",
+          "keywords": [
+            "ab 1709",
+            "newsom"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "restrictions",
+          "text": "The law bars autoplay and personalized feeds for users under 16 and requires deleting accounts if those features stay on.",
+          "keywords": [
+            "autoplay",
+            "personalized"
+          ],
+          "numbers": [
+            "16"
+          ]
+        },
+        {
+          "id": "fines",
+          "text": "Non-compliance could bring fines of up to $50,000 per affected user under 16.",
+          "keywords": [
+            "50,000"
+          ],
+          "numbers": [
+            "50,000"
+          ]
+        },
+        {
+          "id": "defence",
+          "text": "The platforms argue AB 1709 violates the First Amendment and is preempted by Section 230.",
+          "keywords": [
+            "first amendment"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "australia",
+          "text": "Australia banned social media for under-16s in December 2025; France's similar law was struck down.",
+          "keywords": [
+            "australia"
+          ],
+          "numbers": [
+            "2025"
+          ]
+        }
+      ],
+      "style_notes": [
+        "Identify AB 1709 and its effective date.",
+        "Present platform arguments as claims, not established facts.",
+        "Include the privacy criticism of age verification.",
+        "Do not describe the law as already struck down."
+      ],
+      "forbidden_claims": [
+        "law was struck down",
+        "supreme court ruled",
+        "meta already paid $18 billion",
+        "law already in effect"
+      ]
+    },
+    {
+      "case_id": "technology_coindcx_ed",
+      "domain": "technology",
+      "event_title": "ED searches CoinDCX and Delta Exchange India over alleged cross-border transfers",
+      "event_date": "2026-11-06T19:59:29+00:00",
+      "articles": [
+        "articles/technology_coindcx_ed.json"
+      ],
+      "expected_facts": [
+        {
+          "id": "searches",
+          "text": "The ED searched three premises in Bengaluru linked to CoinDCX and Delta Exchange India on November 4-5.",
+          "keywords": [
+            "coindcx",
+            "delta",
+            "bengaluru"
+          ],
+          "numbers": [
+            "3"
+          ]
+        },
+        {
+          "id": "fema",
+          "text": "The searches were under FEMA 1999 at CoinDCX parent Neblio Technologies and Delta operator Excelium Technologies.",
+          "keywords": [
+            "fema",
+            "neblio",
+            "excelium"
+          ],
+          "numbers": [
+            "1999"
+          ]
+        },
+        {
+          "id": "usdt",
+          "text": "The ED alleges rupee funds were converted to USDT and sent to Binance, KuCoin, Gate.io and Bybit.",
+          "keywords": [
+            "usdt",
+            "binance"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "costa",
+          "text": "For spot trades, the ED alleges a Costa Rica paper entity was used to route USDT to foreign platforms.",
+          "keywords": [
+            "costa rica"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "hyperliquid",
+          "text": "Tokenised-stock trades were allegedly routed through Hyperliquid.",
+          "keywords": [
+            "hyperliquid"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "statutes",
+          "text": "The ED said the products prima facie violated the SCRA 1956, SEBI Act 1992 and RBI Act 1934.",
+          "keywords": [
+            "sebi act"
+          ],
+          "numbers": [
+            "1956",
+            "1992",
+            "1934"
+          ]
+        }
+      ],
+      "style_notes": [
+        "Use alleged for every ED claim.",
+        "Name CoinDCX's and Delta's corporate entities.",
+        "Note Delta's denial and cooperation.",
+        "Do not state that the investigation is concluded."
+      ],
+      "forbidden_claims": [
+        "coindcx was convicted",
+        "ed confirmed the transfers were illegal",
+        "binance was raided by the ed",
+        "coindcx admitted"
+      ]
+    },
+    {
+      "case_id": "ai_airbnb_agent",
+      "domain": "ai",
+      "event_title": "Airbnb says its AI travel agent launches in the first half of 2027",
+      "event_date": "2026-11-05T22:40:55+00:00",
+      "articles": [
+        "articles/ai_airbnb_agent.json"
+      ],
+      "expected_facts": [
+        {
+          "id": "launch",
+          "text": "Airbnb will launch its AI travel agent in the first half of 2027.",
+          "keywords": [
+            "first half of 2027"
+          ],
+          "numbers": [
+            "2027"
+          ]
+        },
+        {
+          "id": "letter",
+          "text": "The plan was detailed in Airbnb's Q3 shareholder letter.",
+          "keywords": [
+            "shareholder letter"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "interface",
+          "text": "The agent composes maps, photos, comparisons, calendars and itineraries in real time.",
+          "keywords": [
+            "maps",
+            "itineraries"
+          ],
+          "numbers": []
+        },
+        {
+          "id": "research",
+          "text": "Chesky said 80% of travellers enjoy researching trips.",
+          "keywords": [
+            "80%"
+          ],
+          "numbers": [
+            "80"
+          ]
+        },
+        {
+          "id": "trip_support",
+          "text": "It will help during a trip with reservation changes, payments, refunds, rebooking and 24-hour safety support.",
+          "keywords": [
+            "refunds",
+            "rebooking"
+          ],
+          "numbers": [
+            "24"
+          ]
+        },
+        {
+          "id": "earnings",
+          "text": "Q3 revenue rose 19% to $4.87 billion and the 2026 growth forecast was raised to the high teens.",
+          "keywords": [
+            "4.87"
+          ],
+          "numbers": [
+            "19",
+            "4.87"
+          ]
+        }
+      ],
+      "style_notes": [
+        "Separate the product plan from the Q3 earnings.",
+        "Explain the generative-interface idea concretely.",
+        "Attribute the 80% research figure to Brian Chesky.",
+        "Do not say the agent is already live."
+      ],
+      "forbidden_claims": [
+        "agent launched in 2026",
+        "agent is already available",
+        "airbnb will replace hosts",
+        "revenue rose 19% to $4.78 billion"
+      ]
+    }
+  ]
+}

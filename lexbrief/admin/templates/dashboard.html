@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <span class="muted">Your morning check. Everything here is private until you approve a brief.</span>
+</div>
+
+{% if low_ram %}
+<section class="ram-banner">
+  <div>
+    <strong>Low free RAM: {{ memory.available_mb }} MB available.</strong>
+    <span class="muted">Below the {{ min_free_ram_mb }} MB floor — a cold model load may be skipped. Close other apps before generating.</span>
+  </div>
+</section>
+{% endif %}
+
+{% if pending %}
+<section class="pending-banner">
+  <div>
+    <strong>{{ pending }} brief{{ '' if pending == 1 else 's' }} waiting for review.</strong>
+    <span class="muted">Nothing is published until you approve it.</span>
+  </div>
+  <a class="button primary" href="{{ url_for('cms') }}">Review now</a>
+</section>
+<p class="muted notification-note">
+  A plain-text nudge is kept at <code>{{ notification_file }}</code> while briefs are pending.
+</p>
+{% endif %}
+
+{% if distribution and distribution.paused %}
+<section class="pending-banner">
+  <div>
+    <strong>Master pause is ON — nothing will be published.</strong>
+    <span class="muted">
+      {% if distribution.reason %}“{{ distribution.reason }}” · {% endif %}held by
+      {{ distribution.actor or 'unknown' }} {{ distribution.changed_at[:19] }}.
+      Approving a brief still exports it, and packages still build; only the sends are stopped.
+    </span>
+  </div>
+  <a class="button" href="{{ url_for('distribute_page') }}">Channel controls</a>
+</section>
+{% endif %}
+
+<section class="stats morning-stats">
+  <div class="stat accent">
+    <span class="label">Pending review</span>
+    <strong>{{ pending }}</strong>
+    <a href="{{ url_for('cms') }}">Open review queue</a>
+  </div>
+  <div class="stat">
+    <span class="label">Instagram to post</span>
+    <strong>{{ instagram_to_post|length }}</strong>
+    <span class="muted">{{ instagram_ready_count }} ready · {{ instagram_to_post|length - instagram_ready_count }} need attention</span>
+    <a href="{{ url_for('instagram_page') }}">Open Instagram packs</a>
+  </div>
+  <div class="stat">
+    <span class="label">YouTube ready</span>
+    <strong>{{ youtube_ready|length }}</strong>
+    <span class="muted">Ready folders · {{ youtube_incomplete_count }} need rebuilding</span>
+    <a href="{{ url_for('youtube_page') }}">Open YouTube packs</a>
+  </div>
+  <div class="stat">
+    <span class="label">Published</span>
+    <strong>{{ published }}</strong>
+    <span class="muted">{{ feeds_root }}</span>
+    {% if distribution %}
+    <span class="meta">
+      ledger: {{ distribution.out }} out · {{ distribution.waiting }} waiting ·
+      {{ distribution.failed }} failed
+      {% if distribution.automatic %} · unattended: {{ distribution.automatic|join(', ') }}{% endif %}
+    </span>
+    <a href="{{ url_for('distribute_page') }}">Channel controls</a>
+    {% endif %}
+  </div>
+  <div class="stat {{ 'danger' if low_ram else '' }}">
+    <span class="label">Free RAM</span>
+    <strong>{{ memory.available_mb if memory.available_mb is not none else '?' }} MB</strong>
+    {% if low_ram %}
+      <span class="badge danger">below {{ min_free_ram_mb }} MB floor</span>
+    {% elif memory.used_percent is not none %}
+      <span class="muted">{{ memory.used_percent }}% in use</span>
+    {% endif %}
+  </div>
+  <div class="stat">
+    <span class="label">Last backup</span>
+    {% if backup %}
+      <strong class="stat-time">{{ backup.modified_at[:10] }} {{ backup.modified_at[11:19] }} UTC</strong>
+      <span class="muted mono">{{ backup.name }}</span>
+    {% else %}
+      <strong>none</strong>
+      <span class="muted">backups run before approve/reject</span>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <div class="card-head">
+      <h2>Instagram to post</h2>
+      <a href="{{ url_for('instagram_page') }}">All packs</a>
+    </div>
+    {% if instagram_to_post %}
+    <ul class="todo-list">
+      {% for pack in instagram_to_post[:8] %}
+      <li class="todo-row">
+        <div class="todo-main">
+          <a href="{{ url_for('instagram_detail', brief_id=pack.brief_id, pack_stamp=pack.pack_stamp) }}">{{ pack.headline }}</a>
+          <span class="meta"><span class="badge {{ 'ok' if pack.ready else 'warn' }}">{{ pack.state }}</span> · {{ pack.created_at[:10] }}</span>
+        </div>
+        <form method="post" action="{{ url_for('instagram_open_folder', brief_id=pack.brief_id, pack_stamp=pack.pack_stamp) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button type="submit" class="small">Open folder</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if instagram_to_post|length > 8 %}<p class="muted">Showing the newest 8 of {{ instagram_to_post|length }}. Use All packs for more.</p>{% endif %}
+    <p class="muted">Finish any incomplete packs. Post manually, then mark each pack as posted from its page.</p>
+    {% else %}
+    <p class="muted">No Instagram packs waiting to post.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <h2>YouTube ready</h2>
+      <a href="{{ url_for('youtube_page') }}">All packs</a>
+    </div>
+    {% if youtube_ready %}
+    <ul class="todo-list">
+      {% for pack in youtube_ready[:8] %}
+      <li class="todo-row">
+        <div class="todo-main">
+          <a href="{{ url_for('youtube_detail', pack_name=pack.pack_name) }}">{{ pack.week }}</a>
+          <span class="meta">{{ pack.brief_count }} brief{{ '' if pack.brief_count == 1 else 's' }} · {{ pack.created_at[:10] }}</span>
+        </div>
+        <form method="post" action="{{ url_for('youtube_open_folder', pack_name=pack.pack_name) }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button type="submit" class="small">Open folder</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No YouTube packs ready to record.</p>
+    {% endif %}
+    {% if youtube_ready|length > 8 %}<p class="muted">Showing the newest 8 of {{ youtube_ready|length }}. Use All packs for more.</p>{% endif %}
+    {% if youtube_incomplete_count %}<p class="muted">{{ youtube_incomplete_count }} pack(s) need a ready-folder rebuild. Open All packs to rebuild them.</p>{% endif %}
+    <p class="muted">Local packaging status only. Recording and YouTube uploads are not tracked.</p>
+  </article>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>Last journalist run</h2>
+    {% if latest_run %}
+      {% set run_status = latest_run.status or 'unknown' %}
+      <p>
+        <span class="badge {{ 'ok' if run_status in ('ok', 'skipped') else ('danger' if run_status == 'failed' else ('run' if run_status == 'running' else 'warn')) }}">{{ run_status }}</span>
+      </p>
+      <dl class="facts">
+        <dt>{{ 'Finished' if latest_run.finished_at else 'Started' }}</dt><dd>{{ latest_run.finished_at or latest_run.started_at or '?' }}</dd>
+        <dt>Exit code</dt><dd>{{ latest_run.exit_code if latest_run.exit_code is not none else '?' }}</dd>
+      </dl>
+    {% else %}
+      <p class="muted">No journalist run report yet.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <h2>Model job</h2>
+    {% if model_lock %}
+      <p>
+        <span class="badge {{ 'warn' if model_lock.stale else 'run' }}">
+          {{ 'stale lock' if model_lock.stale else 'running' }}
+        </span>
+        PID {{ model_lock.holder.get('pid', '?') }}
+        since {{ model_lock.holder.get('started_at', 'unknown') }}
+      </p>
+    {% else %}
+      <p class="muted">No model job holds the lock. One DeepSeek call at a time.</p>
+    {% endif %}
+    <p class="muted">Deploy mode: <code>{{ deploy_mode }}</code></p>
+    <form method="post" action="{{ url_for('backup_now') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit">Back up the database now</button>
+    </form>
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Can this be restored?</h2>
+    <a href="{{ url_for('studio') }}">Studio</a>
+  </div>
+  {% if restore_card.available %}
+  <dl class="facts">
+    <dt>copies</dt>
+    <dd>{{ restore_card.copies }} in <code>data\backups</code> · {{ restore_card.rotating }} under rotation (keep {{ restore_card.keep }}) · {{ restore_card.bytes | size }}</dd>
+    <dt>a restore picks</dt>
+    <dd class="mono">{{ restore_card.picks or 'nothing to pick' }} <span class="muted">· {{ restore_card.newest_age | ago }} old</span></dd>
+    <dt>behind live</dt>
+    <dd>
+      <span class="badge {{ 'ok' if restore_card.gap >= 0 and restore_card.gap < 86400 else 'warn' }}">{{ restore_card.gap | ago }}</span>
+      <span class="muted">what restoring that copy would lose. Backups happen on publish, approve and reject — a quiet day widens this number on its own.</span>
+    </dd>
+    <dt>a copy is due</dt>
+    <dd>
+      {% if restore_card.due_error %}
+      <span class="badge danger">{{ restore_card.due_error }}</span>
+      {% else %}
+      <span class="badge {{ 'warn' if restore_card.due else 'ok' }}">{{ 'due now' if restore_card.due else 'not yet' }}</span>
+      <span class="muted">the module's own answer: the newest copy is {{ restore_card.due_age | ago }} old against a <span class="mono">{{ '%g' | format(restore_card.due_allowance) }} h</span> allowance. This is the line that widens on a quiet day, and the button below is what closes it.</span>
+      {% endif %}
+    </dd>
+    <dt>last drill</dt>
+    <dd>
+      {% if restore_card.never %}
+      <span class="badge danger">never drilled</span>
+      <span class="muted">a folder of copies is not a restore until one has been walked back.</span>
+      {% else %}
+      <span class="badge {{ 'ok' if restore_card.drilled else 'danger' }}">{{ 'clean' if restore_card.drilled else 'failed' }}</span>
+      {{ restore_card.drilled_at | moment }} <span class="muted">({{ restore_card.drilled_age | ago }} ago) · {{ restore_card.drilled_source }}</span>
+      {% endif %}
+    </dd>
+    {% if restore_card.drilled_reads %}
+    <dt>it read</dt>
+    <dd class="mono">{{ restore_card.drilled_reads }}</dd>
+    {% endif %}
+    {% if restore_card.drilled_deltas %}
+    <dt>copy vs live</dt>
+    <dd class="mono">{{ restore_card.drilled_deltas }} <span class="muted">— a negative is a row that copy does not hold, so restoring it loses that many.</span></dd>
+    {% endif %}
+    {% if restore_card.drilled_refusals %}
+    <dt>it refused</dt>
+    <dd class="muted">{{ restore_card.drilled_refusals }}</dd>
+    {% endif %}
+    {% if restore_card.drilled_missing %}
+    <dt>drill caveat</dt>
+    <dd class="muted">That copy predates tables this build now needs: <code>{{ restore_card.drilled_missing }}</code>. Drill a newer copy before trusting the line above.</dd>
+    {% endif %}
+    <dt>credential</dt>
+    <dd>
+      <span class="badge {{ 'ok' if restore_card.credential else 'danger' }}">{{ 'present' if restore_card.credential else 'missing' }}</span>
+      <span class="muted"><code>data\admin\admin.json</code> — the TOTP secret is printed once, ever, so an off-disk copy is the only second chance. <code>scripts\restore.cmd snapshot --to &lt;folder&gt; --apply</code></span>
+    </dd>
+  </dl>
+  <div class="row">
+    <form method="post" action="{{ url_for('restore_drill') }}" class="press-form"
+          data-confirm="Drill {{ restore_card.picks or 'the copy a plain restore would pick' }}? It is rebuilt into a temporary file and opened by the app; the live database is only ever read. This rewrites data\backups\last_drill.txt.">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="page" value="dashboard">
+      <button type="submit">Walk the restore path with a copy</button>
+    </form>
+    <form method="post" action="{{ url_for('restore_ensure') }}" class="press-form"
+          data-confirm="Take a copy if the newest is past {{ '%g' | format(restore_card.due_allowance) }} h? Rotation keeps {{ restore_card.keep }}, so a copy taken now retires the oldest one.">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="page" value="dashboard">
+      <button type="submit">Take a copy if one is due</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="badge danger">{{ restore_card.error or 'The backup folder could not be read.' }}</p>
+  <p class="muted">Full picture: <code>scripts\restore.cmd status</code>, and no press until that reads.</p>
+  {% endif %}
+  {% if restore_card.available %}
+  <p class="muted">Both presses are <code>scripts\restore.cmd drill</code> and <code>scripts\restore.cmd ensure --apply</code>, and neither replaces the live file: only <code>scripts\restore.cmd restore --from &lt;copy&gt; --apply</code> does that, and it stays on a console because it refuses while the panel or a run holds the database.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent actions</h2>
+    <a href="{{ url_for('action_log') }}">Full log</a>
+  </div>
+  {% if actions %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Status</th><th>Target</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for item in actions %}
+      <tr>
+        <td class="mono">{{ item.ts }}</td>
+        <td>{{ item.actor }}</td>
+        <td>{{ item.action }}</td>
+        <td><span class="badge {{ 'ok' if item.status in ('published', 'deleted', 'ok', 'resumed', 'marked', 'opted_out') else 'warn' }}">{{ item.status }}</span></td>
+        <td class="mono">{{ item.brief_id or item.event_id or '' }}</td>
+        <td class="detail">{{ item.detail }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">No actions recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ pack.headline or pack.brief_id }}</h1>
+  <span class="muted"><span class="mono">{{ pack.pack_id }}</span> · {{ pack.created_at }}</span>
+</div>
+
+<p><a href="{{ url_for('instagram_page') }}">← All Instagram packs</a></p>
+
+<section class="card steps">
+  <span class="badge ok">1 · caption ready</span>
+  <span class="badge {{ 'ok' if pack.images else ('danger' if pack.status == 'image_failed' else 'pending') }}">
+    2 · images {{ pack.images|length }}/4
+  </span>
+  <span class="badge {{ 'ok' if pack.review else ('danger' if pack.status == 'review_failed' else 'pending') }}">
+    3 · review {{ pack.review.verdict if pack.review else 'pending' }}
+  </span>
+  <span class="badge {{ 'ok' if pack.chosen else 'pending' }}">
+    4 · image {{ pack.chosen.image if pack.chosen else 'not chosen' }}
+  </span>
+  <span class="badge {{ 'ok' if pack.posted or pack.ready_exists else 'pending' }}">
+    5 · {{ 'posted' if pack.posted else ('ready' if pack.ready_exists else 'not packed') }}
+  </span>
+</section>
+
+{% if pack.error %}
+<div class="flash warn">
+  <strong>Needs attention:</strong> {{ pack.error }}
+  {% if pack.error_detail and pack.error_detail != pack.error %}
+  <details><summary>Technical detail</summary><p class="mono">{{ pack.error_detail }}</p></details>
+  {% endif %}
+</div>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>Images</h2>
+    <form method="post" action="{{ url_for('instagram_regenerate', brief_id=brief_id, pack_stamp=pack_stamp) }}"
+          data-confirm="Re-draw this piece's cards at ₹0? The caption is not touched.">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit" {{ 'disabled' if active_job else '' }}>Regenerate images</button>
+    </form>
+  </div>
+  {% if pack.images %}
+  <div class="image-grid">
+    {% for image in pack.images %}
+    <figure class="{{ 'chosen' if pack.chosen and pack.chosen.image == image.name else '' }}">
+      <img src="/media/instagram/{{ pack.pack_id }}/images/{{ image.name }}" alt="Generated option {{ image.index }}">
+      <figcaption>
+        <span class="mono">{{ image.name }}</span>
+        {% if image.template %}<span class="badge">{{ image.template }}</span>{% endif %}
+        {% if image.width and image.height %}<span class="muted">{{ image.width }}×{{ image.height }}</span>{% endif %}
+        {% set check = pack.review.get('per_image', {}).get(image.name) if pack.review else none %}
+        {% if check %}
+          <span class="badge {{ 'ok' if check.score >= 8 else 'warn' }}">tech {{ check.score }}/10</span>
+          {% if check.notes %}<span class="muted">{{ check.notes|join('; ') }}</span>{% endif %}
+        {% endif %}
+        {% if pack.chosen and pack.chosen.image == image.name %}
+          <span class="badge ok">chosen</span>
+        {% else %}
+          <form method="post" action="{{ url_for('instagram_choose', brief_id=brief_id, pack_stamp=pack_stamp) }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="image" value="{{ image.name }}">
+            <button type="submit" class="small">Choose</button>
+          </form>
+        {% endif %}
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No cards were drawn. The message above gives the reason — usually this
+    laptop had less free memory than a browser launch needs, or the stored brief has no headline,
+    figures or quotes to show. Free some memory (an Ollama run holds most of it), fix the brief if
+    it is thin, then click <strong>Regenerate images</strong>. Nothing is invented to fill this gap.</p>
+  {% endif %}
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <div class="card-head">
+      <h2>Caption</h2>
+      <button type="button" class="small" data-copy="#ig-copy"
+              title="Copy the caption and hashtags">Copy caption</button>
+    </div>
+    <div id="ig-copy">
+      <p class="caption">{{ pack.caption }}</p>
+      <p class="tags">{{ (pack.hashtags or [])|join(' ') }}</p>
+    </div>
+    <h3>Alt text</h3>
+    <p class="muted">{{ pack.alt_text }}</p>
+    <h3>Picture description</h3>
+    <p class="muted">{{ pack.image_prompt }}</p>
+    <p class="muted">The cards above are drawn from the brief's own words and figures. This
+      description is what a hand-made picture would aim for: make one in a browser if you want a
+      photograph instead, drop it in <span class="mono">data\media\&lt;item&gt;\incoming\</span> and
+      adopt it with <span class="mono">scripts\creative.cmd incoming --item &lt;item_id&gt; --apply</span>,
+      then <span class="mono">review</span> and <span class="mono">select</span> it by asset id, and
+      press <b>Regenerate images</b> — a chosen picture leads the pack.</p>
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <h2>Quality review</h2>
+      <form method="post" action="{{ url_for('instagram_review', brief_id=brief_id, pack_stamp=pack_stamp) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" {{ 'disabled' if active_job else '' }}>{{ 'Re-review' if pack.review else 'Run review' }}</button>
+      </form>
+    </div>
+    {% if pack.review %}
+      <p class="scores">
+        <span>Relevance <strong>{{ pack.review.scores.relevance }}/10</strong></span>
+        <span>Quality <strong>{{ pack.review.scores.quality }}/10</strong></span>
+        <span>IG fit <strong>{{ pack.review.scores.instagram_suitability }}/10</strong></span>
+      </p>
+      <p>Average <strong>{{ pack.review.average }}</strong> ·
+        <span class="badge {{ 'ok' if pack.review.verdict == 'publish' else 'warn' }}">{{ pack.review.verdict }}</span></p>
+      <p class="muted">Technical: {{ pack.review.technical.summary }} (score {{ pack.review.technical.score }}/10)</p>
+      {% if pack.review.problems %}
+      <h3>Problems</h3>
+      <ul class="points">{% for problem in pack.review.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+      {% endif %}
+      <p class="note">{{ pack.review.limitation }}</p>
+      <p class="muted">{{ pack.review.method }} · {{ pack.review.model }} · {{ pack.review.created_at }}</p>
+    {% else %}
+      <p class="muted">No review yet. A review is one DeepSeek call that scores the caption and image prompt; it cannot inspect the pixels.</p>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Ready to post</h2>
+    {% if pack.posted %}<span class="badge ok">posted</span>{% endif %}
+  </div>
+  {% if pack.chosen %}
+    <p class="muted">A clean folder with <code>caption.txt</code>, <code>hashtags.txt</code>,
+      the chosen image and <code>metadata.txt</code>. Copy the text and upload the image by
+      hand — nothing is posted automatically.</p>
+    <p class="mono">{{ pack.ready_dir if pack.ready_exists else pack.directory }}</p>
+    <div class="actions">
+      <form method="post" action="{{ url_for('instagram_open_folder', brief_id=brief_id, pack_stamp=pack_stamp) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="primary">Open folder</button>
+      </form>
+      <form method="post" action="{{ url_for('instagram_ready', brief_id=brief_id, pack_stamp=pack_stamp) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit">Rebuild folder</button>
+      </form>
+      {% if pack.posted %}
+        <span class="muted">Marked posted by {{ pack.posted.actor }} at {{ pack.posted.posted_at }}.</span>
+      {% else %}
+        <form method="post" action="{{ url_for('instagram_posted', brief_id=brief_id, pack_stamp=pack_stamp) }}"
+              data-confirm="Mark this pack as posted? This only records it; nothing is uploaded.">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button type="submit">Mark as posted</button>
+        </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="muted">Choose an image above to build the ready-to-post folder.</p>
+  {% endif %}
+</section>
+
+<section class="card danger-zone">
+  <form method="post" action="{{ url_for('instagram_delete', brief_id=brief_id, pack_stamp=pack_stamp) }}"
+        data-confirm="Delete this Instagram pack and its images?">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" class="danger">Delete pack</button>
+  </form>
+</section>
+{% endblock %}

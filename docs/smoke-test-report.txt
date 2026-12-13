@@ -1,0 +1,208 @@
+LEXBRIEF — LIMITED FULL-SYSTEM SMOKE TEST AND DASHBOARD POLISH
+Verified: 2026-11-11
+
+RESULT
+39/39 smoke checks passed, 0 failed; exit code 0.
+272 regression tests passed, 0 failed (255.75 seconds).
+Final dashboard rendered through the real localhost Flask panel; narrow-window
+layout visually inspected, including RAM warning, counts, timestamps and links.
+Evidence: smoke-test-output.txt and dashboard-smoke-preview.png in this folder.
+
+PASSED WORKFLOW
+1. Journalist run created two pending briefs, a run report and notification.
+   The journalist/model lock files were absent at completion.
+2. Logged in to the protected admin test client with a sandbox super-admin.
+3. Approved A through the panel: published state, Markdown export, index/feed,
+   real custom deploy command writing a local marker, audit record, refreshed
+   pending count (one remaining).
+4. Generated Instagram pack in a background job; selected an image, built the
+   ready folder, checked the Explorer-launch target, marked posted and checked
+   the audit entry.
+5. Generated YouTube pack and rebuilt its ready folder; verified script/title
+   files and the youtube_ready audit entry. Ready means local packaging only.
+6. Approved B solely in the sandbox to create export and both social packs,
+   then rejected it. Brief row deleted, event tombstoned, export and associated
+   Instagram/YouTube directories removed. A's YouTube pack survived.
+7. Scanned remaining export/social text files for B's references; none remained.
+   A remained in index/feed. No failed audit actions in this happy-path run.
+8. Notification removed when queue emptied; no lock files remained; run report
+   still present before the sandbox was deleted.
+
+DASHBOARD CHANGES
+- Pending review prominence and direct review link.
+- All unposted Instagram packs counted, including unfinished/image-failed ones;
+  ready versus needs-attention totals and per-pack state labels.
+- YouTube ready folders and rebuild-needed count. Explicitly states recording
+  and uploads are not tracked; no misleading unposted-video claim.
+- Last journalist run status/time, UTC backup time, published count and free RAM.
+- Low-memory banner uses configured cold-load floor (default 1500 MB); resident
+  model headroom remains 256 MB. Generation and lock safeguards unchanged.
+- Quick pack links and CSRF-protected Open folder buttons; eight-row quick lists,
+  local metadata only, no model/network work on a dashboard request.
+- Responsive navigation, wrapped long paths and scrollable action table.
+
+RELIABILITY AND TEST FIXES
+- Incomplete Instagram packs no longer disappear from the morning count.
+- An unreadable/partially written chosen.json no longer breaks pack listing or
+  the dashboard. It is treated as requiring attention, without overwriting it.
+- Smoke assertions now inspect export/social contents, not only filenames, and
+  confirm the surviving brief remains in index/feed and no audit failures occur.
+- Earlier smoke failures were fixture expectations (four generated briefs versus
+  two intended), corrected by limiting the run to two; not product failures.
+- Added dashboard regression coverage for damaged choices, mark-posted removal,
+  missing reports/backups, partial run display, bounded quick lists, RAM floor
+  boundary/unavailable values, counts and folder links.
+
+SIMULATION AND LIMITATIONS
+Scraping uses a fixed local corpus/report. Model JSON and tiny PNG images are
+fixtures; image quality and factual model quality are not evaluated. Explorer
+launches are captured rather than opened. The real deploy hook writes a local
+marker only: no public site deployment or remote removal was tested. The actual
+filesystem, SQLite repository, processing, orchestrator, Flask routes, job runner,
+packaging, notifications and audit code run against isolated temporary storage.
+
+No live data was approved, published, deleted or posted by this smoke run. No
+social upload happens automatically. Authentication, localhost-only binding,
+CSRF, the one-model-call lock and the 8 GB operating constraints remain intact.
+
+Live Perchance image generation remains unverified because of the previously
+observed anti-bot challenge; no substitute was silently used in production.
+YouTube recording/upload completion tracking is not implemented in this phase.
+
+Deletion verification covers the normal sandbox path with readable manifests,
+not injected disk-permission failures or corrupt/untracked manifests. Backups,
+raw articles and rejected-event tombstones are retained by design. Reject
+rebuilds local exports but does not itself deploy deletion to a remote site.
+
+USE
+Restart an already-running admin process to load Python changes, then run:
+  scripts\admin.cmd serve
+Open http://127.0.0.1:8790 and follow RUNBOOK.md section 1.1.
+Re-run smoke test from C:\LexBrief:
+  .venv\Scripts\python.exe -X utf8 scripts\smoke_test.py
+Run regression tests:
+  .venv\Scripts\python.exe -m pytest -o addopts= --tb=short -q
+
+ADDENDUM — 2026-12-12 (the sections above are the 2026-11-11 run and are left as written)
+
+RESULT
+73/73 smoke checks passed, 0 failed; exit code 0.
+928 regression tests passed, 0 failed (126.13 seconds).
+Full check list: smoke-test-output.txt.
+
+WHAT WAS ADDED TO THE LOOP SINCE
+2026-11-11: the content lifecycle mirror (48/48), the evidence ledger and the pre-approval
+verification gate (61/61), and the SEO bundle in the exported page (73/73).
+
+NEW SCOPE IN THIS RUN — SEO, proven through the shipped path
+The sandbox now sets LEXBRIEF_FEED_URL to a configured site origin instead of inheriting the
+localhost viewer default, so a canonical URL that merely equals a hardcoded default cannot pass.
+Twelve checks cover: the approved page's seo_* front matter; exactly one JSON-LD block, readable,
+@type NewsArticle, whose url is that page's own canonical; keyword_data / ranking_data /
+measured_with stating that demand is not connected; the score being a 0-100 ordering and not a
+volume; sitemap.xml listing every exported page and no file from the rejected brief; the
+in-process audit returning ok with zero orphan, stale-export and missing-export findings given the
+published rows; scripts\seo.py driven in-process over the same sandbox — build --write storing a
+record per piece behind a backup whose recorded reason is before-seo-build, no stored row claiming
+demand data, ready refusing to walk a published item backwards (exit 1, state still published, no
+seo_ready row in content_states) and audit exiting 0.
+
+STILL OUT OF SCOPE, UNCHANGED
+Model quality, live Ollama, live Perchance, real deploy targets and real platform accounts.
+No network is used: the audit checks relative link targets against files on disk and does not
+fetch an absolute URL, and there is no link-health command, because a machine that cannot reach a
+URL must not report that it checked one. Nothing here validates a deployed page — the export
+directory is the artefact. Search Console data is not connected, so no output of any kind states a
+keyword volume, a difficulty score or a ranking position.
+
+ADDENDUM — 2026-12-13 (the sections above are the 2026-11-11 and 2026-12-12 runs, left as written)
+
+RESULT
+114/114 smoke checks passed, 0 failed; exit code 0.
+Both passes in 47 seconds (started 10:49:10, finished 10:49:58 local, +05:30).
+2838 passed, 4 skipped in 923.03s (0:15:23), exit code 0 — 2,842 tests on the tree.
+Started 10:57:24, finished 11:12:49 local on a box the idle gate certified at 3.95 GB free with no
+llama-server and no running pass, 10 minutes clear of the 11:22:49 scheduled pass.
+The four skips are tests/test_distribute_carousel.py's independent-reader cross-checks (1063, 1077,
+1101, 1129), skipped because the detached run's PATH carries no pdftotext.exe; the same file run where
+pdftotext resolves reports 93 passed, 0 skipped in 28.61s, so the skip names a machine tool and not a
+deck defect.
+Full check list: smoke-test-output.txt.
+
+WHAT THE RUN IS NOW
+scripts\smoke_test.py runs two passes and prints one verdict line per check across both.
+Pass 1 is the 2026-12-12 loop unchanged in intent — 73 checks over an install built from nothing in
+a temp data root, with scraping, model responses, card renders and Explorer launches simulated and
+the deploy command writing a local marker. Pass 2 is new: the same code over a copy of THIS install,
+41 checks. The reason for a second pass is that pass 1 can only prove what its fixtures describe, and
+on this machine the fixtures never disagree with reality — a synthetic brief is short because the
+fixture is short, a synthetic media row points where the test put it.
+
+THE COPY
+The database is taken with sqlite's backup API against a read-only connection (37,765,120 bytes,
+journal_mode=wal, quick_check=ok) so a snapshot cannot land mid-transaction. The sandbox holds 330
+files under a redirected data root, measured in 0.9 s on a box with 3.95 GB free, and the copy carries
+the live shapes: articles 2889, briefs 39, content_items 39, content_versions 41, events 2607,
+evidence_claims 496, jobs 40, media_assets 5, providers 16, publications 0, runs 147, seo_records 36.
+Every media_assets.path is re-rooted into the sandbox (5/5) and checked to leave none behind, so a
+card the panel serves during the pass is served from the copy. Every LEXBRIEF_* root is redirected —
+data, db, raw, reports, logs, exports, social, media, backups, admin credentials — with
+LEXBRIEF_DEPLOY_MODE=none.
+
+WHAT PASS 2 ACTUALLY PRESSES
+19 panel screens render over live data (slowest /distribute at 0.12 s); the learner's dry run writes
+neither diffs nor memory (proposals=0, held=9); six owner rewrites land on six real pieces and append
+versions without moving state (41 -> 47); the minimum-n gate opens on those six pairs and every field
+that did not propose says why; approve and reverse of a house-style diff move the stored band
+[300, 450] -> [120, 228] -> [300, 450] and never touch an article; a report over zero observations
+withholds everything and files 3,125 bytes into the sandbox only; the master pause blocks all five
+channels while packages still build (10 -> 20 files under the sandbox social root) and the run records
+one held row per channel instead of reaching out; the SEO sweep runs over the 39 records the sandbox
+holds and audit exits 0 naming the one export the sitemap omits; media select marks the chosen card,
+the panel serves it out of the sandbox (200, 72,167 bytes), recheck runs over real files; restore
+ensure writes a sixth copy that opens, the drill passes with no refusals, the copy is then damaged on
+purpose (seo_records 39 -> 36) and restored (-> 39), after which a fresh panel boots over the restored
+file and answers 200 on /studio/seo.
+
+WHAT THE GUARDS PROVED ABOUT THE LIVE INSTALL
+The live database is byte-identical after the pass (37,765,120 bytes both sides, md5
+2029a6cac72e1ee8...). No file under the live data\ changed or disappeared across all 330 measured
+entries — changed=none, removed=none — with one exception the transcript names: data\lexbrief.db-shm,
+sqlite's write-ahead-log index, which opening a database rewrites even through a read-only connection.
+A -wal difference is not exempt, because it would mean a transaction was written or checkpointed
+mid-pass. Egress: tripwire calls=none, measured separately after the read-only panel browsing, after
+the whole distribution run, and at the end. Two local commands are allowed through the process seam —
+whoami and icacls — and the pass asserts every path argument of each sits inside the sandbox; a refused
+command line is recorded rather than ignored. Nothing else may spawn, and no socket, model call or
+os.startfile may be reached.
+
+WHAT THE SECOND PASS FOUND (three findings, all real)
+1. Rejecting a briefed piece left the Phase 6 LinkedIn deck folder on disk. approve's distribution
+   hook builds social\linkedin\<brief>\deck, and publishing._remove_social_files did not know that
+   folder existed — so a rejected brief kept carousel.pdf, slides.json and alt.txt in the live tree.
+   Fixed in lexbrief\publishing.py and covered by
+   tests\test_publishing.py::test_reject_removes_the_linkedin_deck_the_phase_six_builder_wrote, which
+   asserts the deck goes and an unrelated brief's deck stays.
+2. Cleaning up after the pass needs every connection closed, and closing them closes the long-lived
+   job connection create_app holds — so a panel check that runs afterwards raises
+   ProgrammingError: Cannot operate on a closed database. The post-restore check now boots a fresh
+   app over the restored file, which is the stronger claim anyway.
+3. Windows lets a handle owned outside the process hold an EMPTY directory: the sandbox's files go,
+   its directory skeleton refuses rmdir with winerror 5 for minutes, and icacls shows a normal
+   owner-full-control ACL, so it is a handle and not a permission. The pass therefore asserts the
+   claim it can prove — no file of the live database survives — closes every connection and file
+   handle it can reach, retries the removal to ~20 s, sweeps the skeleton bottom-up, and sweeps any
+   stale sandbox at the start of the next pass 2 (this run found 0 predecessor files and 1 skeleton
+   still held).
+
+STILL OUT OF SCOPE, UNCHANGED
+Model quality, live Ollama, live Perchance, real deploy targets and real platform accounts. No
+network is used, and nothing here validates a deployed page — the export directory is the artefact.
+Search Console data is not connected, so no output of any kind states a keyword volume, a difficulty
+score or a ranking position. No live content was approved, posted or rejected: every press above ran
+against the copy. Backup snapshots and event tombstones are retained by design, so this is not a
+secure purge, and a reject rebuilds local exports without itself deploying a remote removal.
+Pass 2 additionally does not exercise the platform HTTP transport against a real endpoint — that
+transport is covered by tests\test_distribute_http.py, which injects the opener and asserts an
+off-list host is never touched — and it renders the video surfaces without assembling a video,
+which is tests\test_video_assembly.py's job.

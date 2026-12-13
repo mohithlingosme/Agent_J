@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Video engine</h1>
+  <span class="muted">Template-driven pieces built from text this platform already stores. A render is offered only when the binary is found on this machine, and the finding is printed here as it was made.</span>
+</div>
+
+{% if not status.ok %}
+<section class="card"><p class="badge danger">{{ status.error }}</p></section>
+{% endif %}
+
+<section class="stats">
+  <div class="stat accent">
+    <span class="label">Projects</span>
+    <strong>{{ count }}</strong>
+    <span class="muted">{{ projects | length }} listed · ₹{{ cost_inr }} recorded</span>
+  </div>
+  {% for tool in tools %}
+  {% if tool.name != 'graphics' %}
+  <div class="stat {{ '' if tool.available else 'danger' }}">
+    <span class="label">{{ tool.name }}</span>
+    <strong class="stat-time">{{ 'found' if tool.available else 'not found' }}</strong>
+    <span class="muted">{{ tool.path or tool.reason }}</span>
+  </div>
+  {% endif %}
+  {% endfor %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>What a project can do right now</h2>
+    <span class="muted">{{ made_at | moment }}</span>
+  </div>
+  {% if routes %}
+  <p class="scores">
+    {% for route in routes %}
+    <span>
+      <span class="badge {{ 'ok' if route.open else 'pending' }}">{{ route.name }}</span>
+      <span class="meta">{{ 'open' if route.open else 'closed' }}</span>
+    </span>
+    {% endfor %}
+  </p>
+  <dl class="facts">
+    <dt>can this machine film?</dt>
+    <dd>{{ 'yes — FFmpeg and the local renderer are both found' if can_render else 'not yet — the routes below say which tool is missing' }}
+      {% if encoder %}<span class="meta">encoder <span class="mono">{{ encoder }}</span> ({{ 'hardware' if hardware_encode else 'software' }})</span>{% endif %}
+    </dd>
+    <dt>who put the tools here</dt>
+    <dd>{{ 'this platform installed one' if installed_by_this_platform else 'nobody — this platform installs nothing' }}</dd>
+  </dl>
+  <ul class="todo-list">
+    {% for route in routes %}
+    {% if not route.open %}
+    <li class="todo-row">
+      <div class="todo-main">
+        <span class="badge pending">{{ route.name }}</span>
+        <p class="detail">{{ route.why }}</p>
+        {% if route.how %}<p class="muted">To open it: {{ route.how }}</p>{% endif %}
+      </div>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">The engine reported no routes, which means the probe itself did not run.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Tools this machine was asked about</h2><span class="muted">detected by looking, never assumed</span></div>
+  {% for tool in tools %}
+  <h3>{{ tool.tool or tool.name }} <span class="badge {{ tool.available | badge }}">{{ 'available' if tool.available else 'not available' }}</span></h3>
+  <dl class="facts">
+    <dt>why</dt><dd class="detail">{{ tool.reason or tool.path or 'found' }}</dd>
+    {% if tool.version %}<dt>version</dt><dd class="mono">{{ tool.version }}</dd>{% endif %}
+    {% if tool.encoders %}<dt>encoders</dt><dd class="mono">{{ tool.encoders | join(', ') }}</dd>{% endif %}
+    {% if tool.encoder %}<dt>chosen</dt><dd class="mono">{{ tool.encoder }} <span class="muted">({{ 'hardware' if tool.hardware_encoder else 'software' }})</span></dd>{% endif %}
+    {% if tool.voices is defined %}<dt>voices</dt><dd>{{ tool.voices | length }} in <span class="mono">{{ tool.voice_dir }}</span></dd>{% endif %}
+    {% if tool.models is defined %}<dt>models</dt><dd>{{ tool.models | length }} in <span class="mono">{{ tool.model_dir }}</span></dd>{% endif %}
+    {% if tool.playwright is defined %}
+    <dt>browser</dt><dd class="mono detail">{{ tool.browser_exe }}</dd>
+    <dt>free RAM</dt><dd>{{ tool.free_mb }} MB of {{ tool.min_free_mb }} MB floor</dd>
+    {% endif %}
+    <dt>evidence</dt><dd class="detail mono">{{ tool.evidence | join(' · ') if tool.evidence else '—' }}</dd>
+    {% if tool.registry %}
+    <dt>registry says</dt>
+    <dd class="detail">
+      <span class="badge {{ tool.registry.state | badge }}">{{ tool.registry.state }}</span>
+      {{ tool.registry.label }} · licence {{ tool.registry.licence or 'undocumented' }}
+      {%- if tool.registry.quota_documented %} · quota documented{%- else %} · no quota recorded{%- endif %}
+      {%- if tool.registry.manual_only %} · manual only{%- endif %}
+      <span class="meta">({{ tool.registry.declared_source }}{% if tool.registry.checked_at %}, {{ tool.registry.checked_at | moment }}{% endif %})</span>
+    </dd>
+    {% endif %}
+    {% if not tool.available and tool.setup_hint %}<dt>to install</dt><dd class="detail">{{ tool.setup_hint }}</dd>{% endif %}
+    <dt>cost</dt><dd>₹{{ tool.cost_inr }} · checked {{ tool.checked_at | moment }}</dd>
+  </dl>
+  {% endfor %}
+  <p class="note">This platform never downloads a binary. Installing FFmpeg, Piper or whisper.cpp is the owner's decision, and each one says so in its own hint above.</p>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Projects</h2>
+    <span class="row">
+      <span class="muted">{{ projects | length }} stored{% if item %} for {{ item }}{% endif %}{% if item %} · <a href="{{ url_for('studio_video') }}">show all</a>{% endif %}</span>
+      <form method="post" action="{{ url_for('studio_video_open') }}" class="press-form"
+            data-confirm="Open a video project for this piece? One row is written in the shape chosen below and a verified backup is taken first. Nothing is drawn or encoded by this press.">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="text" name="item" value="{{ item }}" maxlength="80" placeholder="itm_…" required>
+        <select name="format">
+          {% for spec in formats %}
+          <option value="{{ spec.id }}"{{ ' selected' if spec.id == default_format }}>{{ spec.label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="small">open a project</button>
+      </form>
+    </span>
+  </div>
+  {% if projects %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Project</th><th>Piece</th><th>Template</th><th>Scenes</th><th>Status</th><th>Output</th><th>Next</th></tr></thead>
+    <tbody>
+    {% for row in projects %}
+      <tr>
+        <td>{{ row.title or row.project_id }}<br><span class="meta mono">{{ row.project_id }}</span></td>
+        <td><a class="mono" href="{{ url_for('studio_evidence', item=row.item_id) }}">{{ row.item_id }}</a></td>
+        <td>{{ row.template }}<br><span class="meta">{{ row.aspect }}</span></td>
+        <td>{{ row.frames_ready }}/{{ row.scene_count }} drawn <span class="meta">({{ row.frames_on_disk }} on disk) · {{ row.scene_seconds }}s</span></td>
+        <td><span class="badge {{ row.status | badge }}">{{ row.status }}</span><br><span class="badge {{ row.render_state | badge }}">{{ row.render_state }}</span></td>
+        <td class="mono detail">{{ row.output_path or row.error or '—' }}</td>
+        <td class="detail">
+          {% if row.next_stage == 'storyboard' %}
+          <form method="post" action="{{ url_for('studio_video_storyboard') }}" class="press-form"
+                data-confirm="Cut {{ row.item_id }} into scenes and file them against {{ row.project_id }}? The stored article is the only source, the timings come from the format's own pace, and a verified backup is taken first. No picture is drawn by this press.">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="project" value="{{ row.project_id }}">
+            <button type="submit" class="small">cut the storyboard</button>
+          </form>
+          {% elif row.next_stage %}
+          <form method="post" action="{{ url_for('studio_video_run') }}" class="press-form"
+                data-confirm="Queue the {{ row.next_stage }} stage of {{ row.project_id }}? One job runs at a time and a verified backup is taken before it starts. {{ 'This draws every scene card through the local renderer.' if row.next_stage == 'frames' else 'This runs the encoder, if this machine has one.' }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="project" value="{{ row.project_id }}">
+            <input type="hidden" name="stages" value="{{ row.next_stage }}">
+            <button type="submit" class="small">{{ 'draw the frames' if row.next_stage == 'frames' else 'assemble the film' }}</button>
+          </form>
+          {% else %}
+          {{ row.next }}
+          {% endif %}
+          {# The command the button runs stays printed under it, because the button is the command and an
+             owner who wants a terminal should be able to read the line out of the row rather than remember
+             it. On a row whose next step is a read there is no button, so the sentence is the cell. #}
+          {% if row.next_stage %}<br><span class="meta mono">{{ row.next }}</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">{{ 'No video project stored for this piece — use the box above to open one.' if item else 'No video projects stored yet — use the box above to open one for a piece this platform already holds.' }}</p>
+  {% endif %}
+  <p class="muted">Opening a project and cutting its storyboard are presses, and both take a verified backup first the way <code>scripts\video.cmd open --item &lt;item_id&gt; --apply</code> and <code>scripts\video.cmd storyboard --project &lt;vid_…&gt; --apply</code> do. Drawing the frames and assembling the film are queued, because they reach headless Chromium and FFmpeg rather than only the database — <code>scripts\video.cmd run --project &lt;vid_…&gt; --apply --stages frames</code> is the same work from a terminal, and a route the tool probe reports as shut is refused before the job is queued rather than stopped inside it. A title or a target length other than the format's own is the command's <code>--title</code> and <code>--seconds</code>. Reading this page writes nothing, and the tool probe deliberately does not run the check that would create a probe file.</p>
+</section>
+{% endblock %}

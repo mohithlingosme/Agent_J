@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Analytics</h1>
+  <span class="muted">Numbers that were measured somewhere, with the moment and the source they came from. A zero here means the row is absent, not that the traffic is zero — and an empty screen is the honest state of a fresh install.</span>
+</div>
+
+{% set data = counts.data %}
+<section class="stats">
+  <div class="stat {{ 'accent' if data.total }}">
+    <span class="label">Observations</span>
+    <strong>{{ data.total | default(0, true) }}</strong>
+    <span class="muted">{{ data['items'] | default(0, true) }} pieces · {{ data.pages | default(0, true) }} pages · {{ data.days | default(0, true) }} days</span>
+    {% if counts.error %}<span class="badge danger">{{ counts.error }}</span>{% endif %}
+  </div>
+  <div class="stat">
+    <span class="label">Window</span>
+    <strong class="stat-time">{{ (data.first_day or '—') }} → {{ (data.last_day or '—') }}</strong>
+    <span class="muted">{{ data.reported | default(0, true) }} of {{ data.total | default(0, true) }} rows reported by a platform</span>
+  </div>
+  <div class="stat">
+    <span class="label">Source health</span>
+    <strong>{{ health.data.rows | default(0, true) }}</strong>
+    <span class="muted">{{ health.data.sources | default(0, true) }} sources · last {{ (health.data.last_check | moment) if health.ok else '—' }}</span>
+    {% if health.error %}<span class="badge danger">{{ health.error }}</span>{% endif %}
+  </div>
+  <div class="stat {{ '' if learner.data.pairs else 'danger' }}">
+    <span class="label">Learner pairs</span>
+    <strong>{{ learner.data.pairs | default(0, true) }}</strong>
+    <span class="muted">{{ learner.data.pieces | default(0, true) }} pieces with an edit pair · needs {{ learner.data.minimum_pieces | default('?', true) }}</span>
+    {% if learner.error %}<span class="badge danger">{{ learner.error }}</span>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Per platform</h2><span class="muted">what exists, and what it is worth</span></div>
+  {% if platforms %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Platform</th><th>Rows</th><th>Reported</th><th>Queries</th><th>URLs</th><th>Unattributed</th><th>Last day</th><th>State</th></tr></thead>
+    <tbody>
+    {% for row in platforms %}
+      <tr>
+        <td>{{ row.platform }}</td>
+        <td>{{ row.rows }}</td>
+        <td>{{ row.reported }}</td>
+        <td>{{ row.query_rows }}</td>
+        <td>{{ row.urls }}</td>
+        <td>{{ row.unattributed }}</td>
+        <td class="mono">{{ row.last_day or '—' }}</td>
+        <td><span class="badge {{ row.state | badge }}">{{ row.state }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if not reported %}
+  <p class="empty">No observations stored for any platform yet — every channel above is listed and every one of them is empty.</p>
+  {% endif %}
+  {% else %}
+  <p class="empty">{{ coverage_error or 'No observations stored for any platform yet.' }}</p>
+  {% endif %}
+  {% if not platforms or not reported %}
+  <p class="muted">Two ways in, both writes: <code>scripts\analytics.cmd import &lt;csv&gt;</code> for an export you downloaded, or the Search Console adapter once its credential exists.</p>
+  {% endif %}
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <div class="card-head"><h2>Search Console</h2><span class="badge {{ (search.data or {}).connection | badge }}">{{ (search.data or {}).connection | default('unreadable', true) }}</span></div>
+    {% if search.ok %}
+    <dl class="facts">
+      <dt>state</dt><dd><span class="badge {{ search.data.state | badge }}">{{ search.data.state }}</span> <span class="muted">{{ search.data.rows }} rows · {{ search.data.reported }} reported</span></dd>
+      <dt>window</dt><dd class="mono">{{ search.data.window | join(' → ') }}</dd>
+      <dt>delay</dt><dd>{{ search.data.documented_delay_days }} days — the window stops that far back on purpose</dd>
+      <dt>queries</dt><dd>{{ search.data.query_rows }} rows · {{ search.data.urls }} URLs · {{ search.data.unattributed }} unattributed</dd>
+    </dl>
+    {% if search.data.metrics %}
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Metric</th><th>Value</th><th>Window</th><th>Source</th></tr></thead>
+      <tbody>
+      {% for metric in search.data.metrics %}
+        <tr><td>{{ metric.metric }}</td><td>{{ metric.value }}</td><td class="mono">{{ metric.day or metric.window }}</td><td class="meta">{{ metric.source }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+    <p class="muted">{{ 'Rows exist, so a recommendation is defensible.' if search.data.worth_a_recommendation else 'Nothing has been reported by the platform, so no recommendation is written from this page.' }}</p>
+    {% else %}
+    <p class="badge danger">{{ search.error }}</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card-head"><h2>Source health</h2><span class="muted">{{ health.data.rows | default(0, true) }} checks stored</span></div>
+    {% if sources %}
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Source</th><th>Status</th><th>HTTP</th><th>Items</th><th>New</th><th>Failures</th><th>Last check</th></tr></thead>
+      <tbody>
+      {% for row in sources %}
+        <tr>
+          <td>{{ row.source }}<br><span class="meta">{{ row.state_meaning }}</span></td>
+          <td><span class="badge {{ row.state | badge }}">{{ row.state }}</span></td>
+          <td>{{ row.http_status }}</td>
+          <td>{{ row.items }}</td>
+          <td>{{ row.new_items }}</td>
+          <td>{% if row.failures %}<span class="badge warn">{{ row.failures }}</span>{% else %}0{% endif %}</td>
+          <td class="meta">{{ row.checked_at | moment }}<br><span class="detail">{{ row.detail | truncate(60, true) }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="muted">Derived from the crawler's own outcomes. <code>scripts\analytics.cmd health</code> re-derives it from stored runs; nothing is inferred from a fetch that did not happen.</p>
+    {% else %}
+    <p class="empty">{{ sources_error or health.error or 'No source has been checked since this table existed.' }}</p>
+    <p class="muted">It fills itself: every journalist pass records its crawl outcomes, and <code>analytics observe</code> folds them in.</p>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Editorial learner</h2><span class="muted">what an owner changed, and what it would take to learn from it</span></div>
+  {% if learner.ok %}
+  <dl class="facts">
+    <dt>versions read</dt><dd>{{ learner.data.versions_read }} stored, of which {{ learner.data.owner_versions }} carry an owner edit</dd>
+    <dt>pairs</dt><dd>{{ learner.data.pairs }} compared across {{ learner.data.pieces }} pieces — the gate is {{ learner.data.minimum_n }} pairs and {{ learner.data.minimum_pieces }} pieces</dd>
+    <dt>proposals</dt>
+    <dd>
+      {{ learner.data.proposals }} filed · {{ learner.data.waiting }} waiting
+      {% for status, count in (learner.data.by_status or {}) | dictsort %}<span class="badge {{ status | badge }}">{{ status }} {{ count }}</span>{% endfor %}
+    </dd>
+    <dt>profile</dt><dd>{{ learner.data.profile_source }}</dd>
+    <dt>batch</dt><dd class="mono">{{ learner.data.batch or '—' }}</dd>
+    <dt>memory</dt><dd>{{ learner.data.memory.total }} rows across {{ learner.data.memory['items'] }} pieces{% if learner.data.memory.unapplied %} · {{ learner.data.memory.unapplied }} unapplied{% endif %}</dd>
+    <dt>cost</dt><dd>₹{{ learner.data.cost_inr }}</dd>
+  </dl>
+  {% if learner.data.fields_ready %}
+  <p class="tags">Ready to propose: {{ learner.data.fields_ready | join(', ') }}</p>
+  {% endif %}
+  {% if learner.data.profile_changed %}
+  <p class="muted">Fields a profile already changes from the prompt defaults: {{ learner.data.profile_changed | join(', ') }}</p>
+  {% endif %}
+  {% if not learner.data.pairs %}
+  <p class="note">Nothing to learn yet, and this page says so instead of inventing a trend: a proposal needs an edited version to compare against a generated one, and no brief on this machine has been approved or edited. Editing a piece in the review queue is the only thing that moves this number.</p>
+  {% endif %}
+  {% else %}
+  <p class="badge danger">{{ learner.error }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Profile diffs</h2>
+    <span class="muted">what the learner wants the house voice to become — the queue a console reads, answered here</span>
+  </div>
+  {% if diffs_error %}<p class="badge danger">{{ diffs_error }}</p>{% endif %}
+  {% if diffs %}
+  <p class="muted">{{ diffs | length }} of {{ diff_total }} filed diff(s) shown — the newest of them, which is the same window <code>scripts\analytics.cmd diffs</code> prints by default. Only a signed-in name decides: the automation can file a diff and nothing more, and a scheduled task holding this page's cookie would be refused by the learner itself.</p>
+  <ul class="todo-list">
+    {% for row in diffs %}
+    <li class="todo-row diff-row {{ 'decided' if row.proposal_id == focus }}" id="diff-{{ row.proposal_id }}">
+      <div class="todo-main">
+        <p>
+          <span class="badge {{ row.status | badge }}">{{ row.status }}</span>
+          <span class="meta">{{ row.label }} · batch <code>{{ row.batch or '—' }}</code> · filed {{ row.created_at | moment }}{% if row.decided_at %} · {{ row.status }} by {{ row.actor }} {{ row.decided_at | moment }}{% endif %}</span>
+        </p>
+        <pre class="report mono">{{ row.lines | join('\n') }}</pre>
+        {% if row.applied and row.applied['changed'] %}
+        <p class="meta">That decision wrote {{ row.applied['changed'] | join(', ') }} to the profile: {{ row.label }} was <code>{{ row.applied['before'][row.field] | band(row.unit) }}</code> and is <code>{{ row.applied['after'][row.field] | band(row.unit) }}</code>. Both bands are <code>set_fields</code>'s own return, not this page's arithmetic.</p>
+        {% endif %}
+        {% if row.later %}
+        <p class="note">Superseded: {% for other in row.later %}<code>{{ other.proposal_id }}</code> ({{ other.label }}) was approved on {{ other.decided_at | moment }}{% if not loop.last %}; {% endif %}{% endfor %}. Reversing this row would overwrite a later decision, so the command refuses it and so does this page.</p>
+        {% endif %}
+      </div>
+      <div class="press">
+        {% if row.status == 'proposed' %}
+        <form method="post" action="{{ url_for('studio_analytics_approve') }}" class="press-form"
+              data-confirm="Approve {{ row.proposal_id }}? This writes {{ row.label }} into the house profile — the only path in LexBrief that makes a voice live — so the next brief is asked for differently. A verified backup is taken before the module answers.">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="proposal" value="{{ row.proposal_id }}">
+          <input type="text" name="reason" maxlength="200" placeholder="why (optional)">
+          <button type="submit" class="small">approve</button>
+        </form>
+        <form method="post" action="{{ url_for('studio_analytics_reject') }}" class="press-form"
+              data-confirm="Reject {{ row.proposal_id }}? Only this diff's status changes: the profile is untouched and the owner edits it was learned from stay unapplied in the memory, because they still are.">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="proposal" value="{{ row.proposal_id }}">
+          <input type="text" name="reason" maxlength="200" placeholder="why (optional)">
+          <button type="submit" class="small">reject</button>
+        </form>
+        {% elif row.status == 'approved' and not row.later %}
+        <form method="post" action="{{ url_for('studio_analytics_reverse') }}" class="press-form"
+              data-confirm="Reverse {{ row.proposal_id }}? {{ row.label }} goes back to the number this row recorded before it was approved — read off the row, not recomputed from today's defaults. A verified backup is taken before the module answers.">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="proposal" value="{{ row.proposal_id }}">
+          <input type="text" name="reason" maxlength="200" placeholder="why (optional)">
+          <button type="submit" class="small">reverse</button>
+        </form>
+        {% else %}
+        <span class="muted">{{ 'decided again after this one' if row.status == 'approved' else 'no answer left to give — ' ~ row.status }}</span>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="muted">The buttons call the command's own functions in the command's own order — <code>scripts\analytics.cmd approve prp_… --actor NAME --apply</code>, and <code>reject</code> and <code>reverse</code> the same way. Two refusals happen before anything is spent, here exactly as there: an actor the learner calls a machine's, and a diff id that is not in the ledger. This is the one studio page that is not cheaper than its console.</p>
+  <p class="muted">One diff per press, by choice: <code>scripts\analytics.cmd approve --all</code> exists at a console and has no button on this page, because a screen that decided every waiting diff in one click would file a hundred answers nobody made. <code>reverse --all</code> is refused by the command outright — that is a profile reset.</p>
+  {% else %}
+  <p class="empty">{{ diffs_error or 'No diff has been filed for the house profile, so there is nothing to approve, reject or reverse.' }}</p>
+  {% if learner.ok and not learner.data.pairs %}
+  <p class="muted">The learner has nothing to compare: {{ learner.data.pairs }} edit pair(s) across {{ learner.data.pieces }} piece(s), against a gate of {{ learner.data.minimum_n }} pairs in {{ learner.data.minimum_pieces }} pieces. An edit an owner makes in the review queue is the only thing that moves that number — a generated brief on its own is not evidence of a preference.</p>
+  {% endif %}
+  <p class="muted">Once the gate is met, <code>scripts\analytics.cmd propose --apply</code> files the diffs and this card fills itself; <code>scripts\analytics.cmd diffs</code> reads them back.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Filed reports</h2><span class="muted">written by <code>analytics report</code>, newest first</span></div>
+  {% if reports.data %}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Report</th><th>Kind</th><th>Window</th><th>Minimum n</th><th>Sample</th><th>Verdict</th><th>Filed</th></tr></thead>
+    <tbody>
+    {% for row in reports.data %}
+      <tr>
+        <td class="mono">{{ row.report_id }}</td>
+        <td>{{ row.kind }}</td>
+        <td class="mono">{{ row.window_start }} → {{ row.window_end }}</td>
+        <td>{{ row.minimum_n }}</td>
+        <td class="meta">{{ (row.sample or {}) | tojson | truncate(70, true) }}</td>
+        <td class="detail">{{ row.summary }}</td>
+        <td class="meta">{{ row.created_at | moment }}<br>{{ row.actor }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">{{ reports.error or 'No report has been filed. A report needs the sample its own minimum-n gate asks for, so filing one early is refused rather than rounded up.' }}</p>
+  {% endif %}
+</section>
+{% endblock %}

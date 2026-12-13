@@ -1,0 +1,153 @@
+LEXBRIEF FULL-LOOP SMOKE TEST — 2026-12-13, TWO PASSES, VERBATIM TRANSCRIPT
+
+Command:  .venv\Scripts\python.exe scripts\smoke_test.py
+Run:      2026-12-13T10:49:10+05:30 to 2026-12-13T10:49:58 — 47 s for both passes. The install was idle going
+          in and stayed idle: the newest row in data\lexbrief.db is
+          run-journalist 20261213T035253276221Z, started 03:52:53Z and finished 04:57:10Z
+          (10:27:10 local), and the next scheduled fire was 11:22:49 local — 32 minutes after
+          this run had already written its last line. The two guard lines below measure the
+          tree and the free RAM on either side of the work.
+
+          Suite, same idle window, same day: 10:57:24 to 11:12:49 local, and it kept pytest's own
+          line — 2838 passed, 4 skipped in 923.03s (0:15:23), exit code 0. The four skips are
+          test_distribute_carousel.py's independent-reader cross-checks, which skip when the detached
+          runner's PATH has no pdftotext.exe; that file reports 93 passed in 28.61s where it resolves
+          (RUNBOOK section 5.6, transcript .scratch\suite-105.txt).
+
+Pass 1 drives the real orchestrator, panel, jobs, gate, approve/reject and both pack builders
+over a data root built from nothing. Pass 2 copies this install's own database with sqlite's
+backup API, re-roots its media paths into the sandbox, drives the Phase 8 surfaces across it,
+and fails if a byte of the live tree moved or if any network, process, browser or model seam
+was reached. Everything below is the script's own output; the counts are measured, not assumed.
+
+  live before: 37,765,120 byte database, 330 file(s) under data\, measured in 0.9s, 3.95 GB RAM free
+  live shapes: articles=2889, briefs=39, content_items=39, content_versions=41, events=2607, evidence_claims=496, jobs=40, media_assets=5, providers=16, publications=0, runs=147, seo_records=36
+  live after: 37,765,120 byte database, 330 file(s) under data\, 3.96 GB RAM free
+
+------------------------------------------------------------------------------
+smoke run started 2026-12-13T10:49:10+05:30
+Pass 1 — an install built from nothing (isolated sandbox; scrape/model/images/Explorer simulated; local marker deploy)
+
+[PASS] journalist run status ok — status=ok exit=0
+[PASS] run report written
+[PASS] run produced a pending brief — pending=['brf_ad75d9d575a6', 'brf_d999c5aa0487']
+[PASS] every generated brief mirrored as a content item — 0 brief(s) have no item
+[PASS] notification file written
+[PASS] journalist lock released after run — locks=[]
+[PASS] panel login
+[PASS] approve A redirects
+[PASS] A is published
+[PASS] A's item followed it to published — state=published
+[PASS] A's history passes through the owner gate — drafting → approval → published
+[PASS] approving wrote no second version of A — v1
+[PASS] A exported to site — 2026-11-08-oil-falls-as-us-midterms-shift-the-war-outlook-brf_ad75d9d575a6.md
+[PASS] index + feed rebuilt
+[PASS] custom deploy ran
+[PASS] approve logged
+[PASS] notification refreshed after approve — Pending briefs: 1
+[PASS] Instagram job finished — brf_ad75d9d575a6/20261213T051919Z
+[PASS] choose image
+[PASS] Instagram ready folder built
+[PASS] Instagram open-folder
+[PASS] mark as posted
+[PASS] mark-posted logged
+[PASS] YouTube job finished — smoke-a
+[PASS] YouTube ready folder built
+[PASS] YouTube ready rebuild + log
+[PASS] youtube_ready logged
+[PASS] A's approval stored its report before the brief changed — ready=1
+[PASS] an empty ledger does not stand between the owner and a publish
+[PASS] the gate is free
+[PASS] backfill lifted stored context into the ledger — claims=6 links=0 notes=0
+[PASS] backfill matches the rows the database holds
+[PASS] an invented case name refuses the approval — Cannot publish: verification blocks this approval: 4 identifier(s) the stored sources do not contain (case_name, law_name, reported_citation, statutor
+[PASS] a refused approval leaves the brief pending — ('pending',)
+[PASS] the blocked report names the fabrication category — ('blocked', 'fabrication_risk')
+[PASS] nothing was exported for a brief the gate refused
+[PASS] the refusal is in the action log
+[PASS] a refusal is logged once, and not as a breakdown — the panel must not repeat the gate's own entry as 'failed'
+[PASS] an override reason publishes and says so — Published brf_d999c5aa0487 and ran deploy (custom). Verification said no (fabrication_risk); overridden with “checked against the certified copy”.
+[PASS] the override is logged with the reason it was given — 1 entry(ies) detail='checked against the certified copy'
+[PASS] B published with export + packs before reject
+[PASS] reject B redirects
+[PASS] B brief row deleted
+[PASS] B's content item survived the deletion — item=itm_6edfe79c65b7
+[PASS] a published story is archived, never retroactively rejected — state=archived
+[PASS] B's retirement explains itself in the history — smoke reject; kept as archived because the piece had already been publ
+[PASS] B's versions survived so the record is not a blank
+[PASS] no brief is left without a content item
+[PASS] B event tombstoned — rejected
+[PASS] B export removed
+[PASS] B Instagram pack removed
+[PASS] YouTube pack referencing B removed
+[PASS] YouTube pack from A survives
+[PASS] no orphan files for B — 0 orphan(s)
+[PASS] no rejected references in exports or social files — []
+[PASS] surviving brief remains in index and feed
+[PASS] approved page ships its SEO front matter — canonical description focus_terms keyword_data measured_with ranking_data score slug title
+[PASS] the canonical URL is the configured site plus this file — page='https://smoke.mohitsbrief.test/brief/2026-11-08-oil-falls-as-us-midterms-shift-the-war-outlook-brf_ad75d9d575a6.md' expected='https://smoke.mohitsbrief.test/brief/2026-11-08-oil-falls-as-us-midterms-shift-the-war-outlook-brf_ad75d9d575a6.md'
+[PASS] one readable JSON-LD NewsArticle, describing this page and no other — 1 block(s), url='https://smoke.mohitsbrief.test/brief/2026-11-08-oil-falls-as-us-midterms-shift-the-war-outlook-brf_ad75d9d575a6.md'
+[PASS] the page says what it did not measure — keyword_data='not_connected' ranking_data='not_connected' measured_with='local-deterministic'
+[PASS] the score is a score out of 100, not a volume wearing a label — seo_score='100'
+[PASS] the sitemap lists every exported page and no deleted one — 1 loc(s) vs 1 page(s): []
+[PASS] the shipped export passes the SEO audit with nothing to fix — blockers=0 files=1 codes=[]
+[PASS] a rejection leaves no orphan page and no false alarm behind — []
+[PASS] seo build --write stores a record per piece, behind a verified backup — exit=0 backups=4 reason=before-seo-build | Keyword demand and ranking positions are not connected on this machine. The fields above count occurrences 
+[PASS] no stored record claims demand data this build does not have — 2 record(s): [('not_connected', 'not_connected')]
+[PASS] seo ready refuses to move a published piece and records no state change — exit=1 state=published history=drafting → approval → published | backup: lexbrief-20261213T051925480577Z.db
+[PASS] seo audit exits clean over the sandbox exports — exit=0 |   nothing — every exported file passed every check.
+[PASS] reject logged
+[PASS] no failed audit actions in happy path — []
+[PASS] notification removed when queue empty
+[PASS] no stale locks after full loop — locks=[]
+[PASS] run report still present
+
+Pass 2 — a copy of the live install (live tree measured before and after; network, process and model seams armed)
+
+[PASS] an earlier copy pass left no file of the install in the temp tree — 0 predecessor tree(s) removed, 1 still held open by a process outside this one, 0 file(s) found in them
+       live before: 37,765,120 byte database, 330 file(s) under data\, measured in 0.9s, 3.95 GB RAM free
+[PASS] live database copied with the backup API and checkpointed — 37,765,120 bytes, journal_mode=wal, quick_check=ok
+[PASS] the copy holds every live row — articles=2889, briefs=39, content_items=39, content_versions=41, events=2607, evidence_claims=496, jobs=40, media_assets=5, providers=16, publications=0, runs=147, seo_records=36
+[PASS] no row in the copy points at the live tree — 5/5 asset path(s) re-rooted, 0 left behind
+       live shapes: articles=2889, briefs=39, content_items=39, content_versions=41, events=2607, evidence_claims=496, jobs=40, media_assets=5, providers=16, publications=0, runs=147, seo_records=36
+[PASS] panel signs in over the copy — login=302
+[PASS] every screen renders over live data (19 screens) — slowest /distribute 0.12s, bad=none
+[PASS] reading the panel reached nothing — tripwire calls=none
+[PASS] a dry run of the learner writes neither diffs nor memory — batch=bat_ae694a275ee8385e proposals=0 held=9 pairs=0
+[PASS] the learner explains an empty batch in the evidence's own voice — nothing to propose: the database holds no owner rewrite of an agent version, so the house style has not been demonstrated anywhere this code can measure. Editing a brief in the pan
+[PASS] six owner rewrites land on six real pieces — [('itm_281f6e6d5d32', 2), ('itm_f79dfdcebf1f', 2), ('itm_88cf663a8f01', 2), ('itm_85a85ad7edba', 2), ('itm_4f9d9b641c25', 2), ('itm_5dd7c1815fa6', 2)]
+[PASS] an owner rewrite appends a version and moves no state — versions 41 -> 47, states read back ['drafting']
+[PASS] the rewrites read back as owner-over-agent pairs — pairs=6 pieces=6 owner_versions=6 unpaired=0
+[PASS] six rewrites across six pieces open the minimum-n gate — proposed=['headline_words', 'lead_words', 'body_words', 'what_happened_words', 'what_happened_paragraphs', 'why_it_matters_words', 'key_points', 'caveats'] held=(lead_sentences:no_change)
+[PASS] every field that did not propose says why — 1 held/no_change/conflict entry(ies)
+[PASS] the ledger reads back exactly the batch it wrote — 8 row(s) for batch bat_ae694a275ee8385e
+[PASS] the automation cannot decide its own diff — approve the house style needs the owner's name: learning-agent is a program, and agent auto automatic backfill cli learning-agent lexbrief model orchestrator pipeline sys
+[PASS] the panel's approve makes the house profile say it — body_words [300, 450] -> [120, 228], diff asked for [120, 228]
+[PASS] the panel's reverse puts the old band back — body_words [120, 228] -> [300, 450] (the profile held [300, 450] before)
+[PASS] deciding a diff never touches an article — versions=47 items=39
+[PASS] a report over no observations shows nothing and writes nothing — observations=0 sections=4 shown=0 withheld=0
+[PASS] the filed report lands in the sandbox, never the live tree — weekly-2026-12-07_2026-12-13.md 3125 bytes
+[PASS] recording the same window twice files one row — 1 row(s) after two records
+[PASS] the master pause holds every channel on live shapes — blocked=['website', 'youtube', 'instagram', 'linkedin', 'rss']
+[PASS] packages still build while the master pause holds — ready: linkedin — 20 file(s) under the sandbox social root, was 10
+[PASS] a paused run records a held row per channel instead of reaching out — sent nothing on request for brf_2d98b705f17c; ready to post by hand: linkedin, rss; the master pause is on, so nothing left this machine; held: websit — [('instagram', 'deferred'), ('linkedin', 'package_ready'), ('rss', 'package_ready'), ('website', 'held'), ('youtube', 'held')]
+[PASS] the whole distribution run stayed on this machine — tripwire calls=none
+[PASS] resuming clears the hold and a decision then names a reason that is not the pause — website: ready=False kind=needs_setup Set LEXBRIEF_DEPLOY_MODE to cloudflare (wrangler pages deploy) or to a; instagram: ready=False kind=needs_setup Set LEXBRIEF_IG_USER_ID to the professional account's id from the Grap
+[PASS] the SEO sweep runs over 39 stored records — exit=0 | Keyword demand and ranking positions are not connected on this machine. The fields above count occurrences inside this page, which is a fact about this
+[PASS] the export tree and the database agree on the live copy — exit=0 |           2026-11-09-makemytrip-secures-sebi-approval-for-india-subsidiary-s-ipo-brf_4a43bfd2cf26.md is exported but not listed in sitemap.xml.
+[PASS] the SEO ready press moves the piece or refuses with a reason — itm_281f6e6d5d32 is now seo_ready | 
+[PASS] the media select press marks the chosen card and clears the ones it replaces — ast_ee3b10c12ad81fc9 in role featured: 2 asset(s) in the group, chosen now ['ast_ee3b10c12ad81fc9']
+[PASS] the panel serves the card out of the sandbox — 200, 72167 bytes from ast_ee3b10c12ad81fc9.png
+[PASS] the media recheck press runs over real files
+[PASS] the ensure press writes a copy that opens — 6 copy(ies), newest lexbrief-20261213T051932405459Z.db
+[PASS] the drill press proves the restore path on the live shapes — refusals: none
+[PASS] the copy is deliberately damaged — seo_records 39 -> 36, restore source lexbrief-20261213T051933726845Z.db
+[PASS] the restore brings the damaged rows back and a panel boots over the restored file — action=restore ok=True smoke pass 2 restore — seo_records back to 39, /studio/seo over the restored file: 200
+       live copy took 9.5s
+       live after: 37,765,120 byte database, 330 file(s) under data\, 3.96 GB RAM free
+[PASS] the live database is byte-identical afterwards — 37,765,120 bytes md5=2029a6cac72e1ee8... vs 37,765,120 md5=2029a6cac72e1ee8...
+[PASS] no file under data\ changed while the copy pass ran — changed=none removed=none (330 files measured; lexbrief.db-shm rewritten by the read-only snapshot and excluded as a WAL index, not content)
+[PASS] nothing reached a network, a process, a browser or the model — tripwire calls=none
+[PASS] no copy of the live database survives the sandbox — 6 sqlite connection(s) closed, file handles swept, removal retried to ~20 s; C:\Users\mohit\AppData\Local\Temp\lexbrief-livecopy-8uy37ry8 holds no file; its empty directories are held by a handle outside this process (threads alive here: ['MainThread']), so the next pass 2 sweeps them
+
+114/114 checks passed, 0 failed.
