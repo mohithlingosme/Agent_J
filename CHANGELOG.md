@@ -11,6 +11,965 @@ are documented; Phase 1 onwards is recorded as it lands.
 Every entry states what a reader can go and check, because "done" here means tests pass
 and the live install behaves.
 
+## 2026-12-18 — LXB-ENG-SPEC-001 R11: Production hardening — read-only SLO and security-posture reports, 20 failure-test and 29 E2E-stage traceability maps, 9-item release checklist with an owner-only sign-off, restore-drill proof and the release runbook
+
+R11 of the specification programme (R0–R10 landed earlier). No schema change — the live
+database stays at v17 and was only opened read-only (`mode=ro` URI; `docs/evidence/r11/`).
+No external API was called, no model or network call was made (`model_calls=0`,
+`network_calls=0`), nothing was published, no account/token/payment action was taken, and
+committing is the owner's step.
+
+- **Hardening report layer** (`lexbrief/hardening.py` new; read-only, offline, stdlib; no
+  schema change): 8 SLOs (`evaluate_slos`: `backup_freshness`, `restore_drill`,
+  `queue_backlog`, `schedule_overdue`, `source_freshness`, `ai_budget`, `hosting_budget`,
+  `offsite_copy`; states `met`/`at_risk`/`breached`/`unmeasured`; "missing is not zero"),
+  12-check `security_posture` (`policy_flags_locked`, `publish_controls`, `secrets`,
+  `panel_auth`, `audit_chain`, `single_tenant`, `connectors_live_verified`, `offsite_backup`,
+  `backup_and_drill`, `db_integrity`, `schema_version`, `deploy_mode`; no secret value,
+  `secret_values_included: false`), `FAILURE_TEST_MAP` (20 spec §25.5 items) and
+  `E2E_SCENARIO_MAP` (scenario A 15 stages, B 14 stages) verified against real test nodes,
+  9-item `release_checklist` (`full_suite_gate`, `secret_scan_in_critical`,
+  `hardening_evaluation`, `restore_drill_proof`, `failure_traceability`,
+  `end_to_end_traceability`, `slo_state`, `security_posture`, `owner_signoff`) with
+  `checklist_digest` (sha256 over `[{id, state}]` excluding the owner item), owner sign-off
+  file `admin_root/release_signoff.json` (`lexbrief-release-signoff-v1`), CLI
+  `python -m lexbrief.hardening slo|posture|checklist|status|signoff` (`--json`, `--out`,
+  `--evidence-dir`, `--now`). Sign-off without `--i-am-the-owner` is refused before the DB
+  opens; engineering never signs against live.
+- **Evaluation** (`lexbrief/hardening_eval.py` new): deterministic offline
+  `r11_production_hardening`, 5 metrics at threshold 1.0, 5 scenarios / 39 checks (slo 12,
+  posture 9, checklist 12, traceability 4, offline 2), `model_calls=0`, `network_calls=0`.
+- **Tests** (`tests/test_r11_hardening.py` new, 25 tests; `scripts/release_gate.py`
+  `CRITICAL_GLOBS` adds `tests/test_r11_*.py`).
+- **Bug found and fixed by the live read-only run:** `_open_readonly` now sets
+  `row_factory = sqlite3.Row` like the application connection, so a real `publish_controls`
+  row no longer raises `TypeError` in `publishing.controls_state`
+  (`test_cli_posture_sees_publish_controls_rows_on_a_readonly_connection`).
+- **Docs:** `docs/operations/SLO_AND_ALERTING.md` (new), `docs/operations/RELEASE_RUNBOOK.md`
+  (new), `docs/security/THREAT_MODEL_AND_CONTROLS.md` (R11 rewrite; §8 the 12 posture
+  checks), ADR-030, `FUNCTIONAL_REQUIREMENTS_TRACEABILITY.md` (FR-074/FR-075 R11 evidence;
+  counts unchanged, Implemented 63 · Partial 11 · Gap 0 · By absence 1), `DATA_AND_EVENT_CONTRACTS.md`
+  §11, `OWNER_ACTIONS.md` gates #13 (owner sign-off) and #14 (live queue backlog),
+  `CLOUD_DEPLOYMENT_AND_RECOVERY.md` §6a, `IMPLEMENTATION_LOG.md`, `MASTER_ROADMAP.md`.
+- **Measured evidence (2026-12-18):** targeted tests `tests/test_r11_hardening.py` +
+  `tests/test_secret_scan.py` → 30 passed; `hardening_eval.py` → 5/5 metrics 1.0, 39 checks,
+  passed (`docs/evidence/r11/hardening_eval.json`); restore-drill evidence ok — copy and
+  rebuilt bytes share sha256 `8156ff68…`, schema v17, zero deltas, `live_database_written: false`
+  (`docs/evidence/r11/restore_drill.json`); live read-only posture **warning** — 10 ok,
+  2 warning (`connectors_live_verified`, `offsite_backup`), 0 fail; live read-only SLO
+  **breached** — `queue_backlog` oldest open job 165.60 h (49 deferred `model.extraction`
+  jobs parked since 2026-12-11 for low free RAM + 1 queued), met 3, unmeasured 4; release
+  checklist `engineering_ready: false`, `signed: false`, 7 pass / 1 fail (`slo_state`) /
+  1 `pending_owner` (`owner_signoff`); full release gate `result: pass`, 9/9 checks, 3,557
+  collected, 3,556 passed, 1 allow-listed skip, 0 failed, exit 0, 1,881.04 s, 73 gate-critical
+  files (`docs/evidence/r11/gate/`); repo secret scan clean (364 files).
+- **Open owner actions:** gate #13 sign-off and gate #14 clear/drain the stale deferred
+  `model.extraction` backlog (the checklist's `slo_state` item stays `fail` until then; the
+  live job rows were not touched); `offsite_copy` and `hosting_budget` stay unmeasured until
+  owner gate #2.
+
+## 2026-12-18 — LXB-ENG-SPEC-001 R10: Native desktop control centre — PySide6 workspaces over a headless controller, 17 destinations, 14-section Autopilot Control Room, 8 audited actions, FR-008 failed/blocked/partial/stale task visibility and the desktop evaluation
+
+R10 of the specification programme (R0–R9 landed earlier). No schema change — the live
+database stays at v17 and was only inspected read-only (`mode=ro` + `PRAGMA query_only=ON`:
+17 destinations, 0 error sections, 0 writes, file unchanged, `quick_check` ok). No external
+API was called, no model or network call was made (`model_calls=0`, `network_calls=0`),
+nothing was published, no account/token/payment action was taken, and committing is the
+owner's step.
+
+- **Controller layer** (`lexbrief/desktop/controllers.py` new, 2,961 lines): no Qt import, no
+  SQL of its own. `DESTINATIONS` (17 in spec order with the exact §19.1 titles),
+  `CONTROL_ROOM_SECTIONS` (14, §19.2), `ACTION_SPECS` (8), `STATE_LABELS`. `DesktopController`
+  builds JSON-shaped view models from the existing services (`jobs`, `studio.publishing`
+  controls, `studio.schedules`, `watchlists`, `legal`, `observability`, `budget`, `incidents`,
+  `notifications`, `website`, `evidence.ledger`, `seo.studio`, `brand/campaigns/knowledge/
+  newsroom/research/scripts/audit/secret_backends`, `analytics.events/ml/review/visibility`,
+  `video.studio`), isolates every section error (one bad area becomes an `error` section, never
+  a blank page), issues SELECTs only on reads, and routes every mutation through
+  `perform_action()` → the owning service + one `audit_logs` row `desktop.<action_id>` with
+  `source="desktop"`. Pure helpers `filter_items`, `apply_view`, `loading_view`.
+- **Qt Widgets window** (`lexbrief/desktop/app.py` new, 740 lines; `__main__.py`, `__init__.py`):
+  PySide6 Qt Widgets only, no Electron / Qt WebEngine / model inference. 17-destination
+  navigation, stacked workspace pages cached in memory, search box + filter combos + sort/order
+  combos per workspace, section boxes with tables, detail pane showing only the actions an item
+  actually has, loading/empty/warning/error banners, File → Refresh (F5) / Quit, `--workspace`,
+  `--check` (JSON self-check), `--sync`. Workspace loads run in a single-thread `QThreadPool`
+  worker off the GUI thread. `confirm_action()` uses `QMessageBox.question` with default No;
+  destructive actions (`emergency.pause`, `channel.pause`, `job.cancel`, `publication.cancel`)
+  state that the action is audited.
+- **Actions (8)** — `emergency.pause`/`emergency.resume`, `channel.pause`/`channel.resume`,
+  `job.cancel`, `alert.acknowledge`, `publication.cancel`, `schedule.toggle` — call
+  `publishing.pause_control`/`resume_control`, `JobStore.cancel`,
+  `watchlists.acknowledge_alert`, `publishing.cancel_publication`, `schedules.set_enabled`
+  respectively; refusals and unknown actions write no audit row.
+- **Dependency**: `PySide6-Essentials==6.12.1` pinned in `requirements.txt` (`shiboken6==6.12.1`
+  installed alongside).
+- **Evaluation** (`lexbrief/desktop_eval.py` new, 919 lines; evidence
+  `docs/evidence/r10/desktop_eval.json`): evaluation `desktop_control_centre` passed — 6/6
+  metrics 1.0 (navigation, control_room, action_audit, view_state, architecture, ui), 6
+  scenarios / 86 checks (navigation 8, control_room 24, actions 20, view 13, architecture 8,
+  ui 13), `failed_metrics=[]`, `failed_checks=[]`, `model_calls=0`, `network_calls=0`,
+  `live_database_opened=false`, `db_quick_check=ok`, corpus 17 destinations / 14 control-room
+  sections / 8 actions.
+- **Verification**: R10 targeted tests `tests/test_r10_desktop.py` 25 passed, 0 failed, 0
+  skipped, exit 0, 17.65 s (offscreen Qt, temporary data root; `docs/evidence/r10/
+  r10_targeted_tests.log`); regression subset `test_r2_observability.py` + `test_secret_scan.py`
+  19 passed in 13.83 s (`docs/evidence/r10/regression_r10_subset.log`); live read-only check
+  (`docs/evidence/r10/live_db_readonly_control_room.json`, generated 2026-12-18T14:10:22+00:00):
+  schema v17, `quick_check` ok, 17 destinations, 0 error sections, 0 writes, `audit_logs` 0 → 0,
+  `jobs` 64; full release gate passed (`docs/evidence/r10/gate/release_gate_evidence.json`,
+  generated 2026-12-18T14:40:26+00:00; `docs/evidence/r10/gate_run.log`): 9/9 checks, exit 0,
+  1,694.35 s, 3,532 collected, 3,531 passed, 1 allow-listed skip, 0 failed, summary
+  `3531 passed, 1 skipped in 1691.01s (0:28:11)`, 72 gate-critical files, repo before == after
+  (head `6ba7850`, 37 modified/deleted, 143 untracked, 180 dirty).
+- **Docs**: `docs/desktop/DESKTOP_CONTROL_CENTRE_SPEC.md` (new), ADR-029,
+  `FUNCTIONAL_REQUIREMENTS_TRACEABILITY.md` (FR-008 → Implemented (R10); FR-075 R10 evidence;
+  counts Implemented 63 · Partial 11 · Gap 0 · By absence 1 — total 75),
+  `DATA_AND_EVENT_CONTRACTS.md` (§10 `desktop.<action>` audit events, §11 R10 no schema
+  change), `IMPLEMENTATION_LOG.md` R10 section, `MASTER_ROADMAP.md`.
+- **Honest limits**: GUI tests and the evaluation run under `QT_QPA_PLATFORM=offscreen`; no
+  interactive session on the owner's physical desktop was recorded; the desktop's own mutations
+  are the 8 actions (editing workflows stay in the Flask Studio/CLI); no background polling
+  (refresh on open and F5); cached views are in-memory for the session only; single-owner local
+  client with no multi-user auth or remote transport.
+
+## 2026-12-18 — LXB-ENG-SPEC-001 R9: Analytics and ML stage 0–2 — append-only topic-to-publication events, within-cohort baselines and metric definitions, traceable weekly/monthly reviews, chronological ML splits with leakage checks, owner-gated model activation, separated AI-visibility event kinds and the analytics evaluation
+
+R9 of the specification programme (R0–R8 landed earlier). The live database is at schema v17
+(applied automatically by schema initialisation on connect at 2026-12-18T11:32:14+00:00;
+additive only — 8 tables, 7 indexes, 2 triggers, no `ALTER`; nearest prior backup
+`data/backups/lexbrief-20261218T095252535158Z.db`, 53,256,192 bytes, schema v16, quick_check
+ok). No external API was called, no model or network call was made (`model_calls=0`,
+`network_calls=0`), nothing was published, no account/token/payment action was taken, and
+committing is the owner's step.
+
+- **Schema v17** (`lexbrief/storage/migrations_v17.py` new, 407 lines; schema version `"17"`):
+  `analytics_events` (append-only via `trg_analytics_events_no_update` /
+  `trg_analytics_events_no_delete`; 31 CHECK event types, occurred_at + timezone, content/channel/
+  campaign/UTM/source, detail_json, schema version, deterministic id `aev…`), `content_features`
+  (`UNIQUE(content_id, content_version)`, pre-publication features only), `metric_definitions`
+  (`UNIQUE(name, version)`), `analytics_recommendations`, `ml_models`, `ml_evaluations`,
+  `ml_predictions`, `ai_visibility_events` (kind CHECK 5 values) + 7 indexes, 2 triggers.
+- **Events** (`lexbrief/analytics/events.py` new, 583 lines): `record_event` requires an ISO
+  timestamp with offset and timezone, enforces per-type content/channel/detail requirements,
+  refuses forbidden personal-data keys and replays (`duplicate_event`); `event_completeness`
+  (rate, per type, missing fields, funnel stages/rates/drop-offs); `cost_for_content`
+  reconciles `budget_ledger` + local `agent_runs` and returns `None` with
+  `no_ledger_row_for_content` when unmeasured; `record_cost_event` refuses negative cost;
+  `timeline_for_content`, `stage_latency_hours`.
+- **Cohorts and definitions** (`lexbrief/analytics/cohorts.py` new, 779 lines): versioned
+  metric definitions with the ten §14.5 defaults and `definition_audit`; `cohort_baselines`
+  within channel/format only, `MIN_COHORT_N = 5` (below it `available=False`,
+  `insufficient_sample`, never zero); mid-rank `percentile_rank`; `SHRINK_K = 5.0` shrinkage;
+  `compare_within_cohort` raises `incomparable_cohorts`; `score_content` with versioned
+  weights, per-component availability and `None` when reach is missing; owner-only
+  `set_weights`.
+- **Reviews and recommendations** (`lexbrief/analytics/review.py` new, 709 lines):
+  `weekly_review`/`monthly_review` sections topics, formats, cost, outcomes, funnel,
+  ai_visibility each carrying `{formula, sources, n}`; `render_review` writes `_Calculation_:`
+  lines; `generate_recommendations` with three explainable rules, minimum-n withholding,
+  `advisory_only`, deterministic ids; `decide_recommendation` requires an actor and is
+  single-shot.
+- **ML stage 0–2** (`lexbrief/analytics/ml.py` new, 931 lines): `chronological_split`
+  (60/20/20, `day` required, ≥5 rows), `split_checks`, `leakage_checks` (target not in
+  features, no future/outcome metrics, allow-list); `train_model` refuses leakage, fits
+  stdlib mean baseline and ridge, scores validation and held-out test against the baseline
+  and stores the `chronological` policy; `activate_model`/`rollback_model` owner-only;
+  `predict` needs an active model, returns interval, confidence `n/(n+20)` (halved on >3σ
+  feature), sample size and model version; `drift_report`.
+- **AI visibility** (`lexbrief/analytics/visibility.py` new, 350 lines): five separate kinds
+  (`crawler_request`, `verified_crawler_identity`, `synthetic_citation_test`,
+  `ai_referral_visit`, `conversion_repeat`) with per-kind validation (crawler can never
+  convert); `visibility_summary` returns `combined_score: None` with a reason — no universal
+  AI visibility score; `dashboard_labels`, `audit_separation`.
+- **Evaluation** (`lexbrief/analytics_eval.py` new, 1,059 lines; evidence
+  `docs/evidence/r9/analytics_ml_eval.json`): 7/7 metrics 1.0 across 7 scenarios / 97 checks,
+  `passed=true`, `failed_metrics=[]`, `failed_checks=[]`, `model_calls=0`, `network_calls=0`,
+  `db_quick_check=ok`. This is the metric reconciliation and temporal evaluation report.
+- **Verification**: R9 targeted tests 18 passed / 0 failed / 0 skipped, exit 0, 4.14 s;
+  regression subset 14 files, 479 passed outcomes, exit 0; live DB verified read-only at v17
+  (`docs/evidence/r9/live_db_v17_migration.json`; all 8 v17 tables 0 rows, 7 indexes, 2
+  triggers, quick_check ok, `content_items` 69, `content_versions` 76); full release gate
+  9/9 checks, exit 0, 3,507 collected, 3,506 passed, 1 allow-listed skip, 3,378.92 s
+  (`docs/evidence/r9/gate/`).
+- **Docs**: `docs/analytics/ANALYTICS_AND_ML_SPEC.md` (rewritten to R9), ADR-028,
+  traceability (FR-059/061/063/064/066/067 → Implemented; counts Implemented 62 · Partial
+  12 · Gap 0 · By absence 1 — total 75), data/event contracts (§8, §10, §11 v17),
+  `IMPLEMENTATION_LOG.md` R9 section, `MASTER_ROADMAP.md`.
+- **Honest limits**: offline and synthetic evaluation; no live crawler-log/referral
+  ingestion or Search Console pull; stdlib baseline/ridge on small samples only; stages 3–4
+  not implemented; no Studio/panel UI for the v17 tables; live v17 tables empty until first
+  use.
+
+## 2026-12-18 — LXB-ENG-SPEC-001 R8: Distribution connectors — provider catalog with official scopes, single active publisher per channel, mock adapters for IG/Facebook/LinkedIn/YouTube/X/Threads, rate-limit and token-revocation handling, and connector evaluation
+
+R8 of the specification programme (R0–R7 landed earlier). The live database is at schema v16
+(applied automatically by schema initialisation on connect at 2026-12-18T06:34:52+00:00;
+additive only — nearest prior backup `data/backups/lexbrief-20261217T130254142092Z.db`,
+49,463,296 bytes, schema v11; no backup was taken between that stamp and the automatic
+migration). No live provider API was called, no model or network call was made
+(`model_calls=0`, `network_calls=0`), nothing was published, no account/token/payment action
+was taken, and committing is the owner's step.
+
+- **Schema v16** (`lexbrief/storage/migrations_v16.py` new, 214 lines, re-exported from
+  `lexbrief/storage/migrations.py`, `lexbrief/storage/schema.py` `SCHEMA_VERSION = "16"`):
+  additive and idempotent. New tables: `channel_connectors` (channel CHECK 7 values,
+  provider non-blank, API version, docs URL + retrieved date, account identity/id,
+  permission scopes JSON, connected_status 6 values, `credential_ref` = vault secret name,
+  publisher_enabled 0/1, cost_model 4 values, fallback_mode 3 values, live_verified 0/1 +
+  live_verification_ref, revoked_at, rate_limited_until, rate_limit_detail, detail_json,
+  `UNIQUE (channel, provider)`), `connector_health_checks` (append-only trail, status 6
+  values, detail JSON, FK CASCADE) — 2 tables plus 3 indexes, 0 triggers. The partial unique
+  index `idx_channel_connectors_active ON channel_connectors (channel) WHERE
+  publisher_enabled = 1` enforces one active publisher per channel (FR-051) at the database
+  level. Live DB verified read-only: `schema_version` "16", `PRAGMA quick_check` ok,
+  migration applied_at 2026-12-18T06:34:52+00:00, both tables and all 3 indexes present,
+  both tables empty (0 rows), `db_bytes` 53,186,560; evidence
+  `docs/evidence/r8/live_db_v16_migration.json`.
+- **Connector layer** (`lexbrief/connectors.py` new, 1,689 lines): `PROVIDER_CATALOG` for 7
+  channels (instagram, facebook, linkedin, youtube, x, threads, website) with official
+  scopes only, API version, docs retrieved date `2026-12-13`, cost model and fallback;
+  `register_connector` (unknown_provider, validation, scope_not_official, channel_conflict),
+  `health_check`/`evaluate_connector`, `enable_publisher`/`disable_publisher`/
+  `switch_publisher` (owner actor, channel_conflict), `revoke_connector`/`reconnect_connector`,
+  `record_rate_limit`/`clear_rate_limit`, `record_live_verification` (blank approval_ref →
+  approval_required), `dispatch_gate`, `active_publisher`, `connector_matrix`,
+  `install_mock_adapters` (opt-in) and `ChannelMockAdapter` with explicit §18 outcomes
+  (accepted, timeout_after_accept, timeout_lost, server_error_after_accept, server_error,
+  rejected, rejected_no_id, rate_limited, token_revoked); `refresh_credentials`/`get_metrics`
+  unsupported; metered X cost estimate is unknown, non-zero `record_cost` →
+  `paid_capability_blocked`. Legacy `distribute/` Instagram and YouTube adapters preserved.
+- **Publishing integration** (`lexbrief/studio/publishing.py`): `dispatch_publication` step
+  3b calls `connectors.dispatch_gate` only for `platform in connectors.CONNECTOR_CHANNELS`
+  (the test-only `mock` platform is not routed through the connector layer); `rate_limited`
+  and `token_revoked` outcomes look up `active_publisher` / call `revoke_connector` only for
+  connector channels. Audit actions `publishing.publication.rate_limited`,
+  `publishing.publication.token_revoked`.
+- **Evaluation** (`lexbrief/connector_eval.py` new, 1,320 lines,
+  `docs/evidence/r8/distribution_eval.json`): deterministic offline evaluation
+  `distribution_connectors` over an in-memory DB; 7 scenarios (matrix 4, publisher 5,
+  contract 4, outcomes 4, rate_limit 4, revocation 3, preserve 4 — 28 checks), 7 metrics at
+  threshold 1.0 (`capability_matrix_accuracy`, `connector_contract_accuracy`,
+  `outcome_handling_accuracy`, `preservation_accuracy`, `rate_limit_accuracy`,
+  `revocation_accuracy`, `single_publisher_accuracy`). Measured pass, `failed_metrics=[]`,
+  `failed_checks=[]`, all seven metrics 1.0; corpus `audit_logs` 203, `channel_connectors` 5,
+  `connector_health_checks` 14, `publication_records` 9, `social_accounts` 4;
+  `model_calls=0`, `network_calls=0`, `db_quick_check` ok.
+- **Tests** (new, 28): `tests/test_migrations_v16.py` (6, 293 lines),
+  `tests/test_r8_connectors.py` (17, 766 lines), `tests/test_r8_connectors_eval.py` (5,
+  115 lines) — targeted run 28 passed in 3.52 s. `scripts/release_gate.py` `CRITICAL_GLOBS`
+  extended (`tests/test_migrations_v16.py`, `tests/test_r8_*.py`; 68 gate-critical files).
+  Schema-version test fixtures bumped `"15"` → `"16"` in 15 existing test files;
+  `tests/test_migrations_v8.py` extended with the v16 tables in its later-tables set.
+  A publishing/connector regression run first failed 8 / passed 342 in 1,033.69 s because
+  `publishing.dispatch_publication` called the connector gate for the test-only `mock`
+  platform (`ConnectorError: channel must be one of …, not 'mock'`); fixed by the
+  `connector_channel` guard above, rerun 350 passed (exit 0).
+- **Release gate**: final pass in `docs/evidence/r8/gate/release_gate_evidence.json`
+  (generated 2026-12-18T09:49:29+00:00) — 9/9 checks, exit 0, 3,489 collected, 3,488 passed,
+  1 allow-listed skip (`tests/test_studio_secrets.py:191`), 0 failed, `3488 passed, 1 skipped
+  in 3548.28s (0:59:08)`, gate duration 3,557.47 s, 68 gate-critical files, repo before/after
+  identical (head `6ba7850`, 36 modified, 129 untracked, 165 dirty). The owner's scheduled
+  `llama-server.exe` (~4.9 GB) ran during part of this gate (first seen 10:17 UTC, host free
+  memory fell to 149.6 MB at 10:33 UTC, gone by 10:40 UTC); it was not killed and the gate
+  still ran to completion. One earlier attempt is preserved honestly at
+  `docs/evidence/r8/gate_attempt_20261218T090844_duplicate_measurement_fail/`: result fail,
+  7/9 checks, exit 1, 1,687.2 s, 3,489 collected, 3,487 passed, 1 allow-listed skip, 1 failed
+  (`1 failed, 3487 passed, 1 skipped in 1683.65s (0:28:03)`). The failure was the pre-existing
+  `tests/test_studio_phase7_ui.py::test_phase7_api_auth_csrf_validation_and_flow` line 727
+  (`assert duplicate.status_code == 409` → 201): `goals.record_measurement` keys its
+  duplicate check on `retrieved_at`, which defaults to the wall-clock second when omitted, so
+  two identical POSTs crossing a second boundary get different `measurement_id`s. Fixed
+  test-only by sending an explicit `"retrieved_at": "2026-12-15T10:00:00+00:00"` in both
+  POST bodies (no production code changed); the test then passed twice in isolation
+  (7.09 s, 6.85 s).
+- **Honest limits**: mock adapters only — no live connector is verified and no live API call
+  or publication was made; the authorised live test is owner-gated and needs official app
+  credentials (Windows Credential Manager/DPAPI, never source, logs, Git or unprotected
+  SQLite fields); no Studio/panel UI for the connector tables; live v16 tables empty until
+  first use; no live backup was taken between 13:02:54Z (2026-12-17) and 06:34:52Z
+  (2026-12-18) (nearest prior backup exists; v16 alters nothing existing). Docs updated:
+  `docs/publishing/CONNECTOR_AND_PUBLICATION_SPEC.md` (rewritten to R8), ADR-027
+  (`docs/architecture/ARCHITECTURE_DECISIONS.md`), traceability matrix (FR-051, FR-058 →
+  Implemented (R8), FR-054 → Implemented (R8, mock adapters only); counts Implemented 56 ·
+  Partial 14 · Gap 3 · By absence 2), `DATA_AND_EVENT_CONTRACTS.md` (§6, §10, §11),
+  `IMPLEMENTATION_LOG.md`, `MASTER_ROADMAP.md`.
+
+## 2026-12-18 — LXB-ENG-SPEC-001 R7: Website and CMS — full page set, page CMS with revisions, SEO/machine surfaces, double opt-in newsletter store, gated DNS change requests and owner-approved deploy with rollback
+
+R7 of the specification programme (R0–R6 landed earlier). The live database is at schema v15
+(applied automatically by schema initialisation on connect at 2026-12-18T02:33:11+00:00;
+additive only — nearest prior backup `data/backups/lexbrief-20261217T130254142092Z.db`,
+49,463,296 bytes; no backup was taken between that stamp and the automatic migration). No
+live source was fetched, no model or network call was made (`model_calls=0`,
+`network_calls=0`), nothing was deployed or emailed, no DNS/account/payment action was taken,
+and committing is the owner's step.
+
+- **Schema v15** (`lexbrief/storage/migrations_v15.py` new, 357 lines, re-exported from
+  `lexbrief/storage/migrations.py`, `lexbrief/storage/schema.py`): additive and idempotent.
+  New tables: `site_pages` (15 CHECK-constrained page types, status draft/in_review/approved/
+  published/unpublished/archived, current/approved/published revision pointers,
+  `UNIQUE (page_type, slug)`), `site_page_revisions` (`UNIQUE (page_id, revision_number)`,
+  `sources_json`/`tags_json`/`categories_json`, author, editor, change/correction notes,
+  autosave flag), `site_redirects` (301/302/307/308, `from_path <> to_path`), `site_deploys`
+  (preview/staging/production; built/deployed/verified/failed/rolled_back; manifest digest
+  length 64, approval ref/by, `restored_from`), `newsletter_subscribers` (`email_norm` UNIQUE,
+  pending/confirmed/unsubscribed/deleted, only `token_hash`), `newsletter_events`,
+  `dns_zone_backups` (content-addressed digest), `dns_change_requests` (11 record types,
+  blocked_no_backup/blocked_no_approval/approved/applied/cancelled) — 8 tables plus 9 indexes,
+  0 triggers. Live DB verified read-only: `schema_version` "15", `PRAGMA quick_check` ok,
+  migration applied_at 2026-12-18T02:33:11+00:00, all 8 tables and 9 indexes present, all 8
+  tables empty (0 rows), `db_bytes` 51,634,176; evidence
+  `docs/evidence/r7/live_db_v15_migration.json`.
+- **Website CMS** (`lexbrief/website.py` new, 2,584 lines, 34 public names): `PAGE_TYPES` (15),
+  `FIXED_PAGE_TYPES` (10) with canonical paths, `REQUIRED_PAGES` (11 seeds incl.
+  `editorial-policy`, `corrections-policy`), `bootstrap_required_pages`; lifecycle
+  `create_page`, `edit_page`, `autosave_draft`, `submit_page`, `approve_page` (owner only),
+  `publish_page` (approval must match the current revision), `unpublish_page` (keeps
+  approval), `archive_page` (owner + `confirm`), `restore_page`; revision history
+  (`page_revisions`, `get_revision`); redirects `add_redirect` (refuses live URLs,
+  self/loop targets, chains), `resolve_redirect`, `deactivate_redirect`; rendering
+  `render_page_html` (semantic HTML, canonical link, meta, Open Graph, JSON-LD incl.
+  Organization publisher, nav, article metadata, `<section aria-label="Sources">`) and
+  `build_site` (live pages + `sitemap.xml`, `robots.txt`, `feed.xml`, `manifest.json`),
+  `broken_links`, `site_audit`, `link_suggestions`; releases `record_build`, `approve_release`,
+  `publish_release` (pluggable publisher/verifier; no publisher ⇒ nothing sent; production
+  needs `approval_ref`; default verifier = local site audit; failed verifier ⇒ `failed`),
+  `rollback_to` (verified target only, records `restored_from`), `current_release`,
+  `list_deploys`. Audit actions `site.page.*`, `site.redirect.*`, `site.deploy.*`.
+- **Newsletter store** (`lexbrief/newsletter.py` new, 443 lines, 14 public names): double
+  opt-in (`subscribe` returns a single-use token once and stores only its hash;
+  `mark_confirmation_sent`; `confirm_subscription`; unknown/used token → `confirm_refused`),
+  `unsubscribe_by_token`/`unsubscribe_by_email` (idempotent), `delete_subscriber`/
+  `delete_by_email` (`deleted` tombstone, email and token hash scrubbed), `is_opted_in`,
+  `newsletter_counts`; `DELIVERY_NOTE` — no mail provider is connected, the confirmation
+  token must be delivered by the owner through a trusted channel.
+- **DNS gate** (`lexbrief/dns_gate.py` new, 403 lines, 12 public names): `backup_zone`
+  (content-addressed, audit `dns.backup.taken`), `request_change` (starts `blocked_no_backup`;
+  MX/SPF/DKIM/DMARC flagged `mail_record`), `approve_change` (owner only, non-empty
+  `approval_ref`, matching-zone backup), `record_applied` (approved requests only; the change
+  is made externally), `cancel_change`, `assess_request`. No DNS write path exists.
+- **Evaluation** (`lexbrief/website_eval.py` new, 1,578 lines,
+  `docs/evidence/r7/website_eval.json`, generated 2026-12-18T02:30:00+00:00): deterministic
+  offline evaluation `website_cms` over an in-memory DB; 7 scenarios (pages 5, cms 10,
+  revisions 4, seo 9, newsletter 6, deploy 10, dns 6 — 50 checks), 7 metrics at threshold 1.0
+  (`public_page_set_accuracy`, `cms_lifecycle_accuracy`, `revision_history_accuracy`,
+  `seo_audit_accuracy`, `newsletter_lifecycle_accuracy`, `deploy_rollback_accuracy`,
+  `dns_gate_accuracy`). Measured pass, `failed_metrics=[]`, `failed_checks=[]`, all seven
+  metrics 1.0; corpus `site_pages` 19, `site_page_revisions` 26, `site_redirects` 2,
+  `site_deploys` 7, `newsletter_subscribers` 2, `newsletter_events` 7, `dns_zone_backups` 1,
+  `dns_change_requests` 2; `model_calls=0`, `network_calls=0`, `db_quick_check` ok.
+- **Tests** (new, 44): `tests/test_migrations_v15.py` (6), `tests/test_r7_website.py` (21),
+  `tests/test_r7_newsletter_dns.py` (13), `tests/test_r7_website_eval.py` (4) — targeted run
+  44 passed in 11.05 s. `scripts/release_gate.py` `CRITICAL_GLOBS` extended
+  (`tests/test_migrations_v15.py`, `tests/test_r7_*.py`; 65 gate-critical files).
+  Schema-version test fixtures bumped `"14"` → `"15"` in 14 existing test files (v14/v15
+  migration self-tests keep their own expected values).
+- **Release gate**: final pass in `docs/evidence/r7/gate/release_gate_evidence.json`
+  (generated 2026-12-18T05:00:52+00:00) — 9/9 checks, exit 0, 3,461 collected, 3,460 passed,
+  1 allow-listed skip (`tests/test_studio_secrets.py:191`), 0 failed, `3460 passed, 1 skipped
+  in 1790.04s (0:29:50)`, gate duration 1,792.83 s, 65 gate-critical files, repo before/after
+  identical (head `6ba7850`, 36 modified, 122 untracked, 158 dirty). One earlier attempt is
+  preserved honestly at `docs/evidence/r7/gate_attempt_20261218T0339_timeout_fail/`: timed out
+  at 3,601.45 s (6/9 checks, collected 3,461, accounted 0) while the owner's scheduled
+  `scripts/run_journalist.py` loaded `llama-server.exe` (~4.89 GB, host memory 174.5 MB free /
+  97% load); the pytest log's 21 failure marks mapped to 20 hard-coded `"14"` schema-version
+  assertions across 14 test files plus one host-load flake that passed in isolation and in
+  the final gate. Fixed by the fixture bump above and waiting for the owner's model process
+  to exit naturally (not killed).
+- **Honest limits**: R7 is deterministic and offline (`model_calls=0`, `network_calls=0`); no
+  live publisher/deploy target is configured (nothing deployed; Cloudflare Pages Direct
+  Upload from Phase 6 is the candidate behind the owner gate — ADR-026); no mail provider is
+  connected (nothing sent); no DNS automation by design; no Studio/panel UI for CMS,
+  newsletter or DNS tables; live v15 tables empty until first use; the stdlib `build_site`
+  is the static builder (no Astro installed). Docs updated: `docs/website/
+  WEBSITE_AND_CMS_SPEC.md` (new), ADR-026 (`docs/architecture/ARCHITECTURE_DECISIONS.md`),
+  traceability matrix (FR-044, FR-048, FR-050 → Implemented (R7), FR-045, FR-046, FR-047,
+  FR-049 → Implemented (R7); counts Implemented 53 · Partial 16 · Gap 4 · By absence 2),
+  `DATA_AND_EVENT_CONTRACTS.md` (§5, §7, §10, §11), `IMPLEMENTATION_LOG.md`,
+  `MASTER_ROADMAP.md`.
+
+## 2026-12-18 — LXB-ENG-SPEC-001 R6: QC, rights and approval — five independent QC gates, hard-fail override, risk routing, review queue, incident case module and forbidden-agent-action guard
+
+R6 of the specification programme (R0–R5 landed earlier). The live database is at schema v14
+(applied automatically by schema initialisation on connect at 2026-12-17T19:52:53+00:00;
+additive only — nearest prior backup `data/backups/lexbrief-20261217T130254142092Z.db`,
+49,463,296 bytes); no live source was fetched, no model call was made (`model_calls=0`,
+`network_calls=0`), no account or payment action was taken, and committing is the owner's step.
+
+- **Schema v14** (`lexbrief/storage/migrations_v14.py` new, 381 lines, re-exported from
+  `lexbrief/storage/migrations.py`, `lexbrief/storage/schema.py`): additive and idempotent.
+  New tables: `qc_runs`, `qc_gates` (`UNIQUE (qc_run_id, gate)`), `qc_scores` (8 metrics,
+  score 0–1 with the threshold applied and passed flag), `qc_policies` (versioned threshold
+  sets), `review_queue` (`UNIQUE (qc_run_id, item_id)`, status waiting/claimed/approved/
+  rejected/cancelled), `incident_cases`, `incident_evidence`, `incident_actions` — 8 tables
+  plus 8 indexes plus 2 append-only triggers on `incident_evidence`
+  (`trg_incident_evidence_no_update`, `trg_incident_evidence_no_delete`). Live DB verified
+  read-only: `schema_version` "14", `PRAGMA quick_check` ok, migration applied_at
+  2026-12-17T19:52:53+00:00, all 8 tables present and empty (0 rows); evidence
+  `docs/evidence/r6/live_db_v14_migration.json`.
+- **QC gates and decision** (`lexbrief/qc.py` new, 1,821 lines): `run_qc` runs the five named
+  gates (`GATES`: factual, citation, editorial, technical, rights) as five independent
+  `qc_gates` rows with their own named checks, findings and hard failures; records the eight
+  independent `SCORE_METRICS` side by side (never averaged) against the active versioned
+  policy (`DEFAULT_POLICY_VERSION = "qc-policy-v1"`, `DEFAULT_THRESHOLDS`,
+  `register_policy` requires `calibration_samples >= 1` and `calibrated_against` and audits
+  `qc.policy.registered`); hard failures decide before any numeric score; `pass` only when
+  all five gates pass, risk is low and `autopilot_eligible`; one deterministic run id per
+  item, version, content digest, format, platform, policy version and risk-flag set (a fix
+  surfaced while building the evaluation). `classify_risk` (low/medium/high/blocked),
+  `review_queue`/`claim_review`/`resolve_review`/`review_decision`/`queue_summary`
+  (priorities blocked 100 · high 80 · medium 50 · low 30; deterministic
+  `priority DESC, created_at ASC, rowid ASC` order), and `publish_precheck`/
+  `require_publishable`/`QCPublishBlocked` (codes `qc_required`, `qc_blocked`,
+  `high_risk_review_required`, `review_required`).
+- **Incident cases** (`lexbrief/incidents.py` new, 1,227 lines): 10 CHECK-constrained
+  categories, severity by category (low/medium/high/critical), status
+  open/investigating/escalated/awaiting_owner/resolved/closed; `create_case`,
+  `preserve_evidence`/`preserve_item`, `identify_channel`, `pause_affected` (scoped pause
+  reporting `master_pause_untouched`), `notify_owner`, `prepare_dossier` (schema
+  `lexbrief-incident-dossier-v1`), `escalate`, `route_to_counsel`, `record_decision`,
+  `resolve_case`; seven `FORBIDDEN_AGENT_ACTIONS` (`admit_liability`, `contact_complainant`,
+  `file_legal_reply`, `send_legal_reply`, `submit_legal_response`, `submit_appeal`,
+  `destroy_evidence`) refused for every agent through `check_agent_action`/
+  `require_agent_action` and recorded as `incident.agent_action_refused`.
+- **Evaluation** (`lexbrief/qc_eval.py` new, 1,033 lines, `docs/evidence/r6/qc_eval.json`,
+  generated 2026-12-17T20:40:00+00:00): deterministic offline evaluation `qc_risk_incidents`
+  over an in-memory DB; 10 scenarios (gates, hard_fail, risk, queue, precheck, policy,
+  incident, evidence, agent, pause), 36 checks, 10 metrics at threshold 1.0. Measured pass,
+  `failed_metrics=[]`, all ten metrics 1.0; corpus `qc_runs` 10, `qc_gates` 50, `qc_scores`
+  80, `qc_policies` 4, `review_queue` 8, `incident_cases` 11, `incident_evidence` 5,
+  `incident_actions` 25; `model_calls=0`, `network_calls=0`, `db_quick_check` ok.
+- **Tests** (new, 39): `tests/test_migrations_v14.py` (5), `tests/test_r6_qc.py` (20),
+  `tests/test_r6_incidents.py` (10), `tests/test_r6_qc_eval.py` (4) — targeted run 39 passed
+  in 3.42 s. `scripts/release_gate.py` `CRITICAL_GLOBS` extended
+  (`tests/test_migrations_v14.py`, `tests/test_r6_*.py`; 61 gate-critical files).
+- **Long-suite test-fixture fixes** (no production code changed): `tests/test_failure_injection.py`
+  now stamps provider "fresh" rows with `utc_now()` at call time (a module-import-time stamp
+  exceeded the gateway's freshness window late in the suite) and passes `min_free_mb=0` to
+  four injected-screenshot renders; `tests/test_studio_panel.py` derives the research scoring
+  fixture from the real UTC date (`today - 5 days`) so a UTC-midnight crossing cannot move the
+  timeliness bracket; `tests/test_creative_studio.py` pins `render._free_mb` to 4000.0 MB in
+  the autouse `steady_engine` fixture.
+- **Release gate**: final pass in `docs/evidence/r6/gate/release_gate_evidence.json`
+  (generated 2026-12-18T00:45:48+00:00) — 9/9 checks, exit 0, 3,417 collected, 3,416 passed,
+  1 allow-listed skip (`tests/test_studio_secrets.py:191`), 0 failed, duration 1,574.12 s,
+  repo before/after identical (head `6ba7850`, 36 modified, 113 untracked, 149 dirty). Three
+  earlier attempts are preserved honestly under `docs/evidence/r6/`: a timeout (6/9 checks,
+  3,601.1 s), 5 failures in `test_failure_injection.py` from the import-time clock stamp
+  (`gate_attempt_20261217T2244_clock_fixture_fail`, 7/9, 2,853.51 s), and 4 failures — three
+  renders deferred by the host RAM floor and one scoring assertion across UTC midnight
+  (`gate_attempt_20261217T2346_host_memory_and_midnight_fail`, 7/9, 2,068.76 s).
+- **Honest limits**: R6 QC gates and incident handling are deterministic and offline
+  (`model_calls=0`); no model-backed QC opinions and no Studio/panel UI for the QC or incident
+  tables yet; live v14 tables are empty until first run; the automatic v14 migration had no
+  dedicated pre-migration backup between 13:02:54Z and 19:52:53Z (nearest prior backup exists;
+  v14 alters nothing existing). Docs updated: traceability matrix (FR-039, FR-040, FR-043,
+  FR-073 → Implemented (R6), FR-042 → Implemented (R6), FR-041 R6 evidence; counts
+  Implemented 46 · Partial 20 · Gap 7 · By absence 2), `DATA_AND_EVENT_CONTRACTS.md` (§5,
+  §11), `EDITORIAL_AND_QC_SPEC.md` (status, §4–§6, §8, §10), `IMPLEMENTATION_LOG.md`,
+  `MASTER_ROADMAP.md`.
+
+## 2026-12-17 — LXB-ENG-SPEC-001 R5: expert and editorial engine — versioned expert profiles, structured parallel analysis, conflict reconciliation, EIC brief, channel adaptations and evaluation
+
+R5 of the specification programme (R0–R4 landed earlier the same day). The live database is
+at schema v13 (applied automatically by schema initialisation on connect at
+2026-12-17T15:32:12+00:00; additive only — nearest prior backup
+`data/backups/lexbrief-20261217T130254142092Z.db`, 49,463,296 bytes); no live source was
+fetched, no model call was made (`model_calls=0`, `network_calls=0`), no account or payment
+action was taken, and committing is the owner's step.
+
+- **Schema v13** (`lexbrief/storage/migrations_v13.py` new, re-exported from
+  `lexbrief/storage/migrations.py`, `lexbrief/storage/schema.py`): additive and idempotent.
+  New tables: `expert_profiles` (versioned, `UNIQUE (profile_key, version)`),
+  `expert_reports` (structured §5.4 response), `expert_conflicts` (open/unresolved/resolved,
+  `requires_more_evidence`), `editorial_briefs`, `editorial_adaptations`
+  (`UNIQUE (brief_id, format)`) — 5 tables plus 7 indexes; CHECK constraints on profile
+  status/risk_class, report status/confidence, conflict severity/status, brief and adaptation
+  status. Live DB verified read-only: `schema_version` "13", `PRAGMA quick_check` ok,
+  migrations rows 6–13 applied, all 5 tables and 7 indexes present, v13 tables empty (0 rows);
+  evidence `docs/evidence/r5/live_db_v13_migration.json`.
+- **Expert engine** (`lexbrief/experts.py` new, 2096 lines, 26 exports): seven seeded active
+  domain expert profiles with the §6.6 fields, versioned with history and audited
+  (`experts.profile_versioned`), relevance-based selection (`select_experts` — never all
+  experts), the §5.4 typed job envelope (`build_job_envelope`, `validate_envelope`) and
+  structured response contract (`validate_agent_response`, `response_schema` — prose or an
+  incomplete envelope is refused), deterministic offline `analyze_expert` (every finding
+  cites a dossier evidence id; `insufficient_evidence` / `abstained`), conflict detection and
+  reconciliation (higher authority tier resolves by precedence; equal-tier disagreement stays
+  `unresolved` with `requires_more_evidence`), parallel `run_expert_analysis`
+  (`ThreadPoolExecutor`, deterministic across runs) and `dossier_from_retrieval`.
+- **EIC and adaptations** (`lexbrief/eic.py` new, 863 lines, 10 exports): `synthesize_brief`
+  (structured brief — audience + basis, angle, thesis, key claims with evidence and expert
+  report ids, limitations, unresolved issues, platform requirements — stored as a
+  `content_item` kind `brief` versioned in the content ledger; same inputs ⇒ same brief;
+  regeneration supersedes and keeps history), `generate_adaptations` (channel-native drafts
+  validated against `studio/formats.py` contracts — default `website_article`,
+  `linkedin_post`, `x_thread` — sharing one parent content item; unknown format refused;
+  unchanged brief adds no version), and `run_editorial_pipeline` (dossier → expert analysis
+  → brief → adaptations).
+- **Evaluation** (`lexbrief/expert_eval.py` new, 968 lines, `docs/evidence/r5/expert_eval.json`):
+  deterministic offline evaluation over in-memory DBs; 8 scenarios, 35 checks, 9 metrics at
+  threshold 1.0. Measured pass, `failed_metrics=[]`, all nine metrics 1.0; corpus profiles 8
+  (7 active), reports 15, conflicts 2, briefs 5, adaptations 6; `model_calls=0`,
+  `network_calls=0`, `db_quick_check` ok.
+- **Tests** (new, 22): `tests/test_migrations_v13.py` (5), `tests/test_r5_experts.py` (8),
+  `tests/test_r5_eic.py` (6), `tests/test_r5_expert_eval.py` (3) — targeted run 22 passed in
+  3.11 s. `tests/test_migrations_v8.py` schema-pin updated; `tests/test_restore_cli.py`
+  age-fixture given a 30 s margin (fixes a pre-existing truncation flake where a stamp exactly
+  21 h old could render "20 h 59 m"). `scripts/release_gate.py` `CRITICAL_GLOBS` extended
+  (`tests/test_migrations_v13.py`, `tests/test_r5_*.py`; 57 gate-critical files).
+- **Release gate**: final pass in `docs/evidence/r5/gate/release_gate_evidence.json`
+  (generated 2026-12-17T18:42:30+00:00) — 9/9 checks, exit 0, 3,378 collected, 3,377 passed,
+  1 allow-listed skip (`tests/test_studio_secrets.py:191`), 0 failed, duration 1,579.48 s,
+  repo before/after identical (head `6ba7850`, 34 modified, 105 untracked, 139 dirty). An
+  earlier attempt (2026-12-17T17:49:57+00:00) failed 7/9 checks: 14 tests — 11 in
+  `tests/test_creative_studio.py` and 3 in `tests/test_failure_injection.py` — failed because
+  host free memory dipped to 337 MB, below the 900 MB render floor (renders returned `deferred`
+  instead of producing a card / refusing); no gate-critical test failed, the files re-ran green
+  (73 passed in 13.92 s), and the attempt is preserved under
+  `docs/evidence/r5/gate_attempt_20261217T1749_memory_pressure_fail/`.
+- **Honest limits**: R5 expert and EIC synthesis is deterministic and offline (`model_calls=0`);
+  no model-backed EIC call behind the gateway and no Studio/panel UI for the expert/editorial
+  tables yet; live v13 tables are empty until first run; `tools` registry (FR-006) and a central
+  required-source-refs registry (FR-005) stay Partial. Docs updated: traceability matrix
+  (FR-018, FR-019, FR-035 → Implemented (R5); counts Implemented 41 · Partial 24 · Gap 8 ·
+  By absence 2), `DATA_AND_EVENT_CONTRACTS.md` (§5, §11), `EDITORIAL_AND_QC_SPEC.md`,
+  `IMPLEMENTATION_LOG.md`, `MASTER_ROADMAP.md`.
+
+## 2026-12-17 — LXB-ENG-SPEC-001 R4: legal intelligence — instrument lifecycle, dates, versions/diffs, watchlists, alerts, legal brief and evaluation
+
+R4 of the specification programme (R0–R3 landed earlier the same day). The live database is at
+schema v12 after a pre-migration backup; no live source was fetched, no model call was made
+(`model_calls=0`, `network_calls=0`), no account or payment action was taken, and committing is
+the owner's step.
+
+- **Schema v12** (`lexbrief/storage/migrations_v12.py` new, re-exported from
+  `lexbrief/storage/migrations.py`, `lexbrief/storage/schema.py`): additive and idempotent.
+  New tables: `legal_instruments`, `legal_dates`, `legal_instrument_versions`,
+  `legal_provisions`, `section_diffs`, `judgment_extractions`, `precedent_treatments`,
+  `watchlists`, `legal_alerts`, `legal_lifecycle_events`, `legal_briefs` (11 tables) plus 11
+  indexes; CHECK constraints on instrument_type, date_kind and watchlist min_priority. Live DB
+  verified read-only: `schema_version` "12", `PRAGMA quick_check` ok, migrations rows 6–12
+  applied, all 11 tables and 11 indexes present; evidence
+  `docs/evidence/r4/live_db_v12_migration.json`; pre-migration backup
+  `data/backups/lexbrief-20261217T130254142092Z.db` (49,463,296 bytes).
+- **Legal engine** (`lexbrief/legal.py` new, 2140 lines, 32 exports): instrument registration
+  (default `verification_status="UNVERIFIED"`), separate legal dates (`parse_date`,
+  `extract_dates_from_text`, `record_date`, `list_dates`), lifecycle validation
+  (`validate_transition`, 25 event types, separate legislative/judicial transitions; duplicate
+  same-House passage invalid; second House → `REQUIRED_HOUSES_PASSED`; judicial instruments
+  reject ASSENT_RECEIVED), append-only lifecycle events and states, statute section extraction,
+  instrument versions/statute sections/diffs (`classify_diff_class`, `compute_section_diffs`),
+  judgment extraction, precedent treatments and `assess_precedential_significance` (High Court
+  `binds_nationwide=False`); `process_legal_instrument` runs the whole pipeline on an ingested
+  R3 `document_id` with `model_calls: 0` and is idempotent (unchanged judgment: `new_events=0`,
+  `alerts=[]`, `brief=None`).
+- **Watchlists and alerts** (`lexbrief/watchlists.py` new, 663 lines, 11 exports): idempotent
+  watchlists (keywords, jurisdictions, streams, min_priority), matching, priority
+  classification (Critical/High/Normal/Informational; unverified → Informational),
+  deduplicated alert emission (`new` then `update` with `update_of`; sibling alerts never
+  chain; same event re-emitted is skipped), acknowledge/close with audit
+  `legal.alert_acknowledged`, and `alert_counts`.
+- **Legal impact brief** (`lexbrief/legal_brief.py` new, 1020 lines, 10 exports): 14 fields with
+  the five segment labels (official text, extracted fact, AI explanation, editorial opinion,
+  unresolved question); ungrounded fields fall back to an UNRESOLVED QUESTION "Not established
+  from the recorded source…"; idempotent per (instrument, event); `validate_legal_brief_fields`;
+  Markdown `render_legal_brief`; review workflow `set_brief_review` (unreviewed → in_review →
+  reviewed/approved/rejected; draft/needs_review/ready/withdrawn; audit `legal.brief_review`).
+- **Legal evaluation** (`lexbrief/legal_eval.py` new, 1481 lines, `docs/evidence/r4/legal_eval.json`):
+  deterministic offline evaluation over an in-memory DB with a scripted mock fetcher; 9
+  scenarios (new_judgment, judgment_idempotency, high_court, appeal_and_stay,
+  larger_bench_reference, legislative_change, full_commencement, bill_lifecycle,
+  unverified_tier_b), 82 checks, 6 metrics at threshold 1.0. Measured pass,
+  `failed_metrics=[]`, all six metrics 1.0; corpus 8 instruments, 5 versions, 9 provisions,
+  3 section diffs, 3 judgment extractions, 3 treatments, 15 dates, 19 lifecycle events,
+  4 watchlists, 10 alerts, 11 briefs; `fetcher_calls=10`, `model_calls=0`, `network_calls=0`,
+  `db_quick_check=ok`.
+- **Tests**: new `tests/test_migrations_v12.py` (4), `test_r4_legal.py` (10),
+  `test_r4_watchlists.py` (9), `test_r4_legal_brief.py` (6), `test_r4_legal_eval.py` (3) =
+  32 new tests. Targeted set: 32 passed in 5.57 s; regression sets 175 passed in 97.46 s and
+  43 passed in 18.75 s. Full release gate
+  (`docs/evidence/r4/gate/release_gate_evidence.json`): 9/9 checks, exit 0, 3,356 collected,
+  3,355 passed, 1 allow-listed skip (`tests/test_studio_secrets.py:191`), 0 failed,
+  `3355 passed, 1 skipped in 1716.89s (0:28:36)`, gate duration 1,722.18 s, 53 gate-critical
+  files (`scripts/release_gate.py` now includes `tests/test_migrations_v12.py` and
+  `tests/test_r4_*.py`).
+- **Docs**: `docs/legal/LEGAL_INTELLIGENCE_SPEC.md` (R4 state, remaining limits),
+  `docs/requirements/FUNCTIONAL_REQUIREMENTS_TRACEABILITY.md` (FR-022…030 → Implemented (R4);
+  FR-025 Partial → Implemented; FR-009/012/013/017/021/031 honest notes; counts at R4:
+  Implemented 38 · Partial 26 · Gap 9 · By absence 2), `docs/requirements/DATA_AND_EVENT_CONTRACTS.md`
+  (§4 v12 tables, §11 change log), `docs/implementation/IMPLEMENTATION_LOG.md` (R4 entry),
+  `docs/implementation/MASTER_ROADMAP.md`.
+- **Open**: official legal connectors and owner rights review (the 5 legal `source_registry`
+  entries stay `manual_only`/`unreviewed`; FR-021 Partial); retrieval not yet filtered by
+  `legal_dates` (FR-017 Partial); real official documents and a labelled law-as-at-date set;
+  UI surfacing of coverage limits → R7 (FR-031 Partial); the optional §7.6 9-term topic score
+  formula is not aligned with `studio/scoring.py` v1 (FR-013 note); `processing/events.py`
+  clustering is not legal-type-aware.
+
+## 2026-12-17 — LXB-ENG-SPEC-001 R3: shared source registry, conditional ingest, passage layer, hybrid retrieval and retrieval evaluation
+
+R3 of the specification programme (R0–R2 landed earlier the same day). The live database is at
+schema v11 after a backup; no live source was fetched, no model call was made (`model_calls=0`,
+`network_calls=0`), no account or payment action was taken, and committing is the owner's step.
+
+- **Schema v11** (`lexbrief/storage/migrations.py`, `lexbrief/storage/schema.py`): additive and
+  idempotent. New tables `source_registry`, `documents`, `document_versions`, `passages`,
+  `fetch_state`, `retrieval_traces` plus six indexes; CHECK constraints on tier (A/B/C), rights
+  status, retrieval method and fetch-state status. Live DB verified read-only: `schema_version`
+  "11", 73 tables, `PRAGMA quick_check` ok, the six v11 tables have 0 rows; backup
+  `data/backups/lexbrief-20261217T120916987505Z.db` (49,459,200 bytes); evidence
+  `docs/evidence/r3/live_db_v11_migration.json` (records that an earlier `connect()` had already
+  applied the migration before the verification script ran).
+- **Source registry** (`lexbrief/source_registry.py` new): 18-source catalog — Tier A 7 · B 8 ·
+  C 3; streams T 10 · C 5 · L 10 · W 0; rights unreviewed 13 · manual_only 5; methods RSS 10 ·
+  manual 5 · HTML 3. `sync_registry` is additive and keeps owner rights unless `overwrite=True`;
+  `set_rights` is audited (`source.rights`); `registry_report` counts 18 total / 18 active /
+  13 fetchable / 13 rights pending and joins the latest `source_health` row per source;
+  `coverage_report` lists per-stream gaps (C: no Tier A primary-evidence source; W: no sources).
+  CLI `python -m lexbrief.source_registry sync|list|report|coverage`.
+- **Passage layer** (`lexbrief/passages.py` new): `extract_passages` emits paragraphs and
+  blank-line-separated headings with 0-based `char_start`/`char_end` into the normalised text,
+  `text_sha256`, 1-based form-feed `page_no`, `paragraph_no`, `section_ref`, `token_count`;
+  `verify_passage` re-checks bounds, slice equality and hash.
+- **Conditional ingest** (`lexbrief/ingest.py` new): blocked sources (inactive, restricted,
+  manual_only, manual) never fetch; fetchable ones send `If-None-Match`/`If-Modified-Since`;
+  304 or identical bytes ⇒ `unchanged`, no new version, 0 model calls; new/changed content is
+  stored write-once at `<raw_root>/docs/<sha[:2]>/<sha>.bin`, writes `documents` +
+  `document_versions` (prior active version `superseded`, never overwritten), extracts passages,
+  updates `fetch_state` with failure backoff (base max(60, poll), doubling, cap 604800 s) and
+  audits `document.new`/`document.changed`/`document.status`. Extraction confidence: `plain` 1.0,
+  `html_text` 0.75, JSON/XML 0.6, unsupported content types (e.g. PDF) ⇒ `manual_required`
+  with no document rows.
+- **Hybrid retrieval and provenance** (`lexbrief/retrieval.py` new): `build_context` applies hard
+  filters (authority tier, jurisdiction, stream, doc_type, source_id, allowed set, status,
+  point-in-time version windows for `requested_date`), scores 0.45 lexical (FTS5 `passage_fts`,
+  created on demand) + 0.15 semantic (only when an embedder is injected) + 0.20 authority +
+  0.10 temporal + 0.10 exactness, dedups near-duplicates with `also_found_in`, packs context to
+  `max_chars`, returns offsets/hashes/version ids and a `citation`, writes a `retrieval_traces`
+  row per call, abstains with `insufficient_reason` + `ANSWER_POLICY` on no match, and
+  `validate_claims` rejects claims whose quote is not verbatim in a passage returned by the
+  named trace. CLI `python -m lexbrief.retrieval --query …` (exit 3 on abstain).
+- **Retrieval evaluation** (`lexbrief/retrieval_eval.py` new, `docs/evidence/r3/retrieval_eval.json`):
+  deterministic offline, k=4, 12 labelled cases + 1 claim-validation case on a mock-fetcher
+  corpus (19 sources, 5 documents, 6 versions, 25 passages, 13 traces, 2 unchanged events,
+  8 fetcher calls). Measured pass, `failed_metrics=[]`: recall@4 0.975 (threshold 0.95),
+  precision@4 0.9 (0.85), MRR 1.0 (0.95), nDCG@4 1.0 (0.95), citation_exactness 1.0,
+  temporal_correctness 1.0, jurisdiction_correctness 1.0, tier_compliance 1.0,
+  no_source_abstain_rate 1.0, answer_coverage 1.0, claim_validation_accuracy 1.0; claim
+  validation 4 checked, 1 supported, 3 unsupported (rate 0.75). The cases are synthetic; a real
+  labelled set is not yet built.
+- **Tests**: new `tests/test_migrations_v11.py` (5), `test_r3_source_registry.py` (9),
+  `test_r3_passages.py` (5), `test_r3_terms.py` (2), `test_r3_ingest.py` (12),
+  `test_r3_retrieval.py` (11), `test_r3_retrieval_eval.py` (3) = 47 new tests; schema-version
+  pins moved from "10" to "11" across the migration, restore, offsite and panel tests. Targeted
+  set: 77 passed in 21.62 s. Full release gate
+  (`docs/evidence/r3/gate/release_gate_evidence.json`): 9/9 checks, exit 0, 3,324 collected,
+  3,323 passed, 1 allow-listed skip (`tests/test_studio_secrets.py:191`), 0 failed,
+  `3323 passed, 1 skipped in 1966.07s (0:32:46)`, gate duration 1,979.47 s, 48 gate-critical
+  files (`scripts/release_gate.py` now includes `tests/test_migrations_v11.py` and
+  `tests/test_r3_*.py`).
+- **Docs**: `docs/knowledge/RAG_AND_RETRIEVAL_SPEC.md` (R3 state per section, gap table),
+  `docs/requirements/FUNCTIONAL_REQUIREMENTS_TRACEABILITY.md` (FR-005/009/010/011/012/014/015/
+  016/017/020/025/031; counts at R3: Implemented 29 · Partial 27 · Gap 17 · By absence 2),
+  `docs/implementation/IMPLEMENTATION_LOG.md` (R3 entry), `docs/implementation/MASTER_ROADMAP.md`.
+- **Open**: owner rights review for the 13 unreviewed sources; manual extraction for the 5
+  manual-only legal sources; legacy `scraper/` connectors are not yet stream-tagged or switched
+  to conditional fetch; W stream has no source; default semantic vectors need an embedder and
+  an evaluation showing benefit; legal-type/lifecycle clustering, query parsing and relation
+  expansion are R4 work.
+
+## 2026-12-17 — LXB-ENG-SPEC-001 R2: durable jobs, scheduler catch-up, worker, hosting ledger, cloud secret adapter, off-disk backups and observability
+
+R2 of the specification programme (R0 forensics and R1 cloud model adapter landed earlier the
+same day). The live database was migrated from schema v9 to v10 after a pre-v10 backup; the
+live `data\` folder, the owner's accounts and the live backup set were not otherwise written;
+no cloud account, plan, bucket or payment method was created and no model or hosting call was
+made. Committing is the owner's step.
+
+- **Schema v10** (`lexbrief/storage/migrations.py`, `lexbrief/storage/schema.py`): additive and
+  re-runnable. New tables `hosting_costs` and `workers`; six new `jobs` columns (`lease_owner`,
+  `lease_expires_at`, `heartbeat_at`, `idempotency_key`, `max_attempts`, `timeout_seconds`)
+  added by name; existing rows backfilled `idempotency_key = job_id`; partial unique index
+  `idx_jobs_idempotency` over non-empty keys. Live DB verified read-only: `schema_version`
+  "10", 67 tables, `PRAGMA quick_check` ok, `jobs` 61, `hosting_costs` 0, `workers` 0,
+  `budget_ledger` 0.
+- **Durable leases and worker** (`lexbrief/jobs.py`, `lexbrief/worker.py` new): `JobStore.claim`
+  takes one due job with a conditional UPDATE guarded by `status IN ('queued','deferred')`;
+  `heartbeat` and `recover_stale_leases` requeue a dead worker's job (or abandon it once
+  `max_attempts` is reached); `DEFAULT_LEASE_SECONDS = 600`. `worker.py` is the single entry
+  point (`--once`/`--drain`, `--limit`, `--kinds`, `--lease-seconds`, `--worker-id`, `--json`),
+  registers each process in `workers`, dispatches only registered handlers (`publish.dispatch`,
+  `newsroom.schedule`), and wires the newsroom `before_stage` callback to `heartbeat`. Handlers
+  keep their existing idempotency (delivery idempotency key, active-run guard), so a killed and
+  resumed job does not publish or start a run twice.
+- **Scheduler catch-up** (`lexbrief/studio/schedules.py`): `missed_occurrences` returns the due
+  windows that were skipped while the PC was off; `run_due_schedules` runs one catch-up for
+  the missed window, records the missed timestamps and writes a `schedule.catch_up` audit row
+  instead of computing the next slot from now and silently dropping the day.
+- **Hosting ledger against ₹500** (`lexbrief/hosting_costs.py` new, FR-070): `record_cost`,
+  `delete_cost`, `list_costs`, `month_report`, `history` over the separate `hosting_costs`
+  table (categories compute/storage/egress/domain/backup/addon/other; audit
+  `hosting_cost.recorded`/`hosting_cost.deleted`); report flags over-budget honestly and an
+  empty month says "recorded: false" rather than "free"; CLI `record|list|report` (exit 1 over
+  budget, 2 invalid). Live ledger: 0 rows, ₹0.
+- **Cloud secrets adapter** (`lexbrief/studio/secret_backends.py` new, FR-072): storage modes
+  `cloud_env` (`LEXBRIEF_SECRET_<NAME>`) and `cloud_file` (`LEXBRIEF_CLOUD_SECRETS_DIR/<name>`),
+  fail-closed `resolve_secret`, `register_cloud_secret`, `backend_report`. Cloud
+  `store_secret`/`rotate_secret` raise on purpose — rotation means a new provider-side secret
+  version plus a worker restart. The local DPAPI vault stays the default; no live cloud secret
+  manager is connected.
+- **Off-disk backup and restore** (`lexbrief/offsite.py` new, FR-074): copies the database plus
+  a `raw` tarball and a SHA-256 manifest to an off-disk root (`backup`, `list`, `restore`,
+  `status`; `--if-due --max-age-hours 24 --keep 7`); restore refuses the live database path and
+  non-empty targets; a local-directory stand-in backend is used until a cloud bucket exists.
+- **Observability** (`lexbrief/observability.py` new, FR-075/FR-008): `health_snapshot` covers
+  queue, workers, provider, schedules, sources, connectors, cost (AI ledger + hosting ledger
+  against ₹500) and security (secret backend, off-disk copies, scan state) with `warn`/`critical`
+  alerts; CLI `--json`; authenticated `GET /studio/api/metrics`; additive `/healthz` headers
+  `X-LexBrief-Health` and `X-LexBrief-Alerts` (body stays `ok`; never creates a database file).
+- **Costed hosting comparison** (`docs/architecture/ARCHITECTURE_DECISIONS.md` ADR-025): prices
+  verified live 2026-12-17 (FX USD→INR 92.213571 at 00:02:32Z). Selected: Fly.io
+  shared-cpu-1x 512 MB + 1 GiB volume at $3.84 ≈ ₹354.10/month (headroom ₹145.90 under the
+  ₹500 hosting budget) plus Cloudflare R2's free tier for the off-disk copy; runner-up
+  DigitalOcean $4.00 ≈ ₹368.85; options above ₹500 (Hetzner CX23 €5.99 ≈ ₹589.66; Cloudflare
+  Workers Paid $5 ≈ ₹461.07 plus overage) recorded honestly with their caveats. Projection
+  only — nothing activated (owner gate #2).
+- **Config**: `LEXBRIEF_SECRET_BACKEND`, `LEXBRIEF_CLOUD_SECRETS_DIR`, `LEXBRIEF_OFFSITE_ROOT`
+  (defaults keep local mode); `.env.example` documented.
+- **Tests**: new `tests/test_migrations_v10.py`, `tests/test_r2_worker_and_leases.py` (18),
+  `tests/test_r2_hosting_costs.py` (9), `tests/test_r2_observability.py` (14),
+  `tests/test_r2_offsite.py` (7), `tests/test_r2_secret_backends.py` (7) — R2 targeted total
+  55 passed, 0 failed, 0 skipped; `test_r2_observability.py + test_admin_panel.py +
+  test_desktop.py` → 63 passed. Gate attempt 1 failed 7 tests: two schema-version pins still at
+  "9" (`tests/test_review_export.py`, `tests/test_storage_repo.py`, moved to "10") and five
+  RAM-floor deferrals in `tests/test_failure_injection.py`/render while the host reported
+  ~270 MB free (they passed on re-run: 60 passed in 12.22 s); attempt 1 is kept in
+  `docs/evidence/r2/gate_attempt1_low_ram_and_v10_pins/`. Full release gate attempt 2:
+  `docs/evidence/r2/gate/` — 9/9 checks, exit 0, 3,277 collected, 3,276 passed, 1 allow-listed
+  skip (`tests/test_studio_secrets.py:191`), 0 failed, 1,388.88 s pytest / 1,392.97 s gate,
+  41 gate-critical files. `scripts/release_gate.py` `CRITICAL_GLOBS` now includes
+  `tests/test_migrations_v10.py` and `tests/test_r2_*.py`.
+- **Docs**: `docs/operations/CLOUD_DEPLOYMENT_AND_RECOVERY.md` rewritten to R2 status with the
+  live-verified comparison, restore and secret-rotation procedures; `docs/operations/
+  BUDGET_AND_COST_CONTROLS.md` §7 hosting ledger; `docs/operations/OWNER_ACTIONS.md` gate #2;
+  traceability FR-001/002/003/004/006/008/070/072/074/075 and counts at R2 (Implemented 27 ·
+  Partial 25 · Gap 21 · By absence 2); roadmap, implementation log and ADR-025.
+
+## 2026-12-17 — LXB-ENG-SPEC-001 R1: cloud model adapter, policy v2, real cost ledger and hard-stop enforcement
+
+First release of the specification programme (R0 forensics landed earlier the same day). The
+live database, the live `data\` folder and the owner's accounts were not written; every test
+uses temporary roots and the cloud path uses a scripted mock transport. Committing is the
+owner's step.
+
+- **Policy v2** (`lexbrief/policy.py`): the ₹1,000 envelope is read from `budget.py`
+  (`AI_BUDGET_INR = 1000.0`); every boolean switch (`ALLOW_AUTO_BILLING`, `ALLOW_CREDIT_PURCHASE`,
+  `ALLOW_PAID_FALLBACK`, `ALLOW_GPU_RENTAL`, all paid capability flags) stays `False`. The new
+  `cloud_model` capability is the single budget-gated exception: it admits only the configured
+  provider's own host (`api.anthropic.com`, `api.openai.com`, `generativelanguage.googleapis.com`),
+  refuses billing-shaped paths, and every other metered host stays blocked for every other
+  capability. `assert_free` stays strict for local/free routes.
+- **Cloud adapter** (`lexbrief/ai/cloud.py`, new): one adapter per vendor wire format behind
+  `CloudModelClient.generate_json` — structured output, token and cached-token usage, request id,
+  stop reason, wall time; typed errors (`CloudAuthError` 401/403 no retry, `CloudRateLimitError`
+  429 + Retry-After clamp, `CloudUnavailableError` timeout/5xx, `CloudRequestError`,
+  `CloudError`); bounded retry only on 429 and malformed-JSON repair; the API key comes from the
+  DPAPI vault by secret name and never enters config, logs, errors or SQLite.
+- **Gateway metered gate** (`lexbrief/ai/gateway.py`): before any cloud HTTP call, under the
+  one-call lock: declared vendor → configured model → stored price row (`model_prices`) →
+  positive FX rate → vault credential → token estimate → `budget.decide(actor="automation")`.
+  A refusal makes **zero HTTP calls**, returns `BLOCKED_BUDGET` with the estimated INR, spend,
+  ceiling and untouched ₹200 owner reserve, and records cost 0 rows only. WARN (≥ ₹640) is carried
+  on the result and the call proceeds. After a response, one priced `budget_ledger` row (tokens,
+  cached tokens, USD, actual FX, INR, price id, request id, attempts) and matching
+  `agent_runs`/`provider_calls` costs are written. `status()`/`as_json()` report real month spend
+  and the envelope; the pipeline status line prints the real cost. Default stays local Ollama and
+  cost ₹0.
+- **Provider catalogue/registry**: three metered specs (`anthropic-cloud`, `openai-cloud`,
+  `google-cloud`) with capability `cloud_model`, cost model `paid`; `record_call` accepts a
+  non-zero cost only for them and every other route still goes through `policy.assert_free`;
+  metered checks report `UNCHECKED` honestly; summary reports real spend.
+- **Config**: `LEXBRIEF_MODEL_PROVIDER`, `LEXBRIEF_CLOUD_MODEL`, `LEXBRIEF_CLOUD_BASE_URL`,
+  `LEXBRIEF_FX_INR_PER_USD`, `LEXBRIEF_CLOUD_CREDENTIAL`, `LEXBRIEF_CLOUD_TIMEOUT`,
+  `LEXBRIEF_CLOUD_MAX_RETRIES`, `LEXBRIEF_CLOUD_MAX_RETRY_WAIT` (documented in `.env.example`
+  with placeholders; defaults leave the cloud path off).
+- **Tests**: `tests/test_r1_cloud_model.py` (new, 31 tests) plus updated policy/gateway/providers
+  expectations; targeted set 233 passed (59.23 s). Full release gate:
+  `docs/evidence/r1/gate/` — 9/9 checks, exit 0, 3,213 collected, 3,212 passed, 1 allow-listed
+  skip, 1,412.90 s pytest / 1,416.17 s gate. One pre-existing time-dependent test in
+  `tests/test_studio_publishing.py` (hard-coded `now` vs real-time enqueue) failed in attempt 1
+  after 04:05Z and was fixed test-only with an explicit `now`; attempt 1 is kept in
+  `docs/evidence/r1/gate_attempt1_timestamp_flake/`.
+- **Docs**: `docs/operations/BUDGET_AND_COST_CONTROLS.md` R1 status, traceability FR-068/069/071
+  implemented (FR-075 cost part), `OWNER_ACTIONS.md` gate #1 expanded with the exact vault/env
+  steps, roadmap and implementation log updated. Live database read-only check: schema v9,
+  `budget_ledger` 0 rows, `model_prices` 3 rows, `providers` 16 rows (no cloud rows yet).
+
+## 2026-12-17 — MohithBrief Studio: Phases 1–9 (schema v7–v9), acceptance, security review, restore drill and 8 GB measurements
+
+The owner attached the *MohithBrief Studio — Software Engineering Handoff and Project
+Implementation Guide* and asked for it to be implemented in the existing build, phase by phase,
+without touching the live data. Phases 1–8 landed on 2026-12-16 and the Phase 9 review and
+evidence on 2026-12-17. Every run below used a fresh temporary data root; the live database,
+the live `data\` folder and the owner's real accounts were not written by any of this work.
+Committing is the owner's step.
+
+- **Schema v7–v9, additive only** (`lexbrief/storage/migrations.py`, `SCHEMA_VERSION = "9"`).
+  v7 adds the 23 Studio tables (brand, research, ideas, campaigns, approvals, workflow runs and
+  stages, agents, goals, social accounts, secret refs, audit logs and the rest); v8 adds
+  `publication_records`; v9 adds `experiments`. Phase 8 added no migration. Existing tables and
+  rows are untouched; the live database is upgraded by the owner, not by tests.
+  `tests/test_migrations_v7.py`, `v8.py` and `v9.py` cover each step.
+- **Phase 1 — Studio shell and foundation.** `lexbrief/studio/secrets.py`: DPAPI
+  (current-user) vault under `<data_root>/secrets`, owner-only ACL, `secret_refs` holds no
+  value — only a SHA-256 of the ciphertext; non-Windows refuses with `SecretVaultUnavailable`.
+  `lexbrief/studio/envsettings.py` + `/studio/settings`: `studio.env` editor for non-secret
+  keys, vault buttons for secrets, connection checks. `lexbrief/studio/api.py`: JSON envelope
+  at `/studio/api`, Pydantic models with `extra="forbid"`, 422 `validation_error` that never
+  echoes the input. `lexbrief/studio/audit.py`: hash-chained `audit_logs` (`prev_hash` →
+  `entry_hash`, `verify_chain()`) mirrored to `logs/actions.jsonl`. Brand seeds, the Studio
+  layout and the first two pages (`/studio/newsroom`, `/studio/brand`) and Start Newsroom Run.
+  Phase tests: 105 passed, 1 skipped (the non-Windows vault refusal). Limit: no external
+  integration connected; no browser visual review (ADR-012).
+- **Phase 2 — Research intelligence.** `lexbrief/studio/research.py` (sources, seed sources,
+  discovery intake), `lexbrief/studio/netguard.py` (SSRF guard: scheme/port, private, loopback
+  and link-local addresses refused, every redirect re-checked, 1,000,000-byte and 5 s caps),
+  `lexbrief/studio/scoring.py` (seven weighted components, versioned), `/studio/research`.
+  Limits: heuristic entity extraction; HTML sources manual-only; RSS 2.0 / Atom only.
+- **Phase 3 — Verification hardening and the editorial pipeline.** `claims_auto.py` hooked into
+  `ai/generator.py` and `publishing.py`; `dossier.py`; `ideation.py`; `campaigns.py` (24
+  states); `approval.py` (freeze and verify); `review.py` (five risk flags — legal, financial,
+  criminal allegation, breaking, synthetic media — each with a mandatory checklist that
+  `require_enhanced_review` enforces); `untrusted.py` for fetched text entering prompts
+  (prompt-injection defence). Limit: ideation is deterministic templates; the defence is
+  pattern-based.
+- **Phase 4 — Script Studio.** `lexbrief/studio/formats.py` (11 draft contracts), `scripts.py`
+  (generate, edit, version diff, claim coverage), `/studio/scripts`. Limit: deterministic
+  template rendering; coverage is normalised substring matching.
+- **Phase 5 — Media production.** `lexbrief/media/tts.py` (honest `ready` / `unconfigured` /
+  `unavailable` states), `assets.py` (provenance fields, voice-over, captions), `worker.py`
+  (job queue, QC report), `profiles.py` (16:9 and 9:16), `remotion.py`, 13 `/studio/api/media`
+  routes. On this host Piper, FFmpeg and Node are not configured, so no real MP4 or voice-over
+  was produced and frame rate/loudness are recorded as `not_measured`, not guessed.
+- **Phase 6 — Publishing and scheduling.** `lexbrief/studio/publishing.py`: capability matrix,
+  the legacy master pause as global kill switch, per-platform automatic opt-in
+  (`set_automatic(..., confirm=True)`), account readiness with `missing_scopes`, disclosures
+  frozen at approval and re-checked at dispatch, manual packages, `MockAdapter`. 25
+  `/studio/api/publishing` routes; `/studio/publishing`. No real adapter or OAuth flow is
+  connected — every real platform reports `publishing_unavailable`.
+- **Phase 7 — Goals, performance, experiments.** `goals.py` (unset goals, measurements where
+  missing stays missing and is never zero), `performance.py` (minimum-n gate), `experiments.py`
+  (schema v9), `/studio/goals`, `/studio/performance`. Limit: experiments do not auto-evaluate
+  outcomes; no charts.
+- **Phase 8 — Autonomous operations.** `agents.py`: nine agents with explicit scopes; the
+  `approval.approve` scope is protected and held by no agent, so only the owner approves.
+  `newsroom.py`: Start Newsroom Run is a deterministic, offline 12-stage executor
+  (`newsroom-v1`), records each stage in `workflow_runs` / `workflow_stages` / `agent_runs`,
+  stops at `awaiting_approval`, and records failures as failures. `knowledge.py`: FTS5
+  knowledge base. `schedules.py`: `newsroom.schedule` jobs (daily cadence). Pages
+  `/studio/operations`, `/studio/knowledge`. Limits: the executor makes no model call and
+  produces no copy or media; no background tick is wired (`scripts\work.cmd tick` unchanged);
+  schedules run only through the operations routes.
+- **Phase 9 — review and evidence** (all scripts write JSON + Markdown into the Qoder
+  workspace `mohithbrief-studio\docs\phase9\`):
+  - *MB9-01 acceptance.* `scripts\studio_acceptance.py` ran the guide's §12 critical flow
+    (13 steps, MockAdapter with a timeout-after-accept) end to end: **13/13 passed in 1.39 s**
+    (`acceptance_evidence.md`).
+  - *MB9-02 security and recovery.* `SECURITY_REVIEW.md` checks the 18 §9 requirements with
+    the code location and evidence for each. `scripts\restore_drill.py` (schema v9 copy with
+    the Phase 7 and 8 tables): **24/24 checks, 1.411 s**, `quick_check ok`, 64 tables, the 18
+    counted tables match row for row, source SHA-256 unchanged (`restore_drill_evidence.md`).
+    `tests\test_phase9_no_secrets_in_logs.py` (2 passed) walks database text, logs and files
+    for a fixture secret after a vault write, rotate and a mock publish. `scripts\secret_scan.py`:
+    the 364 tracked files scanned clean (exit 0); inside a Git repository the script reads
+    `git ls-files`, so untracked files were copied to a directory outside the repository and
+    scanned there with `--root` (82 files after the Phase 9 additions, 0 findings) — three
+    test fixtures that matched the OpenAI-key pattern were renamed to non-token-shaped
+    values first.
+  - *MB9-03 performance on the 8 GB host.* `scripts\studio_perf.py`: **20/20 checks in
+    61.02 s** on 2026-12-17 while the host was busy (8,073 MB total, ~304 MB available, 96 % in
+    use — recorded in the evidence, not hidden). Page medians: nine Studio pages
+    46.95–146.33 ms; `/studio/newsroom` 2,115.12 ms and `/studio/settings` 2,153.45 ms, because
+    both call `envsettings.connection_checks` → live `GET <OLLAMA_BASE_URL>/api/tags` with a
+    2.0 s timeout on every load. The probe measured **2,048.45 ms via `localhost`** and
+    **30.63 ms via `127.0.0.1`**, so `.env.example` now sets
+    `OLLAMA_BASE_URL=http://127.0.0.1:11434`. Process working set 54.4 → 67.5 MB (peak
+    69.5 MB), Python allocation peak 0.18 MB. Jobs: newsroom start to approval 2,718.35 ms,
+    approval freeze 69.15 ms, execute to completion 680.68 ms, backup 462.4 ms (1,056,768
+    bytes), restore drill 322.31 ms (`studio_perf_evidence.md`).
+  - *MB9-04 documentation.* RUNBOOK §5.17 (the Studio pages, secrets, publishing pause, the
+    Phase 9 commands, rollback), ADR-013 … ADR-019, `.env.example` refresh (new Studio keys,
+    secrets as names only, `127.0.0.1` for Ollama), this entry.
+  - *MB9-05 release gate.* `scripts\release_gate.py` ran the complete pytest suite once as a
+    child process: **3181 passed, 1 skipped, 0 failed, 0 errors** (3,182 collected, all
+    accounted for) in 2,374.69 s; host memory 3,702.7 MB available (54 % in use) at the start
+    and 1,117.0 MB (86 %) at the end; HEAD `6ba7850`, 76 uncommitted changed paths at the time.
+    The one skip is the documented non-Windows vault-refusal test
+    (`tests\test_studio_secrets.py:191`) — the Windows DPAPI path runs and passes in the same
+    file; no other gate-critical test was skipped or failed (`release_gate_evidence.md`). The
+    first gate run was red and found a time-dependent test:
+    `tests\test_studio_panel.py::test_dashboard_numbers_are_live_from_the_database` inserted a
+    hard-coded `2026-12-16` `created_at` that stopped matching "today" (UTC) on 2026-12-17; the
+    test now stamps the row with `utc_now()`. The legacy `tests\test_creative_studio.py`
+    RAM-floor tests that failed on the busy Phase 8 machine passed in this run. Rollback path:
+    RUNBOOK §5.17 (*Rollback*) — stop the panel and the scheduled task,
+    `scripts\restore.cmd drill` then `restore --apply` from `data\backups`, keep the previous
+    code tree.
+- **Open with the owner.** ADR-011 (brand rename to "MohithBrief — Law. Technology. Business.
+  Explained." — seeds stored, existing exports untouched until the owner confirms) and ADR-012
+  (the UI collage was not attached). `docs/phase9/SECURITY_REVIEW.md` carries the hygiene
+  items to settle before sign-off; the remaining owner step there is refreshing the live
+  `restore.cmd drill` record against `data\backups`.
+
+## 2026-12-15 — schema v6 (the budget spine) and the budget arithmetic, with the paid path still closed
+
+The owner authorised a paid model inside a fixed envelope and asked for the migration report to be
+implemented in the existing build. This entry is the half that can be done without a credential,
+a network call or a rupee: the schema that can record what a paid call costs, and the arithmetic
+that answers "what is left this month". `policy.py` is unchanged, `BUDGET_INR` is still `0.0`, and
+every `guard()` still refuses every paid host — so no call in this entry could spend anything.
+
+- **Schema v6** (`lexbrief/storage/migrations.py`, `SCHEMA_VERSION = "6"`). Three additions —
+  `schema_migrations`, `model_prices`, `budget_ledger` — and one rebuild: the seven tables that
+  pinned `CHECK (cost_inr = 0)` (`verification_reports`, `provider_calls`, `agent_runs`,
+  `publications`, `analytics_observations`, `analytics_reports`, `profile_proposals`) now carry
+  `CHECK (cost_inr >= 0)`. The rebuild is driven from the live DDL in `sqlite_master`, not a second
+  copy of each table, and it verifies the new constraint before and after the swap. Rows, indexes,
+  triggers and the `AUTOINCREMENT` high-water mark are carried over; a negative cost is still
+  refused.
+- **The version record never moves backwards.** `migrate_v5()` used to stamp `schema_version = 5` on
+  every connect; on a v6 database that would (briefly) claim an older version and make v6 rewrite its
+  own record on every open — which `tests\test_providers.py` catches as a dry run changing the file.
+  It now writes 5 only when the stored version is absent or older.
+- **`lexbrief/budget.py`.** Prices come only from `model_prices` (USD per 1M read from the vendor's
+  page on 2026-12-15, with the URL stored); an unpriced model raises instead of being charged at
+  zero. Months are IST calendar months; cached tokens and the 50 % batch discount are billed at their
+  own rates; `decide()` implements the envelope the owner set — warn ₹640, automation stop ₹800,
+  owner reserve ₹200, wall ₹1,000 — and `record_usage()` writes the USD, the rate the owner was
+  charged at, and the INR.
+
+Verified on this install, 2026-12-15: a WAL-safe backup was taken first to
+`data\backups\pre-v6-20261215T213224.db` (41,971,712 bytes, `integrity_check` ok, version 5). The
+migration was rehearsed on a copy, then applied to `data\lexbrief.db`: version 5 → 6,
+`schema_migrations` records `previous_version: 5`, the seven rebuilds and 3 seeded prices; the seven
+tables still hold 4 / 85 / 89 / 0 / 0 / 0 / 0 rows, `sqlite_sequence` still reads 85 and 89, and
+`integrity_check` is ok. `model_prices` holds claude-haiku-5.5 at $0.10/$0.50, gpt-6-luna at
+$0.10/$0.50 and gemini-3.5-flash-lite at $0.30/$2.50.
+
+The tests that pinned the old rule were rewritten rather than deleted (six sites across
+`test_migrations_v5`, `test_analytics_store`, `test_analytics_reports`, `test_ai_gateway`,
+`test_providers`, `test_distribute_store`): a metered amount is now storable, a negative one is not.
+New: `tests\test_migrations_v6.py` (10 cases) and `tests\test_budget.py` (11 cases). Full suite:
+**2,888 collected, all passing**, exit 0.
+
+Not done, and deliberately so — these need the owner's decisions or credentials:
+the cloud adapter behind `GatewayClient` (P5-01), policy v2 reading prices and the ledger (P5-02),
+the prompt/stage changes and the config model registry (P5-03), the golden-set gate that picks
+among the three shortlisted models (P5-04), and the cutover that removes Ollama from production
+behind an archive tag.
+
 ## 2026-12-13 — lean mode pauses LexBrief's own work when RAM is tight; the laptop report measures before it acts
 
 The owner asked for a way to disable non-essential functions that consume RAM on this laptop.

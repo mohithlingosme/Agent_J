@@ -2511,6 +2511,84 @@ codes verb by verb, whole-tree hashes before and after every write verb, a trans
 eight verbs, and the authenticator seed searched for in both streams of `snapshot` and `verify` in text and in
 `--json`. The dashboard surface for this is Phase 8 (§1.1, task #69); today the console is it.
 
+### 5.17 MohithBrief Studio — the newsroom pages (`/studio/newsroom` …) and the Phase 9 commands
+
+The Studio is the second generation of the panel, built beside the legacy pages in Phases 1–9.
+Its primary action is **Start Newsroom Run** on `/studio/newsroom`: the run is recorded stage by
+stage in `workflow_runs` / `workflow_stages` / `agent_runs`, stops at `awaiting_approval`, and
+only proceeds after the owner freezes an approval (`approval.freeze_campaign`). A stage that
+fails is stored as failed — the Studio never reports success from model text. The executor
+(`newsroom-v1`) is deterministic and offline: no model call, no network, no real platform.
+
+**The pages** (all behind the same admin login, CSRF-checked, in the same Flask app on
+`127.0.0.1:8790`):
+
+| Page | Route | What you do there |
+| --- | --- | --- |
+| Newsroom | `/studio/newsroom` | Start a run, read the stages and the approval gate; shows the local-model probe |
+| Brand | `/studio/brand` | Edit the brand profile, pillars and audience seeds (seed data only; no renaming of exports) |
+| Research | `/studio/research` | Add/toggle sources, score and decide topics, build a dossier |
+| Scripts | `/studio/scripts` | Generate one of 11 formats, edit, diff versions, view claim coverage |
+| Publishing | `/studio/publishing` | Accounts and readiness, the master pause, manual packages, dispatch (mock only today) |
+| Goals | `/studio/goals` | Goals, measurements (missing stays missing, never zero) |
+| Performance | `/studio/performance` | Comparisons behind the minimum-n gate |
+| Operations | `/studio/operations` | Agents and scopes, workflows, schedules, audit-chain verification |
+| Knowledge | `/studio/knowledge` | FTS5 knowledge notes used by later runs |
+| Settings | `/studio/settings` | `studio.env` key editor (non-secret), the DPAPI secret vault, connection checks |
+
+`/studio/performance` and `/studio/operations` print only measured values; where the data
+does not exist the page says so.
+
+**Two pages wait on the local model.** `/studio/newsroom` and `/studio/settings` call
+`envsettings.connection_checks`, which issues a live `GET <OLLAMA_BASE_URL>/api/tags` with a
+2.0 s timeout on every load. Measured on this host on 2026-12-17: `http://localhost:11434`
+took **2,048 ms** per load, `http://127.0.0.1:11434` took **31 ms**. `.env.example` now sets
+`OLLAMA_BASE_URL=http://127.0.0.1:11434`. Writes to `.env` / the environment override the
+value for the next panel start; the other nine Studio pages are 47–146 ms.
+
+**Secrets.** Credentials are never stored in `studio.env` or in SQLite. `/studio/settings`
+puts them in the DPAPI vault (`<data_root>/secrets/<ref_id>.json`, owner-only ACL); the
+`secret_refs` row holds only name, provider, purpose and a SHA-256 of the ciphertext. Rotation
+and revocation are buttons on the same page. `studio.env` (plaintext) is for non-secret
+settings only.
+
+**Publishing.** The legacy master pause is the kill switch. No platform sends automatically
+until `set_automatic(platform, enabled=True, confirm=True, reason=…)` is called with the
+owner's confirmation; disclosures are frozen with the approval and re-checked at dispatch.
+No real platform adapter is connected yet — every real platform reports
+`publishing_unavailable`; only `MockAdapter` exists.
+
+**Schedules.** `newsroom.schedule` jobs exist and are tested but nothing ticks them in the
+background; `scripts\work.cmd tick` is unchanged. Run them explicitly through the
+operations routes (or choose a cadence later — the owner's decision).
+
+**Phase 9 commands** (all run against a fresh temporary data root, never the live `data`):
+
+```
+scripts\studio_acceptance.cmd --out <dir>   # 13-step §12 acceptance flow (mock adapter)
+scripts\restore_drill.cmd --out <dir>       # schema v9 backup → rebuild → read back + row counts
+scripts\studio_perf.cmd --out <dir>         # page latency, job time, RAM, model probe
+scripts\release_gate.cmd --out <dir>        # full pytest suite, checks, rollback-path check
+.venv\Scripts\python.exe scripts\secret_scan.py [--root <dir>]   # credential-shaped scan
+```
+
+`secret_scan.py` scans git-tracked files inside a repository (`git ls-files`), and walks a
+directory when given a `--root` that is not a repository; new untracked files are skipped by
+the in-repo run, so copy them to a folder outside the repository and scan that with `--root`
+until the owner commits them. Exit 0 clean, 1 findings, 2 usage error.
+
+**Evidence** from the last recorded runs lives in the Qoder workspace
+`…\Agent_j\mohithbrief-studio\docs\phase9\`: `acceptance_evidence.md` (13/13),
+`SECURITY_REVIEW.md` (18-point §9 checklist), `restore_drill_evidence.md` (24/24),
+`studio_perf_evidence.md` (20/20; page medians and the localhost probe above). Each JSON beside
+it is the machine-readable copy of the same run.
+
+**Rollback.** Schema v7–v9 are additive. The pre-upgrade copy stays under `data\backups`
+(`backup.py`, 14 kept). To roll back: stop the panel and the scheduled task, restore the
+chosen pre-upgrade backup with `scripts\restore.cmd drill` then `restore --apply` against
+`data\lexbrief.db` (§5.16), and keep the old code tree. A backup older than schema v7
+loses the Studio tables, exactly as a drill reports in its `absent tables` line.
+
 ## 6. The scheduled task
 
 Install or replace it from an **Administrator** prompt:

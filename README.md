@@ -741,7 +741,9 @@ lexbrief/
     pipeline.py     incremental raw JSON -> SQLite
   storage/
     schema.py       articles, events, event_sources, briefs, runs (schema v4)
-    migrations.py   schema v5, additive: content, evidence, media, provider and job tables
+    migrations.py   schema v5, additive: content, evidence, media, provider and job tables;
+                    schema v6: the budget spine (schema_migrations, model_prices, budget_ledger)
+                    and the seven cost-constrained tables rebuilt with cost_inr >= 0
     repo.py         idempotent queries, publish status, deletion, the content mirror
   content/          the editorial lifecycle, in six modules
     lifecycle.py    17 states, the edges that are allowed, route(), what needs a written
@@ -837,6 +839,8 @@ lexbrief/
                     labels and records the ledger at ₹0 (model_client / gateway_for)
     generator.py    event -> extraction -> signature brief
   policy.py         ₹0 flags, capabilities, loopback-only host allow-list
+  budget.py         the paid path's arithmetic before it is enabled: stored prices,
+                    cached and batch rates, IST months, the 640/800/1000 envelope
   providers/        catalogue, real probes, honest states, require()/record_call()
   evaluation.py     golden-set loading, isolated runs, scoring, reports
   evaluation_cli.py lexbrief-eval entry point
@@ -956,6 +960,9 @@ tests/
   test_locks.py / test_jobs.py / test_maintenance.py / test_notifications.py
                     lock identity, the persisted job queue, retention, pending notices
   test_migrations_v5.py the additive schema: content, evidence, media, provider, job tables
+  test_migrations_v6.py the budget spine: the seven rebuilds, kept rows/indexes/triggers,
+                    seeded prices, the refusal of a negative cost
+  test_budget.py    stored-price arithmetic, cached/batch rates, IST months, the stop
   test_policy.py    ₹0 flags, the loopback-only host list, paid-shaped endpoints refused
   test_providers.py the declared catalogue, real probes, honest capability states
   test_ai_gateway.py one call at a time, the RAM gate, the queue, ledger rows at ₹0
