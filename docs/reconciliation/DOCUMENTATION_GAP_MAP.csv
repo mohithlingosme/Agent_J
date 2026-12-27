@@ -1,0 +1,37 @@
+required_path,exists_at_required_path,candidate_files_on_disk,closest_existing_files
+docs/PROJECT_CHARTER.md,no,0,
+docs/PRODUCT_REQUIREMENTS.md,no,3,docs/requirements/DATA_AND_EVENT_CONTRACTS.md; docs/phase0/API_AND_CREDENTIAL_REQUIREMENTS.md; docs/requirements/FUNCTIONAL_REQUIREMENTS_TRACEABILITY.md
+docs/USER_FLOWS.md,no,1,docs/LexBrief-User-Guide.pdf
+docs/UI_UX_SPECIFICATION.md,no,6,docs/LexBrief-User-Guide.pdf; docs/personal_brand_v1/AS_BUILT_BASELINE.md; docs/specification/LXB-ENG-SPEC-001_v1.0.md
+docs/WIREFRAMES.md,no,0,
+docs/FUNCTIONAL_REQUIREMENTS.md,no,3,docs/requirements/FUNCTIONAL_REQUIREMENTS_TRACEABILITY.md; docs/requirements/DATA_AND_EVENT_CONTRACTS.md; docs/phase0/API_AND_CREDENTIAL_REQUIREMENTS.md
+docs/SYSTEM_ARCHITECTURE.md,no,5,docs/ARCHITECTURE_AUDIT.md; docs/architecture/TARGET_ARCHITECTURE.md; docs/architecture/ARCHITECTURE_DECISIONS.md
+docs/architecture/ARCHITECTURE_DECISIONS.md,yes,1,docs/architecture/ARCHITECTURE_DECISIONS.md
+docs/DATA_MODEL.md,no,3,docs/DATABASE_MIGRATION_PLAN.md; docs/phase0/CURRENT_DATABASE_AND_MIGRATION_REPORT.md; docs/reconciliation/DATABASE_AND_OPERATIONS_BASELINE.md
+docs/API_CONTRACTS.md,no,3,docs/agents/AGENT_REGISTRY_AND_CONTRACTS.md; docs/requirements/DATA_AND_EVENT_CONTRACTS.md; docs/phase0/API_AND_CREDENTIAL_REQUIREMENTS.md
+docs/AGENT_REGISTRY.md,no,1,docs/agents/AGENT_REGISTRY_AND_CONTRACTS.md
+docs/AGENT_INTERACTION_MATRIX.md,no,5,docs/phase0/ACCEPTANCE_TEST_MATRIX.md; docs/agents/AGENT_REGISTRY_AND_CONTRACTS.md; docs/personal_brand_v1/TASK_TRACEABILITY_MATRIX.md
+docs/SPECIALIST_PROFILE_CATALOGUE.md,no,0,
+docs/SKILL_REGISTRY.md,no,0,
+docs/TOOL_REGISTRY.md,no,0,
+docs/PROMPT_SCHEMA_REGISTRY.md,no,0,
+docs/PROMPT_EVALUATION.md,no,1,docs/knowledge/RAG_AND_RETRIEVAL_SPEC.md
+docs/RAG_ARCHITECTURE.md,no,1,docs/knowledge/RAG_AND_RETRIEVAL_SPEC.md
+docs/CORPUS_CATALOGUE.csv,no,3,docs/reconciliation/SOURCE_CATALOGUE_RECONCILIATION.csv; docs/agents/AGENT_REGISTRY_AND_CONTRACTS.md; docs/personal_brand_v1/SOURCE_RECONCILIATION_REGISTER.md
+docs/INGESTION_SPEC.md,no,3,docs/scrapers.md; docs/reconciliation/SOURCE_CATALOGUE_RECONCILIATION.csv; docs/personal_brand_v1/SOURCE_RECONCILIATION_REGISTER.md
+docs/RETRIEVAL_EVALUATION.md,no,1,docs/knowledge/RAG_AND_RETRIEVAL_SPEC.md
+docs/PROVIDER_AND_CREDENTIALS.md,no,2,docs/ZERO_COST_PROVIDER_PLAN.md; docs/phase0/API_AND_CREDENTIAL_REQUIREMENTS.md
+docs/PLATFORM_CONNECTOR_MATRIX.md,no,2,docs/PERSONAL_BRAND_PLATFORM_PLAN.md; docs/publishing/CONNECTOR_AND_PUBLICATION_SPEC.md
+docs/SECURITY_THREAT_MODEL.md,no,1,docs/security/THREAT_MODEL_AND_CONTROLS.md
+docs/APPROVAL_AND_AUTONOMY.md,no,3,docs/personal_brand_v1/s13_guard_out.txt; docs/personal_brand_v1/s14_guard_out.txt; docs/personal_brand_v1/s15_guard_out.txt
+docs/COST_AND_USAGE.md,no,3,docs/operations/BUDGET_AND_COST_CONTROLS.md; docs/phase0/COST_FORECAST.md; docs/ZERO_COST_PROVIDER_PLAN.md
+docs/IMPLEMENTATION_BACKLOG.csv,no,12,docs/DATABASE_MIGRATION_PLAN.md; docs/DESKTOP_MIGRATION_BACKLOG.md; docs/DESKTOP_MIGRATION.md
+docs/DEPENDENCY_GRAPH.md,no,1,docs/personal_brand_v1/GOAL_DEPENDENCY_GRAPH.md
+docs/RISK_REGISTER.md,no,4,docs/personal_brand_v1/GAP_AND_RISK_REGISTER.md; docs/phase0/RISKS_AND_ROLLBACK_PLAN.md; docs/personal_brand_v1/OWNER_DECISIONS_REGISTER.md
+docs/OWNER_DECISIONS.md,no,3,docs/personal_brand_v1/OWNER_DECISIONS_REGISTER.md; docs/operations/OWNER_ACTIONS.md; docs/architecture/ARCHITECTURE_DECISIONS.md
+docs/RELEASE_EVIDENCE_INDEX.md,no,26,docs/evidence/r0/gate/release_gate_evidence.md; docs/evidence/r1/gate/release_gate_evidence.md; docs/evidence/r2/gate/release_gate_evidence.md
+docs/KNOWN_LIMITATIONS.md,no,2,docs/reconciliation/DOCUMENTATION_GAP_MAP.csv; docs/personal_brand_v1/GAP_AND_RISK_REGISTER.md
+docs/RUNBOOKS/,no,8,docs/operations/RELEASE_RUNBOOK.md; docs/RUNBOOK.md; docs/operations/OWNER_ACTIONS.md
+docs/BACKUP_RESTORE.md,no,0,
+docs/CLOUD_DEPLOYMENT.md,no,2,docs/operations/CLOUD_DEPLOYMENT_AND_RECOVERY.md; docs/phase0/CLOUD_MIGRATION_ARCHITECTURE.md
+docs/CHANGELOG.md,no,1,CHANGELOG.md
