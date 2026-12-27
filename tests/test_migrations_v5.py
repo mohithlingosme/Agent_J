@@ -1,9 +1,13 @@
-"""Schema v5 is additive, idempotent, and refuses to record a rupee of cost.
+"""Schema v5 is additive, idempotent, and (on its own) refuses to record a rupee of cost.
 
 One part of it cannot be additive: widening ``analytics_observations``' UNIQUE key to hold a search
 query needs the table rebuilt, because SQLite has no ``ALTER`` for a constraint. The last tests here
 hold that rebuild to the standard the rest of the file holds everything else to — the rows survive,
 the shape ends up identical to a fresh database, and running it twice changes nothing the second time.
+
+Since v6, ``repo.connect`` also runs :func:`migrate_v6`, which lifts the
+``cost_inr = 0`` pin so a metered amount is storable. The tests that prove v5's own DDL still pins
+zero build their database by calling :func:`migrate_v5` on a raw v1 schema, not through ``connect``.
 """
 
 from __future__ import annotations
@@ -129,8 +133,8 @@ def _seed_brief(
 # -- shape ----------------------------------------------------------------
 
 
-def test_version_is_five_and_every_table_exists(repo: Repository) -> None:
-    assert SCHEMA_VERSION == "5"
+def test_version_is_current_and_every_v5_table_still_exists(repo: Repository) -> None:
+    assert SCHEMA_VERSION == "17", "v6-v12 are applied by connect(); the v5 tables are unchanged"
     assert has_v5(repo.conn)
     assert set(table_counts(repo.conn)) == set(V5_TABLES)
     assert all(count == 0 for count in table_counts(repo.conn).values())
@@ -153,25 +157,44 @@ def test_original_v4_tables_are_untouched(repo: Repository) -> None:
     assert row["review_status"] == "draft" and row["publish_status"] == "pending"
 
 
-def test_cost_columns_reject_a_paid_amount(repo: Repository) -> None:
-    with pytest.raises(sqlite3.IntegrityError):
-        repo.conn.execute(
-            "INSERT INTO provider_calls (provider_id, capability, status, requested_at,"
-            " cost_inr) VALUES ('flux', 'image', 'ok', ?, 4.50)",
-            (NOW,),
-        )
-    with pytest.raises(sqlite3.IntegrityError):
-        repo.conn.execute(
+def test_cost_columns_accept_a_metered_amount_but_never_a_negative_one(repo: Repository) -> None:
+    """v6 lifted the zero pin; what survives is the refusal of a nonsensical value.
+
+    A real, metered rupee amount must now be storable or the budget ledger has nowhere to
+    put it. A negative cost and a zero default are the two ends that stay fixed.
+    """
+    repo.conn.execute(
+        "INSERT INTO provider_calls (provider_id, capability, status, requested_at,"
+        " cost_inr) VALUES ('anthropic', 'draft', 'ok', ?, 4.50)",
+        (NOW,),
+    )
+    repo.conn.execute(
+        "INSERT INTO agent_runs (stage, agent, status, created_at, cost_inr)"
+        " VALUES ('draft', 'writer', 'ok', ?, 0.01)",
+        (NOW,),
+    )
+    for table, sql in (
+        (
+            "provider_calls",
+            "INSERT INTO provider_calls (provider_id, status, requested_at, cost_inr)"
+            " VALUES ('negative', 'ok', ?, -1)",
+        ),
+        (
+            "agent_runs",
             "INSERT INTO agent_runs (stage, agent, status, created_at, cost_inr)"
-            " VALUES ('draft', 'writer', 'ok', ?, 0.01)",
-            (NOW,),
-        )
+            " VALUES ('draft', 'writer', 'ok', ?, -0.01)",
+        ),
+    ):
+        with pytest.raises(sqlite3.IntegrityError):
+            repo.conn.execute(sql, (NOW,))
     repo.conn.execute(
         "INSERT INTO provider_calls (provider_id, capability, status, requested_at)"
         " VALUES ('local-graphics', 'image', 'ok', ?)",
         (NOW,),
     )
-    assert repo.conn.execute("SELECT cost_inr FROM provider_calls").fetchone()[0] == 0
+    assert repo.conn.execute(
+        "SELECT cost_inr FROM provider_calls WHERE provider_id = 'local-graphics'"
+    ).fetchone()[0] == 0
 
 
 def test_deterministic_id_is_stable() -> None:

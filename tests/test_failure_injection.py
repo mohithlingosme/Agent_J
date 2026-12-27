@@ -80,7 +80,9 @@ from lexbrief.sysinfo import utc_now
 
 #: "Fresh" has to mean fresh against the real clock. A fixed stamp here would be hours old by
 #: the time the suite runs, so every "the state is recent" case would silently test the
-#: re-probe path instead.
+#: re-probe path instead. A module-level stamp is also too old by mid-suite: a full run takes
+#: longer than the gateway's retry_in_minutes window, so the freshness-dependent fixtures
+#: below take ``utc_now()`` at the moment the test runs, not when this file is imported.
 NOW = utc_now()
 #: Older than any retry interval the gateway uses, so a state stamped this long ago is stale.
 LONG_AGO = (datetime.now(timezone.utc) - timedelta(days=11)).isoformat(timespec="seconds")
@@ -218,16 +220,21 @@ def stamp_state(
     state: str,
     detail: str,
     *,
-    updated_at: str = NOW,
+    updated_at: str | None = None,
 ) -> None:
-    """Write a provider row the way an observation would have written it."""
+    """Write a provider row the way an observation would have written it.
+
+    ``updated_at`` defaults to the clock at call time, so "fresh" means fresh when the test
+    runs; pass ``LONG_AGO`` (or another old stamp) for the stale cases.
+    """
+    stamp = utc_now() if updated_at is None else updated_at
     connection.execute(
         """
         UPDATE providers
            SET state = ?, detail = ?, updated_at = ?, checked_at = ?
          WHERE provider_id = 'ollama'
         """,
-        (state, detail, updated_at, updated_at),
+        (state, detail, stamp, stamp),
     )
 
 
@@ -398,7 +405,7 @@ def test_a_fresh_queued_state_is_not_reprobed_on_every_call(settings, conn):
 
     client = ScriptedClient()
     gate = build_gateway(settings, conn, client, state_probe=probe_queued)
-    stamp_state(conn, FREE_BUT_QUEUED, "genuine deferral", updated_at=NOW)
+    stamp_state(conn, FREE_BUT_QUEUED, "genuine deferral")
 
     for _ in range(3):
         assert gate.generate(request()).status == STATUS_DEFERRED
@@ -766,7 +773,7 @@ def test_two_deferrals_of_one_request_park_one_job_not_two(settings, conn):
     """
     client = ScriptedClient()
     gate = build_gateway(settings, conn, client, retry_in_minutes=30.0)
-    stamp_state(conn, FREE_BUT_QUEUED, "busy", updated_at=NOW)
+    stamp_state(conn, FREE_BUT_QUEUED, "busy")
 
     one = request("extraction", item_id="evt_1")
     gate.generate(one)
@@ -795,12 +802,12 @@ def test_the_parked_job_id_is_stable_across_gateway_objects(settings, conn):
     assert queue_job_id(one).startswith("job_model_")
 
     first = build_gateway(settings, conn, ScriptedClient())
-    stamp_state(conn, FREE_BUT_QUEUED, "busy", updated_at=NOW)
+    stamp_state(conn, FREE_BUT_QUEUED, "busy")
     first.generate(one)
     before = rows(conn, "jobs")[0]["job_id"]
 
     second = build_gateway(settings, conn, ScriptedClient())
-    stamp_state(conn, FREE_BUT_QUEUED, "busy", updated_at=NOW)
+    stamp_state(conn, FREE_BUT_QUEUED, "busy")
     second.generate(one)
 
     assert len(rows(conn, "jobs")) == 1, "a rebuilt gateway added a row for the same request"
@@ -813,12 +820,12 @@ def test_a_requeued_job_keeps_the_backoff_it_was_given(settings, conn):
     """``create`` over an existing id must not reset the row to "due right now"."""
     client = ScriptedClient()
     gate = build_gateway(settings, conn, client, retry_in_minutes=30.0)
-    stamp_state(conn, FREE_BUT_QUEUED, "busy", updated_at=NOW)
+    stamp_state(conn, FREE_BUT_QUEUED, "busy")
     req = request("extraction", item_id="evt_1")
 
     gate.generate(req)
     run_after = rows(conn, "jobs")[0]["run_after"]
-    assert run_after > NOW, "a parked job is not due"
+    assert run_after > utc_now(), "a parked job is not due"
     store = JobStore(conn)
     assert store.due(kind=req.kind) == [], "the parked job was handed straight back"
 
@@ -1043,8 +1050,11 @@ def test_a_kill_between_the_first_byte_and_the_rename_leaves_no_card(
 
     monkeypatch.setattr(render, "_atomic_write", killed_mid_write)
 
+    # The screenshot seam launches no browser, so the browser RAM floor does not apply here:
+    # without min_free_mb=0 a host under memory pressure would defer these calls mid-suite.
     first = render.render_svg(
-        SVG, target, width=40, height=20, settings=settings, screenshot=shot, use_lock=False
+        SVG, target, width=40, height=20, settings=settings, screenshot=shot,
+        min_free_mb=0, use_lock=False,
     )
 
     assert first.status == render.STATUS_FAILED
@@ -1059,7 +1069,8 @@ def test_a_kill_between_the_first_byte_and_the_rename_leaves_no_card(
         library.register_asset(connection, target, item_id="itm_1", role="card")
 
     second = render.render_svg(
-        SVG, target, width=40, height=20, settings=settings, screenshot=shot, use_lock=False
+        SVG, target, width=40, height=20, settings=settings, screenshot=shot,
+        min_free_mb=0, use_lock=False,
     )
 
     assert second.status == render.STATUS_READY, "the retry did not complete the file"
@@ -1098,7 +1109,7 @@ def test_a_png_that_is_not_what_was_asked_for_is_refused_before_it_is_written(
     target = tmp_path / "out.png"
     result = render.render_svg(
         SVG, target, width=40, height=20, settings=settings,
-        screenshot=lambda *a: png_bytes(7, 7), use_lock=False,
+        screenshot=lambda *a: png_bytes(7, 7), min_free_mb=0, use_lock=False,
     )
     assert result.status == render.STATUS_FAILED
     assert not target.exists()
@@ -1111,7 +1122,7 @@ def test_bytes_that_are_not_a_png_at_all_are_refused(tmp_path, settings):
     target = tmp_path / "out.png"
     result = render.render_svg(
         SVG, target, width=40, height=20, settings=settings,
-        screenshot=lambda *a: b"GIF89a" + b"\x00" * 40, use_lock=False,
+        screenshot=lambda *a: b"GIF89a" + b"\x00" * 40, min_free_mb=0, use_lock=False,
     )
     assert result.status == render.STATUS_FAILED
     assert "not a PNG" in result.detail

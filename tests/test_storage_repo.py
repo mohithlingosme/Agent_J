@@ -90,7 +90,7 @@ def test_schema_is_created_and_versioned():
         version = connection.execute(
             "SELECT value FROM meta WHERE key = 'schema_version'"
         ).fetchone()[0]
-        assert version == "5"
+        assert version == "17"
     finally:
         connection.close()
 

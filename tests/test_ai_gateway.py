@@ -229,11 +229,18 @@ def test_every_run_is_labelled_enough_to_be_audited(gateway, conn):
     assert run["model"] == gateway.settings.model
 
 
-def test_the_schema_itself_refuses_a_priced_run(gateway, conn):
+def test_the_schema_takes_a_metered_run_but_refuses_a_negative_one(gateway, conn):
+    conn.execute(
+        "INSERT INTO agent_runs (stage, agent, status, cost_inr, created_at)"
+        " VALUES ('brief', 'journalist', 'ok', 4.50, '2026-12-11T00:00:00+00:00')"
+    )
+    assert conn.execute(
+        "SELECT cost_inr FROM agent_runs ORDER BY agent_run_id DESC LIMIT 1"
+    ).fetchone()[0] == 4.5
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(
             "INSERT INTO agent_runs (stage, agent, status, cost_inr, created_at)"
-            " VALUES ('brief', 'journalist', 'ok', 4.50, '2026-12-11T00:00:00+00:00')"
+            " VALUES ('brief', 'journalist', 'ok', -4.50, '2026-12-11T00:00:00+00:00')"
         )
 
 
@@ -725,15 +732,18 @@ def test_an_empty_gateway_reports_an_empty_queue(gateway):
     assert "empty" in queue_report(gateway)
 
 
-def test_as_json_reports_the_budget_as_the_zero_it_is(settings, conn):
+def test_as_json_reports_the_owner_envelope_and_the_real_month_spend(settings, conn):
     import json
+
+    from lexbrief import budget
 
     gate = ModelGateway(settings, client=ScriptedClient(), connection=conn)
     gate.registry.sync()
     from lexbrief.ai.gateway import as_json
 
     payload = json.loads(as_json(gate))
-    assert payload["budget_inr"] == 0
+    assert payload["budget_inr"] == policy.BUDGET_INR == 1000.0
+    assert payload["status"]["budget_inr"] == budget.BUDGET_INR
     assert payload["status"]["cost_inr"] == 0.0
     assert payload["recent"] == []
     gate.close()

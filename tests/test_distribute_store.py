@@ -14,8 +14,9 @@ Nine things are tested here, in two halves, because these two modules are the on
    looking current.
 3. **An attempt is only an attempt when something was reached for.** ``attempt=True`` bumps the
    counter and stamps the time; recording a decision does not.
-4. **The row can never claim a cost.** ``created_at`` is write-once, ``cost_inr`` is pinned to 0 — and
-   the schema's ``CHECK (cost_inr = 0)`` is asserted here rather than trusted from the migration.
+4. **The row defaults to a zero cost and refuses a negative one.** ``created_at`` is write-once and
+   ``cost_inr`` starts at 0; since schema v6 the zero pin is lifted so a metered amount is storable,
+   but a negative value is still refused by the schema's ``CHECK`` and asserted here.
 5. **Unknown words are refused at the door**, and a rejection deletes the rows with the brief.
 
 **The owner's controls** (:mod:`controls`)
@@ -34,6 +35,8 @@ in-memory database and every secret in the file is a fake.
 """
 
 from __future__ import annotations
+
+import sqlite3
 
 import pytest
 
@@ -157,8 +160,8 @@ def test_an_attempt_is_only_counted_when_something_was_reached_for(conn):
     assert row["attempts"] == 2, "the count is how an owner sees a channel that keeps failing"
 
 
-def test_a_row_can_never_claim_a_cost(conn):
-    """``created_at`` is write-once and ``cost_inr`` is pinned, through both the INSERT and UPDATE."""
+def test_a_row_keeps_its_created_at_and_refuses_a_negative_cost(conn):
+    """``created_at`` is write-once; the cost defaults to zero and a negative one is refused."""
     created = store.record(conn, platform="rss", brief_id=BRIEF, state="planned", at=NOW)
     assert created["row"]["cost_inr"] == 0
     for state in ("deferred", "uploading", "published"):
@@ -168,12 +171,12 @@ def test_a_row_can_never_claim_a_cost(conn):
         assert row["created_at"] == NOW, f"{state} must not rewrite when the channel began"
         assert row["cost_inr"] == 0
     # The database agrees, independently of the code path: the CHECK constraint is real.
-    with pytest.raises(Exception):  # noqa: BLE001 - the exact class is SQLite's IntegrityError
-        conn.execute("UPDATE publications SET cost_inr = 1 WHERE brief_id = ?", (BRIEF,))
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("UPDATE publications SET cost_inr = -1 WHERE brief_id = ?", (BRIEF,))
 
 
-def test_cost_is_pinned_on_the_first_write_too(conn):
-    """The INSERT path pins it as firmly as the UPDATE path does."""
+def test_cost_defaults_to_zero_on_the_first_write_too(conn):
+    """The INSERT path starts at zero as firmly as the UPDATE path keeps it there."""
     row = store.record(conn, platform="linkedin", brief_id=BRIEF, state="package_ready")["row"]
     assert row["cost_inr"] == 0
     assert row["created_at"] == row["updated_at"]

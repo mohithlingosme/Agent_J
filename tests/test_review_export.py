@@ -140,7 +140,7 @@ def test_initialize_schema_migrates_a_v1_briefs_table():
     version = connection.execute(
         "SELECT value FROM meta WHERE key = 'schema_version'"
     ).fetchone()[0]
-    assert version == "5"
+    assert version == "17"
     connection.row_factory = sqlite3.Row
     migrated = connection.execute(
         "SELECT review_status, reviewed_at, what_happened, publish_status "

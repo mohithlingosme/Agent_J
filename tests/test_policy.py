@@ -11,10 +11,12 @@ from lexbrief.scraper.registry import SOURCES
 # -- flags ----------------------------------------------------------------
 
 
-def test_flags_are_zero_and_read_only() -> None:
-    assert policy.BUDGET_INR == 0.0
+def test_flags_keep_every_paid_switch_off_and_report_the_envelope() -> None:
+    # LXB-ENG-SPEC-001 §16.5: the envelope is ₹1,000 a month; every Boolean switch
+    # stays False and nothing in the environment can flip one.
+    assert policy.BUDGET_INR == 1000.0
+    assert policy.FLAGS["AI_BUDGET_INR"] == policy.BUDGET_INR
     assert all(value is False for key, value in policy.FLAGS.items() if key != "AI_BUDGET_INR")
-    assert policy.FLAGS["AI_BUDGET_INR"] == 0
     with pytest.raises(TypeError):
         policy.FLAGS["ALLOW_PAID_AI"] = True  # type: ignore[index]
 
@@ -156,7 +158,13 @@ def test_every_registered_source_is_permitted_for_news_ingestion() -> None:
 
 def test_report_matches_the_engine_the_panel_shows() -> None:
     payload = policy.report()
-    assert payload["budget_inr"] == 0.0
+    assert payload["budget_inr"] == policy.BUDGET_INR == 1000.0
+    assert payload["envelope"] == {
+        "budget_inr": 1000.0,
+        "warn_inr": 640.0,
+        "automation_stop_inr": 800.0,
+        "owner_reserve_inr": 200.0,
+    }
     assert payload["flags_editable"] is False
     names = {entry["capability"] for entry in payload["capabilities"]}
     assert {"news", "model", "image", "video", "publish"} <= names

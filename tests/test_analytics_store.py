@@ -35,8 +35,9 @@ sentence untrue. Thirteen things are tested here.
 13. **Nothing here reaches a network, a provider or an owner's real ``data/`` directory.** Every
     number in this file is a fake, and every database is in memory.
 
-``cost_inr`` is pinned to zero by the schema on both tables, and that is asserted below rather than
-assumed from the migration.
+``cost_inr`` defaults to zero and refuses a negative value on the observations table, and that is
+asserted below rather than assumed from the migration. (v6 lifted the zero pin so a metered amount
+could be stored; the rows this module writes still carry zero.)
 """
 
 from __future__ import annotations
@@ -190,16 +191,16 @@ def test_the_schema_check_holds_without_the_module_agreeing(conn):
         )
 
 
-def test_the_row_can_never_claim_a_cost(conn):
+def test_the_row_defaults_to_zero_cost_and_refuses_a_negative_one(conn):
     row = put(conn)["row"]
     assert row["cost_inr"] == 0
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(
             "INSERT INTO analytics_observations"
             " (observation_id, day, metric, value, source, collected_at, cost_inr)"
-            " VALUES ('obs_raw2', ?, 'clicks', 1, 'api', '2026-12-10T00:00:00+00:00', 5)",
+            " VALUES ('obs_raw2', ?, 'clicks', 1, 'api', '2026-12-10T00:00:00+00:00', -5)",
             (DAY,),
-        )
+        ), "v6 lifted the zero pin but a negative cost is still a bug, not a value"
     # A rollup has no cost column to write, which is the strongest form of the same rule: the
     # table that counts this machine's own rows cannot even record that it cost something.
     def columns_of(table):

@@ -126,6 +126,18 @@ def test_no_declared_route_points_at_a_metered_host() -> None:
         if not spec.endpoint:
             continue
         host = spec.endpoint.split("//", 1)[-1].split("/", 1)[0]
+        if spec.automation == "metered":
+            # The one metered route shape (spec §16): paid, reachable only through
+            # the budget-gated cloud_model capability on its own provider's host.
+            assert spec.cost_model == "paid"
+            vendor = next(
+                key for key, value in policy.CLOUD_PROVIDER_IDS.items()
+                if value == spec.provider_id
+            )
+            assert policy.guard(spec.endpoint, capability="cloud_model", provider=vendor)
+            with pytest.raises(policy.PolicyViolation, match="metered or billing-gated"):
+                policy.guard(spec.endpoint, capability="image")
+            continue
         assert not policy.is_blocked(host), f"{spec.provider_id}: {host} is metered"
 
 
@@ -332,8 +344,20 @@ def test_check_all_survives_a_broken_probe(registry: ProviderRegistry) -> None:
     env.which = lambda name: (_ for _ in ()).throw(RuntimeError("probe exploded"))
     results = check_all(CATALOGUE, env)
     assert len(results) == len(CATALOGUE)
-    broken = [item for item in results if item.state == UNCHECKED]
+    # Metered cloud routes are decided per call by the budget gate and never probed;
+    # every route that does probe must survive the explosion with a named failure.
+    metered_ids = {spec.provider_id for spec in CATALOGUE if spec.automation == "metered"}
+    broken = [
+        item
+        for item in results
+        if item.state == UNCHECKED and item.provider_id not in metered_ids
+    ]
     assert broken and all("could not determine" in item.detail for item in broken)
+    assert all(
+        item.state == UNCHECKED
+        for item in results
+        if item.provider_id in metered_ids
+    )
 
 
 def test_check_all_covers_every_declared_provider() -> None:
@@ -429,11 +453,15 @@ def test_a_nonzero_cost_is_rejected_before_the_insert(registry: ProviderRegistry
     assert registry.calls("ollama") == []
 
 
-def test_the_schema_itself_refuses_a_recorded_cost(registry: ProviderRegistry) -> None:
+def test_the_schema_takes_a_metered_cost_but_refuses_a_negative_one(registry: ProviderRegistry) -> None:
+    registry.conn.execute(
+        "INSERT INTO provider_calls (provider_id, status, requested_at, cost_inr) "
+        "VALUES ('anthropic','ok','2026-01-01T00:00:00+00:00',5)"
+    )
     with pytest.raises(sqlite3.IntegrityError):
         registry.conn.execute(
             "INSERT INTO provider_calls (provider_id, status, requested_at, cost_inr) "
-            "VALUES ('ollama','ok','2026-01-01T00:00:00+00:00',5)"
+            "VALUES ('anthropic','ok','2026-01-01T00:00:00+00:00',-5)"
         )
 
 

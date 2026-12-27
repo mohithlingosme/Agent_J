@@ -112,6 +112,10 @@ def steady_engine(monkeypatch):
             "checked_at": NOW,
         },
     )
+    # The probe above reports 4,000 MB free, but render_svg reads the host itself through
+    # _free_mb(). Pin that reading to the same healthy figure so a laptop under memory
+    # pressure cannot defer these renders mid-suite; the deferral test overrides it.
+    monkeypatch.setattr(rendering, "_free_mb", lambda: 4000.0)
 
 
 def seed(

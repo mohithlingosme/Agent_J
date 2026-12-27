@@ -194,7 +194,7 @@ def test_inspect_copy_reads_rows_and_the_real_schema_marker(monkeypatch, tmp_pat
     assert report["ok"] is True
     assert report["integrity"] == "ok"
     assert report["rows"]["events"] == 4
-    assert report["schema_version"] == "5"
+    assert report["schema_version"] == "17"
     # ``PRAGMA user_version`` is 0 on every LexBrief database: reporting it alone would make every
     # copy look ancient to anyone who knows SQLite.
     assert report["user_version"] == 0

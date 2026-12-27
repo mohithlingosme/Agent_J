@@ -259,7 +259,9 @@ def test_the_write_verbs_write_nothing_until_told_to(monkeypatch, tmp_path):
 
 def test_ensure_apply_takes_a_copy_and_dry_run_names_the_age_it_measured(monkeypatch, tmp_path):
     settings = _seed(monkeypatch, tmp_path, copies=0)
-    stale = _backup_named(settings, _rotating(21 * 3600), 2)
+    # 30 s of margin: the copy's age is int(now - mtime) truncated, so a stamp exactly 21 h old can
+    # read back as 20 h 59 m when the fixture and the command share one Windows clock tick.
+    stale = _backup_named(settings, _rotating(21 * 3600 + 30), 2)
     assert stale.is_file()
     code, out, err = run("ensure", "--max-age-hours", "1")
     assert code == EXIT_OK, out + err

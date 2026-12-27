@@ -696,12 +696,20 @@ def test_an_actor_is_recorded_and_a_blank_rerun_does_not_erase_it(conn, settings
     ).fetchone()[0] == "owner"
 
 
-def test_the_schema_itself_refuses_a_priced_report_row(conn):
+def test_the_schema_takes_a_metered_report_row_but_refuses_a_negative_one(conn):
+    conn.execute(
+        "INSERT INTO analytics_reports (report_id, kind, minimum_n, sample_json,"
+        " withheld_json, path, summary, actor, created_at, cost_inr) VALUES ('rpt_costly',"
+        " 'daily', 5, '{}', '[]', '', '', '', '2026-12-11T09:00:00+00:00', 12)"
+    )
+    assert conn.execute(
+        "SELECT cost_inr FROM analytics_reports WHERE report_id = 'rpt_costly'"
+    ).fetchone()[0] == 12
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(
             "INSERT INTO analytics_reports (report_id, kind, minimum_n, sample_json,"
-            " withheld_json, path, summary, actor, created_at, cost_inr) VALUES ('rpt_costly',"
-            " 'daily', 5, '{}', '[]', '', '', '', '2026-12-11T09:00:00+00:00', 12)"
+            " withheld_json, path, summary, actor, created_at, cost_inr) VALUES ('rpt_neg',"
+            " 'daily', 5, '{}', '[]', '', '', '', '2026-12-11T09:00:00+00:00', -12)"
         )
 
 
