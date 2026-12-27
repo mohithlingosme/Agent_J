@@ -996,9 +996,11 @@ def _model_line(facts: dict[str, Any]) -> str:
             f"({int(last.get('tokens_out') or 0)} tokens, "
             f"{int(last.get('repairs') or 0)} repairs)"
         )
+    cost = float(facts.get("cost_inr") or 0.0)
+    cost_text = "0" if cost == 0 else f"{cost:.2f}".rstrip("0").rstrip(".")
     return (
         f"model {facts.get('state', 'unreadable')} | queued "
-        f"{facts.get('queued_here', 0)} | depth {facts.get('depth', 0)} | cost ₹0{tail}"
+        f"{facts.get('queued_here', 0)} | depth {facts.get('depth', 0)} | cost ₹{cost_text}{tail}"
     )
 
 

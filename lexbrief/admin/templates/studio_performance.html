@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="studio">
+  <div class="st-head">
+    <div>
+      <p class="st-muted">MohithBrief Studio</p>
+      <h1>Analytics &amp; Performance</h1>
+    </div>
+    <span class="st-badge">Stored observations only · minimum-n gate</span>
+  </div>
+  <p class="st-note">Every number on this page is read from stored analytics observations with their source, retrieval timestamp and period. A group is only ranked, compared or recommended after it passes the same minimum-n gate the editorial reports use: enough stored rows, at least two distinct pieces and at least one platform-stated (api or imported) source. A group that fails the gate is not deleted — it moves to Withheld with its numbers and the reason still shown. A missing metric is never shown as zero.</p>
+
+  {% if error %}<p class="st-note" role="alert">{{ error }}</p>{% endif %}
+
+  <section class="st-card">
+    <h2>Compare stored performance</h2>
+    <form method="get" action="{{ url_for('studio_panel.performance_page') }}" class="st-form">
+      <div class="st-field">
+        <label for="perf-metric">Metric</label>
+        <select id="perf-metric" name="metric">
+          <option value="">choose a metric</option>
+          {% for name in overview.available_metrics %}
+          <option value="{{ name }}" {{ 'selected' if filters.metric == name else '' }}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="perf-dimension">Compare by</label>
+        <select id="perf-dimension" name="dimension">
+          {% for dim in overview.dimensions %}
+          <option value="{{ dim }}" {{ 'selected' if filters.dimension == dim else '' }}>{{ dimension_labels.get(dim, dim) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="perf-platform">Platform</label>
+        <select id="perf-platform" name="platform">
+          <option value="">any platform</option>
+          {% for name in platforms %}
+          <option value="{{ name }}" {{ 'selected' if filters.platform == name else '' }}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="perf-source">Source</label>
+        <select id="perf-source" name="source">
+          <option value="">any source</option>
+          {% for name in sources %}
+          <option value="{{ name }}" {{ 'selected' if filters.source == name else '' }}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="perf-day-from">Day from (YYYY-MM-DD)</label>
+        <input id="perf-day-from" name="day_from" type="text" maxlength="10" inputmode="numeric" value="{{ filters.day_from }}">
+      </div>
+      <div class="st-field">
+        <label for="perf-day-to">Day to (YYYY-MM-DD)</label>
+        <input id="perf-day-to" name="day_to" type="text" maxlength="10" inputmode="numeric" value="{{ filters.day_to }}">
+      </div>
+      <div class="st-field">
+        <label for="perf-minimum-n">Minimum stored rows per group</label>
+        <input id="perf-minimum-n" name="minimum_n" type="number" min="1" step="1" value="{{ filters.minimum_n }}">
+      </div>
+      <button type="submit">Compare</button>
+    </form>
+    <p class="st-muted">
+      Stored observations: {{ overview.counts.total }} ·
+      days: {{ overview.counts.days }} ·
+      items: {{ overview.counts.items }} ·
+      first day: {{ overview.counts.first_day or 'none' }} · last day: {{ overview.counts.last_day or 'none' }}
+    </p>
+  </section>
+
+  {% if comparison %}
+  <section class="st-card">
+    <h2>{{ comparison.metric }} by {{ comparison.dimension_label }}</h2>
+    <p class="st-muted">
+      {% if comparison.meaning %}{{ comparison.meaning }} {% endif %}
+      {% if comparison.better_meaning %}{{ comparison.better_meaning }} {% endif %}
+      {{ comparison.aggregation_note }}
+    </p>
+    <p class="st-muted">
+      Rows considered: {{ comparison.total_rows }} ·
+      groups seen: {{ comparison.considered }} ·
+      passed the gate: {{ comparison.entries|length }} ·
+      withheld: {{ comparison.withheld|length }} ·
+      minimum rows per group: {{ comparison.minimum_n }} ·
+      minimum distinct pieces: {{ comparison.minimum_units }}
+    </p>
+
+    <h3>Ranked groups</h3>
+    {% if comparison.entries %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead>
+          <tr>
+            <th>rank</th>
+            <th>group</th>
+            <th>{{ comparison.value_field }} ({{ comparison.unit or 'value' }})</th>
+            <th>rows</th>
+            <th>pieces</th>
+            <th>days</th>
+            <th>window</th>
+            <th>sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in comparison.entries %}
+          <tr>
+            <td>{{ entry.rank }}</td>
+            <td>{{ entry.label }}</td>
+            <td>{{ entry.value }}</td>
+            <td>{{ entry.n }}</td>
+            <td>{{ entry.pieces }}</td>
+            <td>{{ entry.days }}</td>
+            <td>{{ entry.first_day }} → {{ entry.last_day }}</td>
+            <td>{{ entry.sources|join(', ') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="st-muted">No group passed the gate for this metric and filter. Nothing is ranked.</p>
+    {% endif %}
+
+    <h3>Withheld groups</h3>
+    {% if comparison.withheld %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead>
+          <tr>
+            <th>group</th>
+            <th>{{ comparison.value_field }} ({{ comparison.unit or 'value' }})</th>
+            <th>rows</th>
+            <th>pieces</th>
+            <th>sources</th>
+            <th>why it is withheld</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in comparison.withheld %}
+          <tr>
+            <td>{{ row.label }}</td>
+            <td>{{ row.value }}</td>
+            <td>{{ row.n }}</td>
+            <td>{{ row.pieces }}</td>
+            <td>{{ row.sources|join(', ') }}</td>
+            <td>{{ row.reason }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="st-muted">No group was withheld.</p>
+    {% endif %}
+
+    <h3>Comparisons against the leader</h3>
+    {% if comparison.comparisons %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead>
+          <tr>
+            <th>group</th>
+            <th>rank</th>
+            <th>value</th>
+            <th>leader</th>
+            <th>leader value</th>
+            <th>difference</th>
+            <th>percent from leader</th>
+            <th>direction</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in comparison.comparisons %}
+          <tr>
+            <td>{{ row.label }}</td>
+            <td>{{ row.rank }}</td>
+            <td>{{ row.value }}</td>
+            <td>{{ row.leader_label }}</td>
+            <td>{{ row.leader_value }}</td>
+            <td>{{ row.difference_from_leader }}</td>
+            <td>{% if row.pct_from_leader is not none %}{{ row.pct_from_leader }}%{% else %}not computable (leader is zero){% endif %}</td>
+            <td>{{ row.direction }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="st-muted">Fewer than two groups passed the gate, so no comparison is drawn.</p>
+    {% endif %}
+
+    <h3>Recommendations tied to observed data</h3>
+    {% if comparison.recommendations %}
+    <ul>
+      {% for rec in comparison.recommendations %}
+      <li>
+        {{ rec.text }}
+        <span class="st-muted">({{ rec.n }} stored row(s) from {{ rec.pieces }} piece(s); observation ids: {{ rec.observation_ids|join(', ') }})</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="st-muted">No recommendation is made from this data.</p>
+    {% endif %}
+
+    {% if comparison.notes %}
+    <ul>
+      {% for note in comparison.notes %}
+      <li class="st-muted">{{ note }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% else %}
+  <section class="st-card">
+    <h2>No metric selected</h2>
+    <p class="st-muted">Choose a stored metric above to compare campaigns, content formats or editorial pillars. Nothing is estimated: without stored observations for the chosen metric there is nothing to rank.</p>
+  </section>
+  {% endif %}
+
+  <section class="st-card">
+    <h2>Experiment registry</h2>
+    <p class="st-muted">Experiments are created and updated on the <a href="{{ url_for('studio_panel.goals_page') }}">Goals &amp; KPI</a> page.</p>
+    {% if overview.experiments %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead>
+          <tr>
+            <th>experiment</th>
+            <th>status</th>
+            <th>metric</th>
+            <th>format</th>
+            <th>platform</th>
+            <th>minimum n</th>
+            <th>variants</th>
+            <th>outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exp in overview.experiments %}
+          <tr>
+            <td>{{ exp.name }}</td>
+            <td><span class="st-badge {{ 'live' if exp.status == 'completed' else '' }}">{{ exp.status_label }}</span></td>
+            <td>{{ exp.metric or 'not chosen' }}</td>
+            <td>{{ exp.format or 'any' }}</td>
+            <td>{{ exp.platform or 'any' }}</td>
+            <td>{{ exp.minimum_n }}</td>
+            <td>{{ exp.variant_a or '—' }} vs {{ exp.variant_b or '—' }}</td>
+            <td>{{ exp.outcome or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="st-muted">No experiments recorded yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -40,14 +40,24 @@ OPEN_STATUSES = ("queued", "running", "deferred")
 
 DEFAULT_KEEP = 200
 
+#: Seconds a claimed job's lease lasts without a heartbeat. A worker that dies stops
+#: renewing; another worker (or ``recover_stale_leases``) can then take the job over
+#: instead of the row staying ``running`` forever (FR-002, spec §5.7).
+DEFAULT_LEASE_SECONDS = 600.0
+
 
 def new_job_id(prefix: str = "job") -> str:
     return f"{prefix}_{secrets.token_urlsafe(9)}"
 
 
 def _after(minutes: float, *, now: str | None = None) -> str:
+    return _plus(max(0.0, float(minutes)), now=now)
+
+
+def _plus(seconds: float, *, now: str | None = None) -> str:
+    """ISO timestamp ``seconds`` after ``now`` (UTC, second precision)."""
     moment = _parse(now or utc_now()) or datetime.now(timezone.utc)
-    return (moment + timedelta(seconds=max(0.0, float(minutes)))).isoformat(
+    return (moment + timedelta(seconds=max(0.0, float(seconds)))).isoformat(
         timespec="seconds"
     )
 
@@ -82,15 +92,35 @@ class JobStore:
         priority: int = 100,
         run_after: str = "",
         now: str | None = None,
+        idempotency_key: str = "",
+        max_attempts: int = 0,
+        timeout_seconds: float = 0.0,
     ) -> dict[str, Any]:
+        """Insert a queued job, or return the existing one for the same idempotency key.
+
+        FR-003: an explicit ``idempotency_key`` makes submission deduplicable -- delivering the
+        same request twice returns the first row instead of adding a second piece of work. A
+        bare re-create by ``job_id`` (no explicit key) keeps the old requeue behaviour used by
+        the panel and publishing. Every row gets a non-empty key (``job_id`` by default) so
+        the partial unique index covers new work without rejecting legacy rows.
+        """
         moment = now or utc_now()
+        explicit_key = str(idempotency_key or "").strip()
+        if explicit_key:
+            existing = self.conn.execute(
+                "SELECT * FROM jobs WHERE idempotency_key = ?", (explicit_key,)
+            ).fetchone()
+            if existing is not None:
+                return self._hydrate(dict(existing))
         identifier = job_id or new_job_id()
+        key = explicit_key or identifier
         self.conn.execute(
             """
             INSERT INTO jobs (
                 job_id, kind, title, status, message, payload_json, priority,
-                run_after, created_at, updated_at
-            ) VALUES (?, ?, ?, 'queued', 'queued', ?, ?, ?, ?, ?)
+                run_after, created_at, updated_at, idempotency_key, max_attempts,
+                timeout_seconds
+            ) VALUES (?, ?, ?, 'queued', 'queued', ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(job_id) DO UPDATE SET
                 title = excluded.title,
                 status = 'queued',
@@ -98,6 +128,19 @@ class JobStore:
                 payload_json = excluded.payload_json,
                 run_after = CASE WHEN excluded.run_after = '' THEN jobs.run_after
                                  ELSE excluded.run_after END,
+                idempotency_key = CASE
+                    WHEN excluded.idempotency_key <> ''
+                         AND jobs.idempotency_key IN ('', jobs.job_id)
+                        THEN excluded.idempotency_key
+                    ELSE jobs.idempotency_key
+                END,
+                max_attempts = CASE WHEN excluded.max_attempts > 0
+                    THEN excluded.max_attempts ELSE jobs.max_attempts END,
+                timeout_seconds = CASE WHEN excluded.timeout_seconds > 0
+                    THEN excluded.timeout_seconds ELSE jobs.timeout_seconds END,
+                lease_owner = '',
+                lease_expires_at = '',
+                heartbeat_at = '',
                 updated_at = excluded.updated_at
             """,
             (
@@ -109,6 +152,9 @@ class JobStore:
                 str(run_after or ""),
                 moment,
                 moment,
+                key,
+                max(0, int(max_attempts)),
+                max(0.0, float(timeout_seconds)),
             ),
         )
         return self.get(identifier) or {}
@@ -127,18 +173,46 @@ class JobStore:
     def progress(self, job_id: str, message: str, *, now: str | None = None) -> None:
         self._set(job_id, {"message": str(message)[:300]}, now=now)
 
-    def start(self, job_id: str, *, worker: str = "", now: str | None = None) -> None:
+    def start(
+        self,
+        job_id: str,
+        *,
+        worker: str = "",
+        now: str | None = None,
+        lease_seconds: float | None = None,
+    ) -> None:
+        """Mark a job running on this worker and take (or renew) its lease.
+
+        Calling ``start`` for a row that is already running is not a second attempt: the
+        publishing and schedule runners call it after a worker has already claimed the row.
+        In that case the existing lease owner is kept so a second worker cannot steal a live
+        job through this method -- claiming is what :meth:`claim` is for.
+        """
         moment = now or utc_now()
         current = self.conn.execute(
-            "SELECT message FROM jobs WHERE job_id = ?", (str(job_id),)
+            "SELECT message, status, lease_owner FROM jobs WHERE job_id = ?",
+            (str(job_id),),
         ).fetchone()
         message = str(current[0]) if current is not None else ""
+        status = str(current[1]) if current is not None else ""
+        existing_owner = str(current[2] or "") if current is not None else ""
+        lease = DEFAULT_LEASE_SECONDS if lease_seconds is None else max(1.0, float(lease_seconds))
         fields: dict[str, Any] = {
             "status": "running",
             "started_at": moment,
             "claimed_by": str(worker or ""),
-            "attempts": self._attempts(job_id) + 1,
+            "lease_expires_at": _plus(lease, now=moment),
+            "heartbeat_at": moment,
         }
+        if status == "running" and existing_owner:
+            # Already leased by another claim: do not bump attempts or move the lease.
+            fields.pop("lease_expires_at")
+            fields.pop("heartbeat_at")
+            fields.pop("claimed_by")
+            fields.pop("started_at")
+        else:
+            fields["attempts"] = self._attempts(job_id) + 1
+            fields["lease_owner"] = str(worker or "")
         if message in ("", "queued"):
             fields["message"] = "working"
         self._set(job_id, fields, now=moment)
@@ -163,6 +237,10 @@ class JobStore:
             "finished_at": moment if status not in OPEN_STATUSES else "",
             "claimed_by": "" if status not in ("running",) else "worker",
         }
+        if status != "running":
+            fields["lease_owner"] = ""
+            fields["lease_expires_at"] = ""
+            fields["heartbeat_at"] = ""
         # The last progress line is more useful than the word "ok", so the message
         # is only replaced when the caller says something new.
         if message or error:
@@ -184,14 +262,204 @@ class JobStore:
                 "run_after": _after(retry_in_minutes * 60),
                 "finished_at": "",
                 "claimed_by": "",
+                "lease_owner": "",
+                "lease_expires_at": "",
+                "heartbeat_at": "",
             },
         )
 
     def cancel(self, job_id: str, *, reason: str = "cancelled by the owner") -> None:
         self._set(
             str(job_id),
-            {"status": "cancelled", "message": str(reason)[:300], "finished_at": utc_now()},
+            {
+                "status": "cancelled",
+                "message": str(reason)[:300],
+                "finished_at": utc_now(),
+                "lease_owner": "",
+                "lease_expires_at": "",
+                "heartbeat_at": "",
+            },
         )
+
+    # -- leases and idempotent claiming (spec §5.7, FR-002/FR-003) ----------
+
+    def claim(
+        self,
+        *,
+        worker: str,
+        kinds: Iterable[str] | None = None,
+        kind: str | None = None,
+        job_id: str | None = None,
+        lease_seconds: float | None = None,
+        now: str | None = None,
+        limit: int = 10,
+    ) -> dict[str, Any] | None:
+        """Atomically take one due job for ``worker``; return it or ``None``.
+
+        The candidate is read first, then updated with a conditional ``WHERE status IN
+        ('queued','deferred')``. Two workers racing for the same row both pass the read, but
+        only one ``UPDATE`` matches; the loser sees ``rowcount == 0`` and moves on. That is
+        what keeps repeated scheduler ticks or duplicate deliveries from running one job twice.
+        """
+        moment = now or utc_now()
+        wanted: list[str] = []
+        if kind:
+            wanted.append(str(kind))
+        if kinds:
+            wanted.extend(str(item) for item in kinds if item)
+        clauses = ["status IN ('queued', 'deferred')", "run_after <= ?"]
+        params: list[Any] = [moment]
+        if job_id:
+            clauses.append("job_id = ?")
+            params.append(str(job_id))
+        if wanted:
+            clauses.append(f"kind IN ({', '.join('?' for _ in wanted)})")
+            params.extend(wanted)
+        lease = DEFAULT_LEASE_SECONDS if lease_seconds is None else max(1.0, float(lease_seconds))
+        expires = _plus(lease, now=moment)
+        for _ in range(max(1, int(limit)) * 5):
+            row = self.conn.execute(
+                "SELECT job_id, message FROM jobs WHERE "
+                + " AND ".join(clauses)
+                + " ORDER BY priority ASC, created_at ASC, job_id ASC LIMIT 1",
+                params,
+            ).fetchone()
+            if row is None:
+                return None
+            candidate = str(row[0])
+            message = str(row[1] or "")
+            cursor = self.conn.execute(
+                """
+                UPDATE jobs
+                   SET status = 'running',
+                       message = ?,
+                       claimed_by = ?,
+                       lease_owner = ?,
+                       lease_expires_at = ?,
+                       heartbeat_at = ?,
+                       started_at = ?,
+                       attempts = attempts + 1,
+                       finished_at = '',
+                       error = '',
+                       updated_at = ?
+                 WHERE job_id = ?
+                   AND status IN ('queued', 'deferred')
+                   AND run_after <= ?
+                """,
+                (
+                    message if message not in ("", "queued") else "working",
+                    str(worker),
+                    str(worker),
+                    expires,
+                    moment,
+                    moment,
+                    moment,
+                    candidate,
+                    moment,
+                ),
+            )
+            if cursor.rowcount == 1:
+                return self.get(candidate)
+        return None
+
+    def heartbeat(
+        self,
+        job_id: str,
+        *,
+        worker: str = "",
+        lease_seconds: float | None = None,
+        now: str | None = None,
+    ) -> bool:
+        """Renew a running job's lease; refuse if another worker owns it.
+
+        Returns ``False`` when the row is no longer running under this worker -- the caller
+        treats that as "lease lost" and must stop rather than finish work it no longer owns.
+        """
+        moment = now or utc_now()
+        lease = DEFAULT_LEASE_SECONDS if lease_seconds is None else max(1.0, float(lease_seconds))
+        clauses = ["job_id = ?", "status = 'running'"]
+        params: list[Any] = [
+            moment,
+            _plus(lease, now=moment),
+            moment,
+            str(job_id),
+        ]
+        if worker:
+            clauses.append("lease_owner = ?")
+            params.append(str(worker))
+        cursor = self.conn.execute(
+            "UPDATE jobs SET heartbeat_at = ?, lease_expires_at = ?, updated_at = ? WHERE "
+            + " AND ".join(clauses),
+            params,
+        )
+        return cursor.rowcount == 1
+
+    def recover_stale_leases(
+        self, *, now: str | None = None, lease_seconds: float | None = None
+    ) -> list[dict[str, Any]]:
+        """Requeue (or retire) running jobs whose lease expired without a heartbeat.
+
+        A job that exhausted its ``max_attempts`` (when one was set) becomes ``abandoned``
+        instead of looping forever. Jobs whose attempt budget is unlimited (``max_attempts``
+        0, the default) are requeued; the handlers themselves are idempotent, so the retry
+        reuses completed outputs rather than repeating side effects.
+        """
+        moment = now or utc_now()
+        recovered: list[dict[str, Any]] = []
+        rows = self.conn.execute(
+            "SELECT job_id, attempts, max_attempts, lease_owner FROM jobs"
+            " WHERE status = 'running' AND lease_expires_at <> '' AND lease_expires_at <= ?"
+            " ORDER BY lease_expires_at, job_id",
+            (moment,),
+        ).fetchall()
+        for row in rows:
+            identifier = str(row[0])
+            attempts = int(row[1] or 0)
+            max_attempts = int(row[2] or 0)
+            owner = str(row[3] or "")
+            if max_attempts > 0 and attempts >= max_attempts:
+                self.conn.execute(
+                    "UPDATE jobs SET status = 'abandoned', error = ?, message = ?,"
+                    " finished_at = ?, claimed_by = '', lease_owner = '',"
+                    " lease_expires_at = '', heartbeat_at = '', updated_at = ?"
+                    " WHERE job_id = ?",
+                    (
+                        f"lease expired after {attempts} attempt(s); max_attempts={max_attempts}",
+                        "abandoned after lease expiry",
+                        moment,
+                        moment,
+                        identifier,
+                    ),
+                )
+                recovered.append(
+                    {
+                        "job_id": identifier,
+                        "action": "abandoned",
+                        "attempts": attempts,
+                        "previous_owner": owner,
+                    }
+                )
+                continue
+            self.conn.execute(
+                "UPDATE jobs SET status = 'queued', message = ?, error = '',"
+                " claimed_by = '', lease_owner = '', lease_expires_at = '',"
+                " heartbeat_at = '', started_at = '', finished_at = '', updated_at = ?"
+                " WHERE job_id = ?",
+                (
+                    "requeued after lease expiry",
+                    moment,
+                    identifier,
+                ),
+            )
+            recovered.append(
+                {
+                    "job_id": identifier,
+                    "action": "requeued",
+                    "attempts": attempts,
+                    "previous_owner": owner,
+                }
+            )
+        return recovered
 
     def _attempts(self, job_id: str) -> int:
         row = self.conn.execute(

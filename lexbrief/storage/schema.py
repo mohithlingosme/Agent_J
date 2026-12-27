@@ -9,15 +9,100 @@ Version 5 adds the editorial platform tables — content lifecycle, evidence led
 SEO, media, video, providers, jobs, analytics. That DDL lives in
 :mod:`lexbrief.storage.migrations` and is strictly additive: nothing in v1-v4 is
 altered, so an older build can still read every original table.
+
+Version 6 is the budget spine: it adds ``schema_migrations``, ``model_prices`` and
+``budget_ledger``, and rebuilds the seven tables that pinned ``cost_inr = 0`` so they
+accept a metered amount (a negative cost is still refused). The rebuild preserves every
+row, index and trigger; :func:`migrate_v6` is idempotent and keeps the rest of v5 intact.
+
+Version 7 is the Studio foundation: additive tables for brand profiles, sources,
+discovered topics, ideas, campaigns and approvals, workflow runs, agents, goals,
+social accounts, secret references, audit logs and the knowledge base. It alters no
+earlier table and writes no editorial row; :func:`migrate_v7` is idempotent.
+
+Version 8 adds ``publication_records``, the Phase 6 publishing record: one row per
+(campaign, platform, content item) with a unique idempotency key, the frozen
+approval hash it was planned against, the platform's own external identifier when
+one was returned, and attempt/error/recovery fields. Additive and idempotent:
+:func:`migrate_v8` alters nothing from v7 and writes no row.
+
+Version 9 adds ``experiments``, the Phase 7 experiment registry: one row per planned
+or run editorial experiment with its hypothesis, varied factor, metric, minimum
+sample and outcome. Additive and idempotent: :func:`migrate_v9` alters nothing from
+v8 and writes no editorial row.
+
+Version 10 adds durable-execution state: ``hosting_costs`` and ``workers`` tables plus
+lease, idempotency, retry and timeout columns on ``jobs``. Additive and idempotent:
+:func:`migrate_v10` adds only missing columns and backfills each legacy row's
+idempotency key from ``job_id``.
+
+Version 11 adds the shared source/evidence/RAG tables: ``source_registry``,
+``documents``, ``document_versions``, ``passages``, ``fetch_state`` and
+``retrieval_traces``. Additive and idempotent: :func:`migrate_v11` alters nothing from
+v10 and writes no row.
+
+Version 12 adds the legal intelligence tables: ``legal_instruments``, ``legal_dates``,
+``legal_instrument_versions``, ``legal_provisions``, ``section_diffs``,
+``judgment_extractions``, ``precedent_treatments``, ``watchlists``, ``legal_alerts``,
+``legal_lifecycle_events`` and ``legal_briefs``. Additive and idempotent:
+:func:`migrate_v12` alters nothing from v11 and writes no row.
+
+Version 13 adds the expert and editorial engine tables: ``expert_profiles`` (versioned
+domain specialist profiles, §6.6), ``expert_reports`` (structured §5.4 agent
+responses), ``expert_conflicts`` (represented disagreements), ``editorial_briefs``
+(EIC structured brief) and ``editorial_adaptations`` (channel-native drafts under one
+parent content item). Additive and idempotent: :func:`migrate_v13` alters nothing from
+v12 and writes no row.
+
+Version 14 adds the quality-control and incident tables: ``qc_runs``, ``qc_gates`` and
+``qc_scores`` (five independent gates, per-gate results and the eight independent §10.3
+scores), ``qc_policies`` (versioned thresholds), ``review_queue`` (human review),
+``incident_cases``, ``incident_evidence`` (append-only, guarded by triggers) and
+``incident_actions``. Additive and idempotent: :func:`migrate_v14` alters nothing from
+v13 and writes no row.
+
+Version 15 adds the website and CMS tables: ``site_pages``, ``site_page_revisions``
+(immutable revision history), ``site_redirects``, ``site_deploys`` (content-addressed
+builds and rollbacks), ``newsletter_subscribers`` and ``newsletter_events`` (consent
+and double opt-in, FR-048), ``dns_zone_backups`` and ``dns_change_requests`` (owner
+approval plus backup gate for DNS changes, FR-050). Additive and idempotent:
+:func:`migrate_v15` alters nothing from v14 and writes no row.
+
+Version 16 adds the distribution connector tables: ``channel_connectors`` (the §11.2
+configuration record with a partial unique index allowing at most one active publisher
+per channel — FR-051) and ``connector_health_checks`` (append-only health-check
+history). Additive and idempotent: :func:`migrate_v16` alters nothing from v15 and
+writes no row.
+
+Version 17 adds the analytics and ML tables: ``analytics_events`` (append-only event
+instrumentation, §14.3), ``content_features`` (§14.4 taxonomy), ``metric_definitions``
+(§14.5), ``analytics_recommendations`` (stage 1 rules), ``ml_models``,
+``ml_evaluations``, ``ml_predictions`` (§14.7-§14.8) and ``ai_visibility_events``
+(§14.9, five separate kinds). Additive and idempotent: :func:`migrate_v17` alters
+nothing from v16 and writes no row.
 """
 
 from __future__ import annotations
 
 import sqlite3
 
-from lexbrief.storage.migrations import migrate_v5
+from lexbrief.storage.migrations import (
+    migrate_v5,
+    migrate_v6,
+    migrate_v7,
+    migrate_v8,
+    migrate_v9,
+    migrate_v10,
+    migrate_v11,
+    migrate_v12,
+    migrate_v13,
+    migrate_v14,
+    migrate_v15,
+    migrate_v16,
+    migrate_v17,
+)
 
-SCHEMA_VERSION = "5"
+SCHEMA_VERSION = "17"
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -172,6 +257,18 @@ def initialize_schema(connection: sqlite3.Connection) -> None:
     connection.executescript(SCHEMA_SQL)
     _migrate_briefs(connection)
     migrate_v5(connection)
+    migrate_v6(connection)
+    migrate_v7(connection)
+    migrate_v8(connection)
+    migrate_v9(connection)
+    migrate_v10(connection)
+    migrate_v11(connection)
+    migrate_v12(connection)
+    migrate_v13(connection)
+    migrate_v14(connection)
+    migrate_v15(connection)
+    migrate_v16(connection)
+    migrate_v17(connection)
     connection.execute(
         """
         INSERT INTO meta(key, value) VALUES('schema_version', ?)

@@ -58,6 +58,9 @@ ROLES: tuple[str, ...] = (
     "audio",
     "subtitles",
     "clip",
+    "voice_over",
+    "captions",
+    "video_export",
     "other",
 )
 
@@ -99,7 +102,14 @@ FINDINGS: tuple[str, ...] = (
 #: The keys :func:`select_asset` writes into ``detail_json``. They describe a decision the owner made,
 #: not a property of the file, so :func:`register_asset` carries them across a re-render instead of
 #: letting a new measurement of the same path overwrite the reason a card was chosen.
-_SELECTION_KEYS: tuple[str, ...] = ("selection_reason", "selected_at")
+_SELECTION_KEYS: tuple[str, ...] = (
+    "selection_reason",
+    "selected_at",
+    # Provenance and campaign association are owner decisions about an asset, like the selection
+    # reason: re-measuring or re-registering the same path must not erase them.
+    "provenance",
+    "campaign_id",
+)
 
 #: browser. Registering one moves it out of ``incoming`` into its addressed path.
 INCOMING = "incoming"

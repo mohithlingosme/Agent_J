@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="studio">
+  <div class="st-head">
+    <div>
+      <h1>Newsroom</h1>
+      <p class="st-muted">Operational command centre for MohithBrief. {{ snapshot.data_note }}</p>
+    </div>
+    <span class="st-badge live">Live data</span>
+  </div>
+
+  <section class="st-card st-run-card">
+    <div class="st-run-row">
+      <div>
+        <h2>Run the newsroom</h2>
+        <p class="st-muted">One action starts the configurable workflow: discover, score, research, verify, ideate, draft, media, quality check, approval, schedule, publish, analytics. Every stage is recorded separately and stays <strong>pending</strong> until an executor records a real outcome.</p>
+      </div>
+      <form method="post" action="{{ url_for('studio_panel.newsroom_run') }}" class="st-run-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="st-primary" type="submit">Start Newsroom Run</button>
+      </form>
+    </div>
+    <p class="st-status">Newsroom status: <span class="st-badge {{ 'warn' if snapshot.status_label == 'queued' else '' }}">{{ snapshot.status_label }}</span></p>
+  </section>
+
+  {% if snapshot.queued_run %}
+  {% set run = snapshot.queued_run %}
+  <section class="st-card" id="run">
+    <div class="st-card-head">
+      <h2>Current run <span class="mono">{{ run.run_id }}</span></h2>
+      <span class="st-badge warn">{{ run.status }}</span>
+    </div>
+    <p class="st-muted">Trigger: {{ run.trigger }} · actor: {{ run.actor }} · created {{ run.created_at }} · stages: {{ run.stage_summary.get('pending', 0) }} pending</p>
+    <p class="st-note">{{ run.detail.note }}</p>
+    <ol class="st-stages">
+      {% for stage in run.stages %}
+      <li><span class="st-stage-name">{{ stage.label }}</span> <span class="st-badge">{{ stage.status }}</span> <span class="st-muted">attempts {{ stage.attempts }}</span></li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% elif snapshot.latest_run %}
+  <section class="st-card" id="run">
+    <div class="st-card-head">
+      <h2>Latest run <span class="mono">{{ snapshot.latest_run.run_id }}</span></h2>
+      <span class="st-badge">{{ snapshot.latest_run.status }}</span>
+    </div>
+    <p class="st-muted">No run is queued. The last run ({{ snapshot.latest_run.created_at }}) ended as {{ snapshot.latest_run.status }}.</p>
+  </section>
+  {% else %}
+  <p class="st-empty">No newsroom run has been started yet. Press <strong>Start Newsroom Run</strong> to queue one; its twelve stages will appear here as pending.</p>
+  {% endif %}
+
+  <div class="st-grid">
+    <section class="st-card" data-metric="discovery_today">
+      <h3>Today's discovery activity</h3>
+      <p class="st-big">{{ snapshot.discovery_today }}</p>
+      <p class="st-muted">Topics fetched today ({{ snapshot.today }}). Discovery sources arrive in Phase 2; with no sources configured this stays 0.</p>
+    </section>
+    <section class="st-card" data-metric="topics_awaiting">
+      <h3>Topics awaiting review</h3>
+      <p class="st-big">{{ snapshot.topics_awaiting }}</p>
+      <p class="st-muted">Discovered topics with status “discovered”, waiting for save, reject or hold in Research.</p>
+    </section>
+    <section class="st-card" data-metric="campaigns_in_production">
+      <h3>Campaigns in production</h3>
+      <p class="st-big">{{ snapshot.campaigns_in_production }}</p>
+      <p class="st-muted">Campaigns past discovery and not yet published, archived, rejected or cancelled.</p>
+    </section>
+    <section class="st-card" data-metric="campaigns_awaiting_approval">
+      <h3>Campaigns awaiting approval</h3>
+      <p class="st-big">{{ snapshot.campaigns_awaiting_approval }}</p>
+      <p class="st-muted">Campaigns in <span class="mono">AWAITING_APPROVAL</span>. Nothing is published without owner approval.</p>
+    </section>
+  </div>
+
+  <div class="st-grid">
+    <section class="st-card" data-metric="scheduled">
+      <h3>Upcoming scheduled publications</h3>
+      {% if snapshot.scheduled %}
+      <table class="st-table">
+        <thead><tr><th>Platform</th><th>State</th><th>Scheduled</th><th>Publication</th></tr></thead>
+        <tbody>
+        {% for row in snapshot.scheduled %}
+          <tr><td>{{ row.platform }}</td><td>{{ row.state }}</td><td class="mono">{{ row.scheduled_at }}</td><td class="mono">{{ row.publication_id }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="st-empty">Nothing is scheduled. Approved campaigns with a schedule will be listed here.</p>
+      {% endif %}
+    </section>
+    <section class="st-card" data-metric="recent_publications">
+      <h3>Recent publication results</h3>
+      {% if snapshot.recent_publications %}
+      <table class="st-table">
+        <thead><tr><th>Platform</th><th>State</th><th>Verified</th><th>Link</th></tr></thead>
+        <tbody>
+        {% for row in snapshot.recent_publications %}
+          <tr>
+            <td>{{ row.platform }}</td>
+            <td>{{ row.state }}</td>
+            <td>{{ 'yes' if row.verified else 'no' }}</td>
+            <td>{% if row.url %}<a href="{{ row.url }}" rel="noopener noreferrer">{{ row.url }}</a>{% elif row.error %}<span class="st-badge error">{{ row.error[:80] }}</span>{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="st-empty">No publications recorded yet. Publishing adapters arrive in Phase 6.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="st-grid">
+    <section class="st-card" data-metric="budget">
+      <h3>Budget and usage · {{ snapshot.budget.month }}</h3>
+      <p class="st-big">₹{{ '%.2f'|format(snapshot.budget.spent_inr) }} <span class="st-muted">of ₹{{ '%.0f'|format(snapshot.budget.budget_inr) }} monthly</span></p>
+      <ul class="st-list">
+        <li>Warning band from ₹{{ '%.0f'|format(snapshot.budget.warn_inr) }} · automation stop ₹{{ '%.0f'|format(snapshot.budget.automation_stop_inr) }} · owner reserve ₹{{ '%.0f'|format(snapshot.budget.owner_reserve_inr) }}</li>
+        <li>Hosting allowance ₹{{ '%.0f'|format(snapshot.budget.hosting_inr) }} · ledger calls this month: {{ snapshot.budget.calls }}</li>
+        {% if snapshot.budget.over_stop %}<li class="st-badge error">Automation stop reached</li>{% elif snapshot.budget.over_warn %}<li class="st-badge warn">Inside the warning band</li>{% endif %}
+      </ul>
+    </section>
+    <section class="st-card" data-metric="goals">
+      <h3>Goal progress</h3>
+      {% if snapshot.goals %}
+      <table class="st-table">
+        <thead><tr><th>Goal</th><th>Metric</th><th>Progress</th><th>Data</th></tr></thead>
+        <tbody>
+        {% for goal in snapshot.goals %}
+          <tr>
+            <td>{{ goal.title }}</td>
+            <td>{{ goal.metric }}</td>
+            <td>{% if goal.progress_pct is not none %}{{ goal.progress_pct }}%{% else %}<span class="st-muted">unset</span>{% endif %}</td>
+            <td>{% if goal.is_demo %}<span class="st-badge warn">Demo</span>{% else %}<span class="st-badge live">Live</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="st-empty">No goals configured. Goals ship unset until the owner defines a metric, target and measurement source in Phase 7 (MB7-01); no arbitrary numbers are pre-filled.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="st-grid">
+    <section class="st-card" data-metric="health">
+      <h3>API and AI-provider health</h3>
+      <table class="st-table">
+        <thead><tr><th>Service</th><th>Status</th><th>Detail</th></tr></thead>
+        <tbody>
+        {% for check in snapshot.health %}
+          <tr>
+            <td>{{ check.name }}</td>
+            <td><span class="st-badge {{ 'live' if check.status == 'ok' else ('warn' if check.status == 'configured_unverified' else ('error' if check.status == 'error' else '')) }}">{{ check.status }}</span></td>
+            <td class="st-muted">{{ check.detail }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    <section class="st-card" data-metric="failures">
+      <h3>Recent workflow failures and warnings</h3>
+      {% if snapshot.failed_runs or snapshot.failed_stages %}
+      <ul class="st-list">
+        {% for run in snapshot.failed_runs %}
+        <li><span class="st-badge error">failed run</span> <span class="mono">{{ run.run_id }}</span> {{ run.error }}</li>
+        {% endfor %}
+        {% for stage in snapshot.failed_stages %}
+        <li><span class="st-badge error">failed stage</span> {{ stage.stage }} of <span class="mono">{{ stage.run_id }}</span> (attempts {{ stage.attempts }}) {{ stage.error }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="st-empty">No failed runs or stages recorded.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="st-card" data-metric="audit">
+    <div class="st-card-head">
+      <h2>Audit trail</h2>
+      {% if snapshot.audit_chain.ok %}
+      <span class="st-badge live">chain verified · {{ snapshot.audit_chain.checked }} entries</span>
+      {% else %}
+      <span class="st-badge error">chain broken at #{{ snapshot.audit_chain.broken_at_seq }} — {{ snapshot.audit_chain.reason }}</span>
+      {% endif %}
+    </div>
+    {% if snapshot.audit_recent %}
+    <table class="st-table">
+      <thead><tr><th>#</th><th>When (UTC)</th><th>Actor</th><th>Action</th><th>Entity</th></tr></thead>
+      <tbody>
+      {% for entry in snapshot.audit_recent %}
+        <tr>
+          <td>{{ entry.seq }}</td>
+          <td class="mono">{{ entry.created_at }}</td>
+          <td>{{ entry.actor }}</td>
+          <td>{{ entry.action }}</td>
+          <td class="mono">{{ entry.entity_type }}{% if entry.entity_id %} · {{ entry.entity_id }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="st-empty">No audit entries yet. Starting a run or saving a setting appends a hash-chained entry here and a line in logs/actions.jsonl.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

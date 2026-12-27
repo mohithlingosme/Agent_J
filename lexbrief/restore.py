@@ -91,6 +91,16 @@ TABLES_TO_COUNT = (
     "media_assets",
     "publications",
     "analytics_observations",
+    # Phase 7 and Phase 8 tables: a copy taken after the Studio work must restore the goals,
+    # experiments, agent runs, workflow stages and knowledge base too, not just answer quick_check.
+    "goals",
+    "goal_measurements",
+    "experiments",
+    "agents",
+    "workflow_runs",
+    "workflow_stages",
+    "agent_runs",
+    "knowledge_entries",
 )
 
 #: Folder names whose contents a cloud client keeps somewhere else. Not a blocklist of every sync

@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="studio">
+  <div class="st-head">
+    <div>
+      <p class="st-muted">MohithBrief Studio</p>
+      <h1>Script Studio</h1>
+    </div>
+    <span class="st-badge">Deterministic · offline</span>
+  </div>
+  <p class="st-note">Scripts are generated only from the chosen brief version and its research dossier, checked against the format contract before anything is stored. Every generate or edit appends a new version; earlier versions are never overwritten, and an approval frozen on a pinned version is invalidated rather than silently changed.</p>
+
+  <section class="st-card">
+    <h2>Brief and sources</h2>
+    {% if not briefs %}
+    <div class="st-empty">
+      <p>No brief content items with stored content yet.</p>
+      <p class="st-muted">A brief appears here once the pipeline or an editor has written at least one content version for it.</p>
+    </div>
+    {% else %}
+    <form method="get" action="{{ url_for('studio_panel.scripts_page') }}" class="st-form">
+      <div class="st-field">
+        <label for="pick-brief">Editorial brief</label>
+        <select id="pick-brief" name="brief">
+          {% for brief in briefs %}
+          <option value="{{ brief.brief_item_id }}" {{ 'selected' if brief.brief_item_id == selected_brief else '' }}>{{ brief.title }} (v{{ brief.current_version }} · {{ brief.state_label }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="pick-topic">Research dossier (optional)</label>
+        <select id="pick-topic" name="topic">
+          <option value="">— no dossier —</option>
+          {% for topic in topics %}
+          <option value="{{ topic.topic_id }}" {{ 'selected' if topic.topic_id == selected_topic else '' }}>{{ topic.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="pick-campaign">Campaign (optional)</label>
+        <select id="pick-campaign" name="campaign">
+          <option value="">— not linked —</option>
+          {% for campaign in campaign_options %}
+          <option value="{{ campaign.campaign_id }}" {{ 'selected' if campaign.campaign_id == selected_campaign else '' }}>{{ campaign.title }} ({{ campaign.state }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit">Load brief</button>
+    </form>
+    {% endif %}
+  </section>
+
+  {% if selected_brief %}
+  <section class="st-card">
+    <h2>Formats</h2>
+    <p class="st-muted">Eleven platform-native formats. Generating again for a format that already exists appends a new version of the same script item.</p>
+    <div class="st-list">
+      {% for fmt, label, platform in format_options %}
+      <article class="st-run-card">
+        <header>
+          <h3>{{ label }}</h3>
+          {% if existing_by_format.get(fmt) %}
+          <span class="st-badge live">v{{ existing_by_format[fmt].current_version }}</span>
+          {% else %}
+          <span class="st-badge">not generated</span>
+          {% endif %}
+        </header>
+        <p class="st-muted">Platform: {{ platform }}</p>
+        {% if existing_by_format.get(fmt) %}
+        <p>{{ existing_by_format[fmt].version_count }} version{{ 's' if existing_by_format[fmt].version_count != 1 else '' }} · {{ existing_by_format[fmt].state_label }} · {{ existing_by_format[fmt].word_count }} words ·
+          <a href="{{ url_for('studio_panel.scripts_page', brief=selected_brief, topic=selected_topic, campaign=selected_campaign, item=existing_by_format[fmt].item_id) }}">Open script</a>
+        </p>
+        {% endif %}
+        <form method="post" action="{{ url_for('studio_panel.scripts_generate') }}" class="st-inline-form">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="brief_item_id" value="{{ selected_brief }}">
+          <input type="hidden" name="format" value="{{ fmt }}">
+          <input type="hidden" name="topic_id" value="{{ selected_topic }}">
+          <input type="hidden" name="campaign_id" value="{{ selected_campaign }}">
+          <button type="submit">{{ 'Regenerate as new version' if existing_by_format.get(fmt) else 'Generate' }}</button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if script_list %}
+  <section class="st-card">
+    <h2>Scripts for this brief</h2>
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead><tr><th>format</th><th>versions</th><th>state</th><th>words</th><th>updated</th><th>action</th></tr></thead>
+        <tbody>
+          {% for row in script_list %}
+          <tr>
+            <td>{{ row.format_label }}</td>
+            <td>v{{ row.current_version }} of {{ row.version_count }}</td>
+            <td><span class="st-badge">{{ row.state_label }}</span></td>
+            <td>{{ row.word_count }}</td>
+            <td class="mono">{{ row.updated_at }}</td>
+            <td><a href="{{ url_for('studio_panel.scripts_page', brief=selected_brief, topic=selected_topic, campaign=selected_campaign, item=row.item_id) }}">Open</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if selected %}
+  <section class="st-card">
+    <h2>{{ selected.format_label }} — version {{ selected.current_version }}</h2>
+    <p class="st-muted">{{ selected.title }}</p>
+    <p class="st-muted">State {{ selected.state_label }} · brief item {{ selected.brief_item_id }} (brief version {{ selected.brief_version }}) ·
+      dossier {{ selected.topic_id or 'none' }} · campaign {{ selected.campaign_id or 'none' }} ·
+      {{ selected.word_count }} words · latest origin {{ selected.origin_label }}</p>
+
+    <h3>Version history</h3>
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead><tr><th>version</th><th>origin</th><th>author</th><th>created</th><th>chars</th><th>words</th><th>note</th></tr></thead>
+        <tbody>
+          {% for v in selected.versions %}
+          <tr>
+            <td>v{{ v.version }}{% if v.version == selected.current_version %} (current){% endif %}</td>
+            <td><span class="st-badge">{{ v.origin_label }}</span>{% if v.origin == 'editor_edit' and v.base_version %} based on v{{ v.base_version }}{% endif %}</td>
+            <td>{{ v.author }}</td>
+            <td class="mono">{{ v.created_at }}</td>
+            <td>{{ v.chars }}</td>
+            <td>{{ v.word_count }}</td>
+            <td>{{ v.note }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if selected.version_count > 1 %}
+    <h3>Side-by-side comparison</h3>
+    <form method="get" action="{{ url_for('studio_panel.scripts_page') }}" class="st-form">
+      <input type="hidden" name="brief" value="{{ selected_brief }}">
+      <input type="hidden" name="topic" value="{{ selected_topic }}">
+      <input type="hidden" name="campaign" value="{{ selected_campaign }}">
+      <input type="hidden" name="item" value="{{ selected.item_id }}">
+      <div class="st-field">
+        <label for="diff-from">Compare from version</label>
+        <select id="diff-from" name="from_version">
+          {% for v in selected.versions %}
+          <option value="{{ v.version }}" {{ 'selected' if diff and diff.from_version == v.version else '' }}>v{{ v.version }} — {{ v.origin_label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="diff-to">to version</label>
+        <select id="diff-to" name="to_version">
+          {% for v in selected.versions %}
+          <option value="{{ v.version }}" {{ 'selected' if (diff and diff.to_version == v.version) or (not diff and loop.last) else '' }}>v{{ v.version }} — {{ v.origin_label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit">Compare versions</button>
+    </form>
+    {% if diff_error %}<p class="flash error">{{ diff_error }}</p>{% endif %}
+    {% if diff %}
+      <p class="st-muted">v{{ diff.from_version }} → v{{ diff.to_version }} · same lines {{ diff.stats.same }} · changed {{ diff.stats.changed }} · added {{ diff.stats.added }} · removed {{ diff.stats.removed }}</p>
+      {% if diff.identical %}
+      <p>These two versions have identical text.</p>
+      {% else %}
+      <div class="st-table-scroll">
+        <table class="st-table st-diff">
+          <thead><tr><th>#</th><th>v{{ diff.from_version }}</th><th>#</th><th>v{{ diff.to_version }}</th></tr></thead>
+          <tbody>
+            {% for row in diff.rows %}
+            <tr class="diff-{{ row.kind }}">
+              <td>{{ row.left_no if row.left_no else '' }}</td>
+              <td>{{ row.left }}</td>
+              <td>{{ row.right_no if row.right_no else '' }}</td>
+              <td>{{ row.right }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    {% endif %}
+    {% endif %}
+
+    <h3>Claim coverage</h3>
+    {% if coverage %}
+      {% if coverage.total == 0 %}
+      <div class="st-empty">
+        <p>No claims in the evidence ledger for this brief yet.</p>
+        <p class="st-muted">Coverage is computed from the ledger; with no lifted claims there is nothing to report as supported, needing review or omitted.</p>
+      </div>
+      {% else %}
+      <div class="st-table-scroll">
+        <table class="st-table">
+          <thead><tr><th>bucket</th><th>claims</th></tr></thead>
+          <tbody>
+            {% for key in ['supported', 'requires_review', 'omitted', 'verified_not_used'] %}
+            <tr>
+              <td>{{ coverage.labels[key] }}</td>
+              <td>{{ coverage.counts[key] }}</td>
+            </tr>
+            {% endfor %}
+            <tr>
+              <td><strong>Total ledger claims for this brief</strong></td>
+              <td><strong>{{ coverage.total }}</strong>{% if coverage.matches_ledger %} (matches ledger){% else %} (ledger has {{ coverage.ledger_total }}){% endif %}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      {% for key in ['supported', 'requires_review', 'omitted', 'verified_not_used'] %}
+        {% if coverage.buckets[key] %}
+        <h4>{{ coverage.labels[key] }} ({{ coverage.counts[key] }})</h4>
+        <ul>
+          {% for claim in coverage.buckets[key] %}
+          <li><span class="st-badge">{{ claim.status }}</span> {{ claim.text }} <span class="st-muted">({{ claim.kind }})</span></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      {% endfor %}
+      {% endif %}
+    {% else %}
+      <p class="st-muted">No claim coverage available{% if coverage_error %}: {{ coverage_error }}{% endif %}.</p>
+    {% endif %}
+
+    <h3>Current text</h3>
+    <pre class="st-script-text">{{ selected.text }}</pre>
+
+    <h3>Edit script</h3>
+    <form method="post" action="{{ url_for('studio_panel.scripts_edit') }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="item_id" value="{{ selected.item_id }}">
+      <input type="hidden" name="brief_item_id" value="{{ selected.brief_item_id }}">
+      <div class="st-field">
+        <label for="script-edit-text">Edited script text (saved as a new version)</label>
+        <textarea id="script-edit-text" name="text" rows="18" maxlength="60000" required>{{ selected.text }}</textarea>
+      </div>
+      <div class="st-field">
+        <label for="script-edit-note">Edit note (optional)</label>
+        <input id="script-edit-note" name="note" type="text" maxlength="500">
+      </div>
+      <button class="st-primary" type="submit">Save as new version</button>
+    </form>
+  </section>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

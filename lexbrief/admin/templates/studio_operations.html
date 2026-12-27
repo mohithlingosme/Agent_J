@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="studio">
+  <div class="st-head">
+    <div>
+      <p class="st-muted">MohithBrief Studio</p>
+      <h1>Operations</h1>
+    </div>
+    <span class="st-badge">Autonomous operations · owner approved only</span>
+  </div>
+  <p class="st-note">Start Newsroom Run executes the full workflow through the shared executor: every stage is recorded separately, stays pending until an executor records a real outcome, and stops at the owner's approval. The registry lists the nine agents and their narrow scopes. Schedules queue the same run on a daily time; the scheduler never approves and never publishes anything.</p>
+
+  <section class="st-card st-run-card" id="start-run">
+    <div class="st-card-head">
+      <h2>Start Newsroom Run</h2>
+      <span class="st-badge live">workflow executor</span>
+    </div>
+    <p class="st-muted">Discovery → score → research → verify → ideate → draft → media → quality check → approval → schedule → publish → analytics. Leave every field blank to work on the first non-rejected discovered topic. A title records a new discovered topic; a topic id names an existing one.</p>
+    <form method="post" action="{{ url_for('studio_panel.newsroom_execute') }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="st-field">
+        <label for="nr-topic-id">Existing topic id (optional)</label>
+        <input id="nr-topic-id" name="topic_id" type="text" maxlength="80" placeholder="dsc_…">
+      </div>
+      <div class="st-field">
+        <label for="nr-title">New topic title (optional)</label>
+        <input id="nr-title" name="title" type="text" maxlength="300">
+      </div>
+      <div class="st-field">
+        <label for="nr-url">Source URL (optional)</label>
+        <input id="nr-url" name="url" type="text" maxlength="2000">
+      </div>
+      <div class="st-field">
+        <label for="nr-publisher">Publisher (optional)</label>
+        <input id="nr-publisher" name="publisher" type="text" maxlength="200">
+      </div>
+      <div class="st-field">
+        <label for="nr-summary">Summary (optional)</label>
+        <textarea id="nr-summary" name="summary" rows="2" maxlength="4000"></textarea>
+      </div>
+      <div class="st-field">
+        <label for="nr-pillar-slug">Pillar slug (optional)</label>
+        <input id="nr-pillar-slug" name="pillar_slug" type="text" maxlength="120">
+      </div>
+      <div class="st-field">
+        <label for="nr-published-at">Published at (optional)</label>
+        <input id="nr-published-at" name="published_at" type="text" maxlength="40" placeholder="ISO timestamp">
+      </div>
+      <button class="st-primary" type="submit">Start Newsroom Run</button>
+    </form>
+  </section>
+
+  {% if selected_run %}
+  {% set stopped = selected_run.stages | selectattr('status', 'in', ['failed', 'blocked']) | list %}
+  <section class="st-card" id="run">
+    <div class="st-card-head">
+      <h2>Run <span class="mono">{{ selected_run.run_id }}</span></h2>
+      <span class="st-badge {{ 'warn' if selected_run.status in ('queued', 'running', 'awaiting_approval', 'blocked') else ('error' if selected_run.status == 'failed' else 'live') }}">{{ selected_run.status }}</span>
+    </div>
+    <p class="st-muted">Trigger: {{ selected_run.trigger }} · actor: {{ selected_run.actor }} · created {{ selected_run.created_at }} · started {{ selected_run.started_at or '—' }} · finished {{ selected_run.finished_at or '—' }}</p>
+    {% if selected_run.error %}<p class="st-note" role="alert">{{ selected_run.error }}</p>{% endif %}
+    {% if selected_run.detail and selected_run.detail.note %}<p class="st-note">{{ selected_run.detail.note }}</p>{% endif %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead><tr><th>#</th><th>stage</th><th>status</th><th>attempts</th><th>started</th><th>finished</th><th>error</th></tr></thead>
+        <tbody>
+        {% for stage in selected_run.stages %}
+          <tr>
+            <td>{{ stage.sequence }}</td>
+            <td>{{ stage.label }}</td>
+            <td><span class="st-badge {{ 'live' if stage.status == 'ok' else ('error' if stage.status == 'failed' else ('warn' if stage.status in ('waiting', 'blocked') else '')) }}">{{ stage.status }}</span></td>
+            <td>{{ stage.attempts }}</td>
+            <td class="mono">{{ stage.started_at or '—' }}</td>
+            <td class="mono">{{ stage.finished_at or '—' }}</td>
+            <td>{{ stage.error or '—' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if stopped %}
+    <form method="post" action="{{ url_for('studio_panel.newsroom_retry', run_id=selected_run.run_id) }}" class="st-inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="st-field">
+        <label for="retry-reason-{{ selected_run.run_id }}">Retry stopped stages ({{ stopped | map(attribute='stage') | join(', ') }})</label>
+        <label for="retry-force-{{ selected_run.run_id }}">
+          <input id="retry-force-{{ selected_run.run_id }}" name="force" type="checkbox" value="1">
+          Force beyond the attempt limit
+        </label>
+      </div>
+      <button type="submit">Retry run</button>
+    </form>
+    {% else %}
+    <p class="st-muted">No stage is failed or blocked, so there is nothing to retry.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="st-card">
+    <div class="st-card-head">
+      <h2>Newsroom runs</h2>
+      <span class="st-badge">{{ runs | length }} shown</span>
+    </div>
+    {% if runs %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead><tr><th>run</th><th>trigger</th><th>status</th><th>created</th><th>stages</th><th>open</th></tr></thead>
+        <tbody>
+        {% for run in runs %}
+          <tr>
+            <td class="mono">{{ run.run_id }}</td>
+            <td>{{ run.trigger }}</td>
+            <td><span class="st-badge {{ 'warn' if run.status in ('queued', 'running', 'awaiting_approval', 'blocked') else ('error' if run.status == 'failed' else 'live') }}">{{ run.status }}</span></td>
+            <td class="mono">{{ run.created_at }}</td>
+            <td>
+              {% for name, count in run.stage_summary.items() %}{% if count %}{{ name }}: {{ count }} {% endif %}{% endfor %}
+            </td>
+            <td><a href="{{ url_for('studio_panel.operations_page', run=run.run_id) }}">Open run</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="st-empty">No newsroom run has been started yet. Press <strong>Start Newsroom Run</strong> above to queue one.</p>
+    {% endif %}
+  </section>
+
+  <section class="st-card" id="agents">
+    <div class="st-card-head">
+      <h2>Agent registry</h2>
+      <span class="st-badge {{ 'live' if registered else 'warn' }}">{{ 'registered' if registered else 'empty' }}</span>
+    </div>
+    <p class="st-muted">Nine agents with narrow scopes. An agent must not grant itself permissions, bypass a workflow state, or hold a protected scope. Protected scopes: <span class="mono">{{ protected_scopes | join(', ') }}</span>.</p>
+    {% if not registered %}
+    <p class="st-empty">No agents are registered yet. Register the nine agents to record their roles, tools and scopes; existing rows are never overwritten.</p>
+    <form method="post" action="{{ url_for('studio_panel.agents_register') }}" class="st-inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="st-primary" type="submit">Register the nine agents</button>
+    </form>
+    {% else %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead><tr><th>agent</th><th>role</th><th>state</th><th>scopes</th><th>provider · model</th><th>runs</th><th>control</th></tr></thead>
+        <tbody>
+        {% for agent in agents %}
+          <tr>
+            <td>{{ agent.name }}<br><span class="st-muted">{{ agent.description }}</span></td>
+            <td>{{ agent.role }}</td>
+            <td><span class="st-badge {{ 'live' if agent.enabled else 'warn' }}">{{ 'enabled' if agent.enabled else 'disabled' }}</span></td>
+            <td class="mono">{{ agent.scopes | join(', ') if agent.scopes else '—' }}</td>
+            <td>{{ agent.provider }} · {{ agent.model }} <span class="st-muted">({{ agent.prompt_version }})</span></td>
+            <td>{{ agent.stats.runs }} run(s){% if agent.stats.runs %} · {{ agent.stats.succeeded }} ok · {{ agent.stats.failed }} failed{% endif %}</td>
+            <td>
+              <form method="post" action="{{ url_for('studio_panel.agent_toggle', agent=agent.agent_id) }}" class="st-inline-form">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="enabled" value="{{ '0' if agent.enabled else '1' }}">
+                <label for="agent-reason-{{ agent.agent_id }}">Reason ({{ agent.name }})</label>
+                <input id="agent-reason-{{ agent.agent_id }}" name="reason" type="text" maxlength="300">
+                <button type="submit">{{ 'Disable' if agent.enabled else 'Enable' }} {{ agent.name }}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="st-card" id="schedules">
+    <div class="st-card-head">
+      <h2>Newsroom run schedules</h2>
+      <span class="st-badge">{{ schedules | length }} schedule(s)</span>
+    </div>
+    <p class="st-muted">{{ schedule_note }}. Each schedule is one durable job row re-armed for its next daily occurrence in the schedule timezone. A due occurrence runs only when no run is already active; otherwise it is recorded as skipped.</p>
+
+    {% if schedules %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead><tr><th>name</th><th>task</th><th>local time</th><th>timezone</th><th>state</th><th>next run (UTC)</th><th>occurrences</th><th>last outcome</th><th>control</th></tr></thead>
+        <tbody>
+        {% for schedule in schedules %}
+          <tr>
+            <td>{{ schedule.name }}<br><span class="st-muted mono">{{ schedule.schedule_id }}</span></td>
+            <td>{{ schedule.task }}</td>
+            <td>{{ schedule.at_local }} · {{ schedule.every }}</td>
+            <td>{{ schedule.tz }}</td>
+            <td><span class="st-badge {{ 'live' if schedule.enabled else 'warn' }}">{{ 'enabled' if schedule.enabled else (schedule.status) }}</span></td>
+            <td class="mono">{{ schedule.next_run_at or '—' }}</td>
+            <td>{{ schedule.occurrences }}</td>
+            <td>
+              {% if schedule.last_occurrence %}
+              {{ schedule.last_occurrence.outcome }} at <span class="mono">{{ schedule.last_occurrence.at }}</span>
+              {% if schedule.last_occurrence.run_id %}<br><span class="st-muted mono">{{ schedule.last_occurrence.run_id }}</span>{% endif %}
+              {% else %}
+              <span class="st-muted">not run yet</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('studio_panel.schedule_toggle', schedule_id=schedule.schedule_id) }}" class="st-inline-form">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="enabled" value="{{ '0' if schedule.enabled else '1' }}">
+                <button type="submit">{{ 'Disable' if schedule.enabled else 'Enable' }}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="st-empty">No schedule exists yet. Create one below; it stays disabled until enabled and never publishes on its own.</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('studio_panel.schedules_due') }}" class="st-inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit">Run due schedules now</button>
+    </form>
+
+    <h3>Create a schedule</h3>
+    <form method="post" action="{{ url_for('studio_panel.schedule_create') }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="st-field">
+        <label for="schedule-task">Task</label>
+        <select id="schedule-task" name="task">
+          {% for task in schedule_tasks %}
+          <option value="{{ task }}">{{ task }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="schedule-at">Local time (HH:MM, 24-hour)</label>
+        <input id="schedule-at" name="at_local" type="text" maxlength="5" value="06:00">
+      </div>
+      <div class="st-field">
+        <label for="schedule-tz">Timezone</label>
+        <input id="schedule-tz" name="tz" type="text" maxlength="80" value="{{ schedule_default_tz }}">
+      </div>
+      <div class="st-field">
+        <label for="schedule-name">Name (optional)</label>
+        <input id="schedule-name" name="name" type="text" maxlength="120">
+      </div>
+      <div class="st-field">
+        <label for="schedule-topic-id">Topic id for the run (optional)</label>
+        <input id="schedule-topic-id" name="topic_id" type="text" maxlength="80">
+      </div>
+      <div class="st-field">
+        <label for="schedule-title">New topic title for the run (optional)</label>
+        <input id="schedule-title" name="title" type="text" maxlength="300">
+      </div>
+      <div class="st-field">
+        <label for="schedule-url">Source URL (optional)</label>
+        <input id="schedule-url" name="url" type="text" maxlength="2000">
+      </div>
+      <div class="st-field">
+        <label for="schedule-publisher">Publisher (optional)</label>
+        <input id="schedule-publisher" name="publisher" type="text" maxlength="200">
+      </div>
+      <div class="st-field">
+        <label for="schedule-summary">Summary (optional)</label>
+        <textarea id="schedule-summary" name="summary" rows="2" maxlength="4000"></textarea>
+      </div>
+      <div class="st-field">
+        <label for="schedule-pillar">Pillar slug (optional)</label>
+        <input id="schedule-pillar" name="pillar_slug" type="text" maxlength="120">
+      </div>
+      <div class="st-field">
+        <label for="schedule-enabled">
+          <input id="schedule-enabled" name="enabled" type="checkbox" value="1" checked>
+          Enabled (arm at the next occurrence)
+        </label>
+      </div>
+      <button class="st-primary" type="submit">Create schedule</button>
+    </form>
+  </section>
+
+  <p class="st-muted">Knowledge search and owner notes live on the <a href="{{ url_for('studio_panel.knowledge_page') }}">Knowledge Base</a> page. The legacy newsroom dashboard is on the <a href="{{ url_for('studio_panel.newsroom') }}">Newsroom</a> page.</p>
+</div>
+{% endblock %}

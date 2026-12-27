@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="studio">
+  <div class="st-head">
+    <div>
+      <p class="st-muted">MohithBrief Studio</p>
+      <h1>Publishing &amp; Scheduling</h1>
+    </div>
+    <span class="st-badge">One owner gate · honest statuses</span>
+  </div>
+  <p class="st-note">Every channel status below is computed from the account row, its credential reference, the scopes it actually carries and whether a verified adapter exists in this build. A platform with no adapter says Publishing unavailable and routes to the manual fallback. Every publication is planned against a frozen approval, carries a unique idempotency key, reconciles before any retry, and is only ever marked published with the platform's own id or by you with Mark as posted (which stays unverified).</p>
+
+  <section class="st-card">
+    <h2>Channel capability</h2>
+    <p class="st-muted">
+      Master pause: <strong>{{ 'ON — nothing leaves this machine' if controls.paused else 'off' }}</strong> ·
+      Connected platforms: {{ matrix.connected|length }} ·
+      Scheduled: {{ counts.scheduled }} · Published: {{ counts.published }} · Needs correction: {{ counts.needs_correction }} · Failed: {{ counts.failed }}
+    </p>
+    <p class="st-muted">{{ matrix.catalog_note }}</p>
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead>
+          <tr>
+            <th>platform</th>
+            <th>status</th>
+            <th>account</th>
+            <th>scopes</th>
+            <th>why</th>
+            <th>docs</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for name, info in matrix.platforms.items() %}
+          <tr>
+            <td>{{ info.label }}</td>
+            <td><span class="st-badge {{ 'live' if info.status == 'connected' else '' }}">{{ info.status_label }}</span></td>
+            <td>
+              {% if info.account_id %}
+              {{ info.account_name }} <span class="st-muted mono">{{ info.account_id }}</span>
+              {% else %}
+              <span class="st-muted">none registered</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if info.required_scopes %}
+              {% for scope in info.required_scopes %}
+              <span class="st-badge {{ 'live' if scope in info.granted_scopes else '' }}">{{ scope }}</span>
+              {% endfor %}
+              {% else %}
+              <span class="st-muted">no scopes required</span>
+              {% endif %}
+            </td>
+            <td>
+              {% for reason in info.reasons %}<span>{{ reason }}</span>{% if not loop.last %}; {% endif %}{% endfor %}
+            </td>
+            <td>
+              {% if info.docs_url %}<a href="{{ info.docs_url }}" rel="noopener noreferrer" target="_blank">API docs</a>{% else %}<span class="st-muted">internal mock</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="st-card">
+    <h2>Publishing controls</h2>
+    <p class="st-muted">{{ controls.summary }}</p>
+    <div class="st-form">
+      <form method="post" action="{{ url_for('studio_panel.publishing_control_pause') }}" class="st-inline-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="st-field">
+          <label for="pause-master-reason">Reason for the master pause</label>
+          <input id="pause-master-reason" name="reason" type="text" maxlength="400" value="">
+        </div>
+        <button type="submit">{{ 'Update pause reason' if controls.paused else 'Turn master pause on' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('studio_panel.publishing_control_resume') }}" class="st-inline-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="st-field">
+          <label for="resume-master-reason">Reason for lifting the master pause</label>
+          <input id="resume-master-reason" name="reason" type="text" maxlength="400" value="">
+        </div>
+        <button type="submit" {{ '' if controls.paused else 'disabled' }}>Lift master pause</button>
+      </form>
+    </div>
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead>
+          <tr><th>platform</th><th>held</th><th>automatic</th><th>hold / lift</th><th>unattended opt-in</th></tr>
+        </thead>
+        <tbody>
+          {% for name in auto_platforms %}
+          {% set entry = controls.platforms[name] %}
+          <tr>
+            <td>{{ name }}</td>
+            <td>{{ 'yes' if entry.paused else 'no' }}{% if controls.paused %} <span class="st-badge">master pause</span>{% endif %}</td>
+            <td>{{ 'on' if entry.automatic else 'off' }}</td>
+            <td>
+              <form method="post" action="{{ url_for('studio_panel.publishing_control_pause') }}" class="st-inline-form">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="platform" value="{{ name }}">
+                <label for="hold-reason-{{ name }}">Hold reason ({{ name }})</label>
+                <input id="hold-reason-{{ name }}" name="reason" type="text" maxlength="400" value="">
+                <button type="submit">Hold {{ name }}</button>
+              </form>
+              <form method="post" action="{{ url_for('studio_panel.publishing_control_resume') }}" class="st-inline-form">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="platform" value="{{ name }}">
+                <label for="lift-reason-{{ name }}">Lift reason ({{ name }})</label>
+                <input id="lift-reason-{{ name }}" name="reason" type="text" maxlength="400" value="">
+                <button type="submit">Lift {{ name }} hold</button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('studio_panel.publishing_control_automatic') }}" class="st-inline-form">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="platform" value="{{ name }}">
+                <input type="hidden" name="enabled" value="1">
+                <label for="auto-reason-{{ name }}">Opt-in reason ({{ name }})</label>
+                <input id="auto-reason-{{ name }}" name="reason" type="text" maxlength="400" value="">
+                <label for="auto-confirm-{{ name }}">
+                  <input id="auto-confirm-{{ name }}" name="confirm" type="checkbox" value="on">
+                  I confirm unattended publishing on {{ name }}
+                </label>
+                <button type="submit">Opt {{ name }} in</button>
+              </form>
+              {% if entry.automatic %}
+              <form method="post" action="{{ url_for('studio_panel.publishing_control_automatic') }}" class="st-inline-form">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="platform" value="{{ name }}">
+                <input type="hidden" name="enabled" value="0">
+                <input type="hidden" name="reason" value="owner opted out">
+                <button type="submit">Opt {{ name }} out</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="st-card">
+    <h2>Publication records</h2>
+    {% if not records %}
+    <div class="st-empty">
+      <p>No publication records yet.</p>
+      <p class="st-muted">A record is created by planning an approved campaign's package for a platform (see the Studio API: POST /studio/api/publishing/publications). Planning never sends anything.</p>
+    </div>
+    {% else %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead>
+          <tr>
+            <th>title</th>
+            <th>platform</th>
+            <th>state</th>
+            <th>scheduled</th>
+            <th>validation</th>
+            <th>attempts</th>
+            <th>external</th>
+            <th>actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in records %}
+          <tr>
+            <td>
+              <a href="{{ url_for('studio_panel.publishing_page', pub=row.publication_id) }}">{{ row.title }}</a>
+              <br><span class="st-muted mono">{{ row.publication_id }}</span>
+              <br><span class="st-muted">campaign {{ row.campaign_id }} · item {{ row.content_item_id }} v{{ row.content_version }}</span>
+            </td>
+            <td>
+              {{ row.platform_label }}<br>
+              <span class="st-muted">{{ row.account_id or 'no account' }}</span>
+            </td>
+            <td>
+              <span class="st-badge {{ 'live' if row.state == 'published' else '' }}">{{ row.state }}</span>
+              {% if row.verified %}<span class="st-badge live">verified</span>{% elif row.state == 'published' %}<span class="st-badge">unverified</span>{% endif %}
+            </td>
+            <td>
+              {% if row.schedule_at %}
+              {{ row.schedule_display }}<br><span class="st-muted mono">{{ row.schedule_at }} ({{ row.schedule_tz or 'UTC' }})</span>
+              {% else %}
+              <span class="st-muted">not scheduled</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="st-badge">{{ row.validation_status }}</span>
+              {% if row.validation.errors %}
+              <ul>
+                {% for err in row.validation.errors %}<li>{{ err }}</li>{% endfor %}
+              </ul>
+              {% endif %}
+            </td>
+            <td>{{ row.attempts }}{% if row.last_attempt_at %}<br><span class="st-muted mono">{{ row.last_attempt_at }}</span>{% endif %}</td>
+            <td>
+              {% if row.external_id %}<span class="mono">{{ row.external_id }}</span>{% endif %}
+              {% if row.url %}<br><a href="{{ row.url }}" rel="noopener noreferrer" target="_blank">post URL</a>{% endif %}
+              {% if not row.external_id and not row.url %}<span class="st-muted">none</span>{% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('studio_panel.publishing_page', pub=row.publication_id) }}">Open package</a>
+              {% if row.state in ('published', 'publishing', 'failed') %}
+              <form method="post" action="{{ url_for('studio_panel.publishing_verify', publication_id=row.publication_id) }}" class="st-inline-form">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <button type="submit">Verify status</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td colspan="8">
+              <details>
+                <summary>Record details — approval, disclosures, media, error and recovery</summary>
+                <p class="st-muted">
+                  approval {{ row.approval_id or 'none' }} · hash <span class="mono">{{ row.approval_hash[:16] if row.approval_hash else 'none' }}</span> ·
+                  idempotency key <span class="mono">{{ row.idempotency_key }}</span> ·
+                  created {{ row.created_at }} · updated {{ row.updated_at }}
+                  {% if row.published_at %} · published {{ row.published_at }}{% endif %}
+                </p>
+                {% if row.verify_detail %}<p class="st-muted">verify: {{ row.verify_detail }}</p>{% endif %}
+                {% if row.error %}<p><strong>error:</strong> {{ row.error }}</p>{% endif %}
+                {% if row.recovery %}<p><strong>recovery:</strong> {{ row.recovery }}</p>{% endif %}
+                <p class="st-muted">disclosures: {% if row.disclosures %}{% for item in row.disclosures %}{{ item }}{% if not loop.last %}; {% endif %}{% endfor %}{% else %}none{% endif %}</p>
+                <p class="st-muted">media: {% if row.media_refs %}{% for ref in row.media_refs %}<span class="mono">{{ ref }}</span>{% if not loop.last %}; {% endif %}{% endfor %}{% else %}none{% endif %}</p>
+                {% if row.state in ('ready', 'scheduled', 'failed', 'needs_correction') %}
+                <form method="post" action="{{ url_for('studio_panel.publishing_cancel', publication_id=row.publication_id) }}" class="st-inline-form">
+                  <input type="hidden" name="csrf" value="{{ csrf }}">
+                  <label for="cancel-reason-{{ row.publication_id }}">Cancel reason</label>
+                  <input id="cancel-reason-{{ row.publication_id }}" name="reason" type="text" maxlength="500" value="">
+                  <button type="submit">Cancel publication</button>
+                </form>
+                {% endif %}
+              </details>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </section>
+
+  {% if upcoming %}
+  <section class="st-card">
+    <h2>Upcoming scheduled publications</h2>
+    <ul>
+      {% for row in upcoming %}
+      <li>{{ row.schedule_display }} ({{ row.schedule_tz or 'UTC' }}) — {{ row.title }} on {{ row.platform_label }} · <a href="{{ url_for('studio_panel.publishing_page', pub=row.publication_id) }}">open</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if selected %}
+  <section class="st-card">
+    <h2>Manual package — {{ selected.title }}</h2>
+    {% if package_error %}
+    <p>{{ package_error }}</p>
+    {% elif package %}
+    <p class="st-muted">{{ package.instructions }}</p>
+    <p class="st-muted">Platform {{ package.platform_label }} · account {{ package.account_id or 'none' }} · approval {{ package.approval_id }} · active: {{ 'yes' if package.approval_is_active else 'no' }}</p>
+    {% if package.disclosures %}
+    <p><strong>Required disclosures:</strong> {{ package.disclosures|join('; ') }}</p>
+    {% endif %}
+    {% if package.media %}
+    <ul>
+      {% for item in package.media %}
+      {% if item.missing %}
+      <li>missing asset: {{ item.asset_id or item.raw }}</li>
+      {% else %}
+      <li>{{ item.asset_id }} [{{ item.role }}/{{ item.kind }}] — {{ 'present' if item.file_exists else 'MISSING ON DISK' }}: <span class="mono">{{ item.path }}</span>
+        {% if item.attribution %} · attribution: {{ item.attribution }}{% endif %}
+        {% if item.licence %} · licence: {{ item.licence }}{% endif %}
+      </li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <p><a href="{{ url_for('studio_panel.publishing_package_download', publication_id=selected.publication_id) }}">Download package (Markdown)</a></p>
+    <pre class="mono">{{ package.markdown }}</pre>
+    {% if selected.state in ('ready', 'scheduled', 'failed', 'needs_correction') %}
+    <h3>Mark as posted</h3>
+    <p class="st-muted">Use this after you post the package yourself. It will be recorded as posted by {{ admin_id }} and stays unverified against the platform.</p>
+    <form method="post" action="{{ url_for('studio_panel.publishing_mark_posted', publication_id=selected.publication_id) }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="st-field">
+        <label for="mark-url">Post URL</label>
+        <input id="mark-url" name="url" type="url" maxlength="500" value="">
+      </div>
+      <div class="st-field">
+        <label for="mark-external">Platform post id (optional if URL is given)</label>
+        <input id="mark-external" name="external_id" type="text" maxlength="200" value="">
+      </div>
+      <div class="st-field">
+        <label for="mark-note">Note</label>
+        <input id="mark-note" name="note" type="text" maxlength="500" value="">
+      </div>
+      <button type="submit">Mark as posted</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="st-card">
+    <h2>Registered accounts</h2>
+    {% if not accounts %}
+    <div class="st-empty">
+      <p>No accounts registered.</p>
+      <p class="st-muted">Registering an account records its platform, name, vault credential reference and granted scopes. It never makes a channel connected on its own — the capability check above decides.</p>
+    </div>
+    {% else %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead><tr><th>account</th><th>platform</th><th>status</th><th>credential ref</th><th>scopes</th><th>last check</th></tr></thead>
+        <tbody>
+          {% for account in accounts %}
+          <tr>
+            <td>{{ account.account_name }}<br><span class="st-muted mono">{{ account.account_id }}</span></td>
+            <td>{{ account.platform }}</td>
+            <td><span class="st-badge {{ 'live' if account.status == 'connected' else '' }}">{{ account.status_label }}</span></td>
+            <td>{{ account.secret_ref or 'none' }}</td>
+            <td>{% for scope in account.scopes %}<span class="st-badge">{{ scope }}</span> {% endfor %}{% if not account.scopes %}<span class="st-muted">none</span>{% endif %}</td>
+            <td class="mono">{{ account.last_checked_at or 'never' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

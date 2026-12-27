@@ -113,8 +113,19 @@ class PoliteSession:
         if remaining > 0:
             self._sleep(remaining)
 
-    def get(self, url: str, *, accept: str | None = None) -> Fetched:
-        """Fetch ``url``; retry transient failures; raise :class:`FetchError`."""
+    def get(
+        self,
+        url: str,
+        *,
+        accept: str | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> Fetched:
+        """Fetch ``url``; retry transient failures; raise :class:`FetchError`.
+
+        ``extra_headers`` lets a caller add conditional-request headers
+        (``If-None-Match`` / ``If-Modified-Since``, spec §7.4) without changing the
+        default request shape.
+        """
         policy.guard(url, capability=self.capability, provider="scraper")
         last_reason = "unknown error"
         last_status: int | None = None
@@ -122,12 +133,18 @@ class PoliteSession:
         for attempt in range(self.retries):
             self._wait()
             self._last_request = time.monotonic()
-            headers = {"Accept": accept} if accept else None
+            headers: dict[str, str] = {}
+            if accept:
+                headers["Accept"] = accept
+            if extra_headers:
+                for key, value in extra_headers.items():
+                    headers[str(key)] = str(value)
+            request_headers = headers or None
             try:
                 response = self._session.get(
                     url,
                     timeout=(min(10.0, self.timeout), self.timeout),
-                    headers=headers,
+                    headers=request_headers,
                     stream=True,
                 )
             except requests.RequestException as exc:

@@ -11,9 +11,12 @@ Rules this module is written to, all of them load-bearing:
   copy is the rollback path.
 * **Nothing editorial is written here.** Backfills are separate functions that a
   caller invokes explicitly, so an ordinary ``connect()`` never rewrites a brief.
-* **Zero cost is enforced by the schema.** ``provider_calls`` and ``agent_runs``
-  both carry ``CHECK (cost_inr = 0)``, so a paid call cannot be recorded even if
-  a future adapter tried to report one.
+* **Zero cost was enforced by the v5 schema.** ``provider_calls`` and ``agent_runs``
+  both carried ``CHECK (cost_inr = 0)``, so a paid call could not be recorded even if
+  a future adapter tried to report one. Schema v6, below, rebuilds those seven tables
+  with ``CHECK (cost_inr >= 0)`` so the budget ledger has somewhere to put a metered
+  amount; the policy module still refuses a non-zero cost until the owner enables the
+  paid path.
 * **Late additions stay additive too.** ``agent_runs.attempts`` and
   ``agent_runs.repairs`` were added to this version on 2026-12-11, when the model
   gateway needed a counted repair to be a stored fact rather than a log line, and the
@@ -30,13 +33,20 @@ Rules this module is written to, all of them load-bearing:
   table that already exists is the case that needs ``ensure_ledger_columns``, which is why
   that list exists.
 
-``initialize_schema`` calls :func:`migrate_v5`; nothing else needs to.
+``initialize_schema`` calls :func:`migrate_v5`, then :func:`migrate_v6`, then
+:func:`migrate_v7`; nothing else needs to.
+
+Schema v7 (below) is the Studio foundation: additive tables for brand profiles,
+research sources/topics, ideas, campaigns, campaign approvals, workflow runs and
+stages, agents, goals and measurements, social accounts, secret references,
+audit logs and the knowledge base. It creates no rows and alters no earlier table.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 from typing import Any, Iterable
 
@@ -597,13 +607,27 @@ def migrate_v5(connection: sqlite3.Connection) -> dict[str, Any]:
     missing = _missing_tables(connection)
     connection.executescript(MIGRATION_V5_SQL)
     added = ensure_ledger_columns(connection)
-    connection.execute(
-        """
-        INSERT INTO meta(key, value) VALUES('schema_version', ?)
-        ON CONFLICT(key) DO UPDATE SET value = excluded.value
-        """,
-        (SCHEMA_VERSION_V5,),
-    )
+    # Never write the version downwards: once v6 is recorded, an ordinary connect() runs
+    # this v5 function first, and stamping 5 here would make the database claim a version
+    # it has outgrown — and would make migrate_v6 think it had work to do on every open.
+    stored = connection.execute(
+        "SELECT value FROM meta WHERE key = 'schema_version'"
+    ).fetchone()
+    if stored is None:
+        connection.execute(
+            "INSERT INTO meta(key, value) VALUES('schema_version', ?)",
+            (SCHEMA_VERSION_V5,),
+        )
+    else:
+        try:
+            older = int(str(stored[0])) < int(SCHEMA_VERSION_V5)
+        except ValueError:
+            older = True
+        if older:
+            connection.execute(
+                "UPDATE meta SET value = ? WHERE key = 'schema_version'",
+                (SCHEMA_VERSION_V5,),
+            )
     connection.commit()
     return {
         "previous_version": before.pop() if before else "",
@@ -906,3 +930,1870 @@ def table_counts(connection: sqlite3.Connection) -> dict[str, int]:
         except sqlite3.Error:
             counts[table] = -1
     return counts
+
+
+# ---------------------------------------------------------------------------
+# Schema v6: the budget spine
+# ---------------------------------------------------------------------------
+#
+# v6 exists for one reason: the owner has authorised a paid cloud model inside a
+# fixed INR 1,000/month envelope, so the schema can no longer pretend that every
+# cost is zero. Three things change together, because the first without the others
+# would leave the platform unable to record what it spent:
+#
+# 1. The seven tables that carry ``CHECK (cost_inr = 0)`` are rebuilt with
+#    ``CHECK (cost_inr >= 0)``. A negative cost is still refused — that is a bug,
+#    not a value — but a real, metered amount is now storable.
+# 2. ``model_prices`` and ``budget_ledger`` are added: the price registry and the
+#    per-call ledger the budget guard reads before it allows a paid request.
+# 3. ``schema_migrations`` is added, so "which version is this database" stops
+#    being answerable only from a single ``meta`` row and a set of table names.
+#
+# The rebuild is driven from ``sqlite_master`` rather than from a second copy of
+# each table's DDL. Two copies drift; the live table cannot. The replacement is
+# textual and checked: after the swap the new DDL must contain ``cost_inr >= 0``
+# and must not contain ``cost_inr = 0``, or the migration raises.
+
+SCHEMA_VERSION_V6 = "6"
+
+#: The tables whose DDL refuses a non-zero cost in v5. Order matters only for the
+#: report; each rebuild is independent.
+COST_CONSTRAINED_TABLES: tuple[str, ...] = (
+    "verification_reports",
+    "provider_calls",
+    "agent_runs",
+    "publications",
+    "analytics_observations",
+    "analytics_reports",
+    "profile_proposals",
+)
+
+_COST_ZERO_CHECK = re.compile(r"CHECK\s*\(\s*cost_inr\s*=\s*0\s*\)", re.IGNORECASE)
+
+MIGRATION_V6_SQL = """
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version     TEXT PRIMARY KEY,
+    applied_at  TEXT NOT NULL,
+    detail_json TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS model_prices (
+    price_id                TEXT PRIMARY KEY,
+    provider                TEXT NOT NULL,
+    model                   TEXT NOT NULL,
+    input_usd_per_m         REAL NOT NULL CHECK (input_usd_per_m >= 0),
+    output_usd_per_m        REAL NOT NULL CHECK (output_usd_per_m >= 0),
+    cached_input_usd_per_m  REAL NOT NULL DEFAULT 0 CHECK (cached_input_usd_per_m >= 0),
+    batch_discount          REAL NOT NULL DEFAULT 0 CHECK (batch_discount >= 0 AND batch_discount < 1),
+    effective_from          TEXT NOT NULL,
+    source_url              TEXT NOT NULL DEFAULT '',
+    retrieved_on            TEXT NOT NULL,
+    notes                   TEXT NOT NULL DEFAULT '',
+    created_at              TEXT NOT NULL,
+    UNIQUE (provider, model, effective_from)
+);
+
+CREATE INDEX IF NOT EXISTS idx_prices_lookup
+    ON model_prices(provider, model, effective_from);
+
+CREATE TABLE IF NOT EXISTS budget_ledger (
+    entry_id      TEXT PRIMARY KEY,
+    month         TEXT NOT NULL,
+    provider      TEXT NOT NULL,
+    model         TEXT NOT NULL,
+    endpoint      TEXT NOT NULL DEFAULT '',
+    workflow      TEXT NOT NULL DEFAULT '',
+    parent_id     TEXT NOT NULL DEFAULT '',
+    input_tokens  INTEGER NOT NULL DEFAULT 0 CHECK (input_tokens >= 0),
+    output_tokens INTEGER NOT NULL DEFAULT 0 CHECK (output_tokens >= 0),
+    cached_tokens INTEGER NOT NULL DEFAULT 0 CHECK (cached_tokens >= 0),
+    usd           REAL NOT NULL DEFAULT 0 CHECK (usd >= 0),
+    fx_rate       REAL NOT NULL DEFAULT 0 CHECK (fx_rate >= 0),
+    inr           REAL NOT NULL DEFAULT 0 CHECK (inr >= 0),
+    price_id      TEXT NOT NULL DEFAULT '',
+    created_at    TEXT NOT NULL,
+    detail_json   TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE INDEX IF NOT EXISTS idx_budget_month
+    ON budget_ledger(month);
+CREATE INDEX IF NOT EXISTS idx_budget_provider
+    ON budget_ledger(provider, created_at);
+"""
+
+#: The three candidates the migration report shortlists, at the prices verified on
+#: 2026-12-15. They are reference rows, not a provider decision: the golden-set gate
+#: decides which model production uses, and the owner can add or re-price a row
+#: without a code change. USD per 1M tokens; ``batch_discount`` is a fraction
+#: (0.5 = the 50% batch discount all three vendors publish).
+MODEL_PRICE_SEEDS: tuple[dict[str, Any], ...] = (
+    {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "input_usd_per_m": 0.10,
+        "output_usd_per_m": 0.50,
+        "cached_input_usd_per_m": 0.01,
+        "batch_discount": 0.5,
+        "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "notes": "Read from the vendor pricing page on 2026-12-15; prompts <=100K tokens.",
+    },
+    {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "input_usd_per_m": 0.10,
+        "output_usd_per_m": 0.50,
+        "cached_input_usd_per_m": 0.01,
+        "batch_discount": 0.5,
+        "source_url": "https://developers.openai.com/api/docs/pricing",
+        "notes": "Read from the vendor pricing page on 2026-12-15.",
+    },
+    {
+        "provider": "google",
+        "model": "gemini-3.5-flash-lite",
+        "input_usd_per_m": 0.30,
+        "output_usd_per_m": 2.50,
+        "cached_input_usd_per_m": 0.03,
+        "batch_discount": 0.5,
+        "source_url": "https://aistudio.google.com/docs/pricing",
+        "notes": "Read from the vendor pricing page on 2026-12-15.",
+    },
+)
+
+_PRICE_RETRIEVED_ON = "2026-12-15"
+_PRICE_EFFECTIVE_FROM = "2026-12-15"
+
+
+def has_v6(connection: sqlite3.Connection) -> bool:
+    """Whether the budget spine is already in place on this connection."""
+    names = {
+        str(row[0])
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    return {"budget_ledger", "model_prices", "schema_migrations"} <= names
+
+
+def _zero_cost_tables(connection: sqlite3.Connection) -> list[str]:
+    """The cost-constrained tables that still carry ``CHECK (cost_inr = 0)``."""
+    pending: list[str] = []
+    for table in COST_CONSTRAINED_TABLES:
+        row = connection.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
+            (table,),
+        ).fetchone()
+        if row is None or not row[0]:
+            continue
+        if _COST_ZERO_CHECK.search(str(row[0])):
+            pending.append(table)
+    return pending
+
+
+def _rebuild_cost_table(connection: sqlite3.Connection, table: str) -> str:
+    """Rebuild one table with ``CHECK (cost_inr >= 0)``, keeping every row and index.
+
+    Returns the table name when it was rebuilt, ``""`` when there was nothing to do.
+    Raises when the swap would not have produced the intended constraint, because a
+    silent no-op here is exactly the failure mode this migration must not have.
+    """
+    row = connection.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)
+    ).fetchone()
+    if row is None or not row[0]:
+        return ""
+    sql = str(row[0])
+    if not _COST_ZERO_CHECK.search(sql):
+        return ""
+
+    columns = [
+        str(item[1])
+        for item in connection.execute(f"PRAGMA table_info({table})").fetchall()
+    ]
+    if "cost_inr" not in columns:
+        return ""
+    # An AUTOINCREMENT table keeps its high-water mark in sqlite_sequence; dropping the
+    # original row would let a rebuilt table reuse ids of deleted rows, so the value is
+    # read here and merged back after the rename.
+    sequence = 0
+    try:
+        seq_row = connection.execute(
+            "SELECT seq FROM sqlite_sequence WHERE name = ?", (table,)
+        ).fetchone()
+        if seq_row is not None:
+            sequence = int(seq_row[0] or 0)
+    except sqlite3.OperationalError:
+        sequence = 0
+    index_sql = [
+        str(item[0])
+        for item in connection.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ?"
+            " AND sql IS NOT NULL",
+            (table,),
+        ).fetchall()
+    ]
+    trigger_sql = [
+        str(item[0])
+        for item in connection.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ?"
+            " AND sql IS NOT NULL",
+            (table,),
+        ).fetchall()
+    ]
+
+    new_sql = _COST_ZERO_CHECK.sub("CHECK (cost_inr >= 0)", sql)
+    new_sql = re.sub(
+        r"(CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?)['\"`]?"
+        + re.escape(table)
+        + r"['\"`]?",
+        lambda match: match.group(1) + f"{table}__v6",
+        new_sql,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    if table not in new_sql or f"{table}__v6" not in new_sql:
+        raise sqlite3.OperationalError(
+            f"v6: could not rename the rebuilt DDL for {table}; refusing to continue"
+        )
+    if "cost_inr >= 0" not in new_sql or _COST_ZERO_CHECK.search(new_sql):
+        raise sqlite3.OperationalError(
+            f"v6: the rebuilt DDL for {table} did not take the new cost check"
+        )
+
+    connection.execute(f"DROP TABLE IF EXISTS {table}__v6")
+    connection.execute(new_sql)
+    named = ", ".join(f'"{name}"' for name in columns)
+    connection.execute(
+        f'INSERT INTO "{table}__v6" ({named}) SELECT {named} FROM "{table}"'
+    )
+    connection.execute(f'DROP TABLE "{table}"')
+    connection.execute(f'ALTER TABLE "{table}__v6" RENAME TO "{table}"')
+    if sequence:
+        current = connection.execute(
+            "SELECT seq FROM sqlite_sequence WHERE name = ?", (table,)
+        ).fetchone()
+        keep = max(sequence, int(current[0] or 0) if current is not None else 0)
+        if current is None:
+            connection.execute(
+                "INSERT INTO sqlite_sequence(name, seq) VALUES (?, ?)", (table, keep)
+            )
+        else:
+            connection.execute(
+                "UPDATE sqlite_sequence SET seq = ? WHERE name = ?", (keep, table)
+            )
+    for statement in index_sql + trigger_sql:
+        connection.execute(statement)
+
+    check = connection.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)
+    ).fetchone()
+    if check is None or "cost_inr >= 0" not in str(check[0]):
+        raise sqlite3.OperationalError(f"v6: {table} did not keep the new cost check")
+    return table
+
+
+def seed_model_prices(connection: sqlite3.Connection) -> int:
+    """Insert the reference price rows where they are absent; return how many were added."""
+    added = 0
+    for seed in MODEL_PRICE_SEEDS:
+        price_id = deterministic_id(
+            "prc", seed["provider"], seed["model"], _PRICE_EFFECTIVE_FROM
+        )
+        before = connection.execute(
+            "SELECT 1 FROM model_prices WHERE price_id = ?", (price_id,)
+        ).fetchone()
+        if before is not None:
+            continue
+        connection.execute(
+            """
+            INSERT INTO model_prices (
+                price_id, provider, model, input_usd_per_m, output_usd_per_m,
+                cached_input_usd_per_m, batch_discount, effective_from,
+                source_url, retrieved_on, notes, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                price_id,
+                seed["provider"],
+                seed["model"],
+                seed["input_usd_per_m"],
+                seed["output_usd_per_m"],
+                seed["cached_input_usd_per_m"],
+                seed["batch_discount"],
+                _PRICE_EFFECTIVE_FROM,
+                seed["source_url"],
+                _PRICE_RETRIEVED_ON,
+                seed["notes"],
+                utc_now(),
+            ),
+        )
+        added += 1
+    return added
+
+
+def migrate_v6(connection: sqlite3.Connection) -> dict[str, Any]:
+    """Apply the budget spine. Safe to call on every connect.
+
+    The seven rebuilds run inside one transaction with foreign-key enforcement
+    suspended (``PRAGMA foreign_keys`` is a no-op inside a transaction, so it is set
+    before ``BEGIN``). No other table references these seven, which is why dropping
+    and renaming them cannot orphan a row; the foreign keys they themselves carry
+    point at ``briefs`` and ``content_items``, and those parents are never touched.
+    """
+    row = connection.execute(
+        "SELECT value FROM meta WHERE key = 'schema_version'"
+    ).fetchone()
+    before = str(row[0]) if row else ""
+    existing = {
+        str(item[0])
+        for item in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    missing = [
+        name
+        for name in ("schema_migrations", "model_prices", "budget_ledger")
+        if name not in existing
+    ]
+    pending = _zero_cost_tables(connection)
+    if (
+        not missing
+        and not pending
+        and _version_number(before) >= int(SCHEMA_VERSION_V6)
+    ):
+        # Nothing to do, and nothing may be written: an ordinary connect() on an already
+        # migrated database must leave every byte of it alone, which is what lets callers
+        # compare the file before and after a dry run. A version newer than 6 (v7 and on)
+        # counts as "already current" here too: v6 must not stamp 6 over a 7 on every open.
+        return {
+            "previous_version": before,
+            "version": SCHEMA_VERSION_V6,
+            "created_tables": [],
+            "rebuilt": [],
+            "seeded_prices": 0,
+            "applied": False,
+        }
+    connection.executescript(MIGRATION_V6_SQL)
+
+    fk_was_on = bool(connection.execute("PRAGMA foreign_keys").fetchone()[0])
+    if fk_was_on:
+        connection.execute("PRAGMA foreign_keys = OFF")
+    rebuilt: list[str] = []
+    seeded = 0
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        seeded = seed_model_prices(connection)
+        for table in pending:
+            done = _rebuild_cost_table(connection, table)
+            if done:
+                rebuilt.append(done)
+        detail = {
+            "rebuilt": rebuilt,
+            "seeded_prices": seeded,
+            "previous_version": before,
+        }
+        connection.execute(
+            """
+            INSERT INTO schema_migrations(version, applied_at, detail_json)
+            VALUES (?, ?, ?)
+            ON CONFLICT(version) DO UPDATE SET
+                applied_at = excluded.applied_at,
+                detail_json = excluded.detail_json
+            """,
+            (SCHEMA_VERSION_V6, utc_now(), json.dumps(detail, sort_keys=True)),
+        )
+        connection.execute(
+            """
+            INSERT INTO meta(key, value) VALUES('schema_version', ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+            (SCHEMA_VERSION_V6,),
+        )
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        if fk_was_on:
+            connection.execute("PRAGMA foreign_keys = ON")
+
+    return {
+        "previous_version": before,
+        "version": SCHEMA_VERSION_V6,
+        "created_tables": missing,
+        "rebuilt": rebuilt,
+        "seeded_prices": seeded,
+        "applied": bool(missing or rebuilt or seeded or before != SCHEMA_VERSION_V6),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Schema v7: the Studio foundation
+# ---------------------------------------------------------------------------
+#
+# Additive only. Every table here is new; no v1-v6 table is altered, renamed or
+# dropped, and no editorial row is written by the migration itself. Brand, source,
+# agent and goal seeds are the caller's job (lexbrief.studio.*), so an ordinary
+# connect() on a v6 database creates empty structures and stops.
+#
+# Conventions kept from earlier versions:
+#   * TEXT primary keys with a short prefix (``brand_``, ``camp_``, ...). They stay
+#     TEXT so a UUID can be stored where the brief asks for one.
+#   * Timestamps are UTC ISO-8601 strings written by ``utc_now()``.
+#   * Nullable foreign keys default to NULL, never '', so ON DELETE SET NULL and
+#     foreign_key_check both behave.
+#   * Soft quotas are data (``allocation_soft``), never CHECK-enforced ceilings.
+#   * ``secret_refs`` carries references and metadata only. There is no column a
+#     plaintext secret could be written into.
+#
+# The knowledge base full-text index is FTS5 when the SQLite build has it. It is
+# created conditionally and the result is recorded in schema_migrations.detail_json;
+# without FTS5 the table and its triggers are simply absent and nothing fails.
+
+SCHEMA_VERSION_V7 = "7"
+
+V7_TABLES: tuple[str, ...] = (
+    "brand_profiles",
+    "brand_pillars",
+    "editorial_series",
+    "editorial_rules",
+    "audience_segments",
+    "brand_templates",
+    "research_sources",
+    "discovered_topics",
+    "topic_entities",
+    "topic_scores",
+    "ideas",
+    "campaigns",
+    "campaign_approvals",
+    "workflow_runs",
+    "workflow_stages",
+    "agents",
+    "goals",
+    "goal_measurements",
+    "social_accounts",
+    "secret_refs",
+    "audit_logs",
+    "knowledge_entries",
+)
+
+MIGRATION_V7_SQL = """
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version     TEXT PRIMARY KEY,
+    applied_at  TEXT NOT NULL,
+    detail_json TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS brand_profiles (
+    profile_id      TEXT PRIMARY KEY,
+    name            TEXT NOT NULL,
+    tagline         TEXT NOT NULL DEFAULT '',
+    positioning     TEXT NOT NULL DEFAULT '',
+    mission         TEXT NOT NULL DEFAULT '',
+    voice_json      TEXT NOT NULL DEFAULT '{}',
+    visual_json     TEXT NOT NULL DEFAULT '{}',
+    is_default      INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
+    status          TEXT NOT NULL DEFAULT 'active',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_brand_profiles_default
+    ON brand_profiles(is_default) WHERE is_default = 1;
+
+CREATE TABLE IF NOT EXISTS brand_pillars (
+    pillar_id       TEXT PRIMARY KEY,
+    profile_id      TEXT NOT NULL
+                    REFERENCES brand_profiles(profile_id) ON DELETE CASCADE,
+    name            TEXT NOT NULL,
+    slug            TEXT NOT NULL,
+    description     TEXT NOT NULL DEFAULT '',
+    allocation_pct  REAL NOT NULL DEFAULT 0
+                    CHECK (allocation_pct >= 0 AND allocation_pct <= 100),
+    allocation_soft INTEGER NOT NULL DEFAULT 1
+                    CHECK (allocation_soft IN (0, 1)),
+    sort_order      INTEGER NOT NULL DEFAULT 0,
+    active          INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL,
+    UNIQUE (profile_id, slug)
+);
+
+CREATE INDEX IF NOT EXISTS idx_brand_pillars_profile
+    ON brand_pillars(profile_id, sort_order);
+
+CREATE TABLE IF NOT EXISTS editorial_series (
+    series_id       TEXT PRIMARY KEY,
+    profile_id      TEXT NOT NULL
+                    REFERENCES brand_profiles(profile_id) ON DELETE CASCADE,
+    pillar_id       TEXT REFERENCES brand_pillars(pillar_id) ON DELETE SET NULL,
+    name            TEXT NOT NULL,
+    slug            TEXT NOT NULL,
+    description     TEXT NOT NULL DEFAULT '',
+    cadence         TEXT NOT NULL DEFAULT '',
+    format_json     TEXT NOT NULL DEFAULT '[]',
+    active          INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL,
+    UNIQUE (profile_id, slug)
+);
+
+CREATE INDEX IF NOT EXISTS idx_editorial_series_profile
+    ON editorial_series(profile_id);
+
+CREATE TABLE IF NOT EXISTS editorial_rules (
+    rule_id         TEXT PRIMARY KEY,
+    profile_id      TEXT NOT NULL
+                    REFERENCES brand_profiles(profile_id) ON DELETE CASCADE,
+    kind            TEXT NOT NULL DEFAULT 'voice',
+    title           TEXT NOT NULL,
+    body            TEXT NOT NULL DEFAULT '',
+    mandatory       INTEGER NOT NULL DEFAULT 0 CHECK (mandatory IN (0, 1)),
+    sort_order      INTEGER NOT NULL DEFAULT 0,
+    active          INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_editorial_rules_profile
+    ON editorial_rules(profile_id, kind);
+
+CREATE TABLE IF NOT EXISTS audience_segments (
+    segment_id      TEXT PRIMARY KEY,
+    profile_id      TEXT NOT NULL
+                    REFERENCES brand_profiles(profile_id) ON DELETE CASCADE,
+    name            TEXT NOT NULL,
+    slug            TEXT NOT NULL,
+    description     TEXT NOT NULL DEFAULT '',
+    needs           TEXT NOT NULL DEFAULT '',
+    platforms_json  TEXT NOT NULL DEFAULT '[]',
+    sort_order      INTEGER NOT NULL DEFAULT 0,
+    active          INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL,
+    UNIQUE (profile_id, slug)
+);
+
+CREATE INDEX IF NOT EXISTS idx_audience_segments_profile
+    ON audience_segments(profile_id, sort_order);
+
+CREATE TABLE IF NOT EXISTS brand_templates (
+    template_id     TEXT PRIMARY KEY,
+    profile_id      TEXT NOT NULL
+                    REFERENCES brand_profiles(profile_id) ON DELETE CASCADE,
+    kind            TEXT NOT NULL DEFAULT 'thumbnail',
+    name            TEXT NOT NULL,
+    format          TEXT NOT NULL DEFAULT '',
+    spec_json       TEXT NOT NULL DEFAULT '{}',
+    is_builtin      INTEGER NOT NULL DEFAULT 0 CHECK (is_builtin IN (0, 1)),
+    active          INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL,
+    UNIQUE (profile_id, kind, name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_brand_templates_profile
+    ON brand_templates(profile_id, kind);
+
+CREATE TABLE IF NOT EXISTS research_sources (
+    source_id       TEXT PRIMARY KEY,
+    name            TEXT NOT NULL,
+    url             TEXT NOT NULL DEFAULT '',
+    kind            TEXT NOT NULL DEFAULT 'rss',
+    category        TEXT NOT NULL DEFAULT '',
+    pillar_slug     TEXT NOT NULL DEFAULT '',
+    reliability     TEXT NOT NULL DEFAULT 'unrated',
+    reliability_note TEXT NOT NULL DEFAULT '',
+    active          INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+    is_default      INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
+    last_fetched_at TEXT NOT NULL DEFAULT '',
+    detail_json     TEXT NOT NULL DEFAULT '{}',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_research_sources_url
+    ON research_sources(url) WHERE url <> '';
+CREATE INDEX IF NOT EXISTS idx_research_sources_active
+    ON research_sources(active, category);
+
+CREATE TABLE IF NOT EXISTS discovered_topics (
+    topic_id        TEXT PRIMARY KEY,
+    source_id       TEXT REFERENCES research_sources(source_id) ON DELETE SET NULL,
+    title           TEXT NOT NULL,
+    url             TEXT NOT NULL DEFAULT '',
+    canonical_url   TEXT NOT NULL DEFAULT '',
+    url_hash        TEXT NOT NULL DEFAULT '',
+    content_hash    TEXT NOT NULL DEFAULT '',
+    publisher       TEXT NOT NULL DEFAULT '',
+    summary         TEXT NOT NULL DEFAULT '',
+    pillar_slug     TEXT NOT NULL DEFAULT '',
+    published_at    TEXT NOT NULL DEFAULT '',
+    event_date      TEXT NOT NULL DEFAULT '',
+    retrieved_at    TEXT NOT NULL DEFAULT '',
+    status          TEXT NOT NULL DEFAULT 'discovered',
+    detail_json     TEXT NOT NULL DEFAULT '{}',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_topics_url_hash
+    ON discovered_topics(url_hash) WHERE url_hash <> '';
+CREATE INDEX IF NOT EXISTS idx_topics_content_hash
+    ON discovered_topics(content_hash);
+CREATE INDEX IF NOT EXISTS idx_topics_status
+    ON discovered_topics(status, retrieved_at);
+CREATE INDEX IF NOT EXISTS idx_topics_pillar
+    ON discovered_topics(pillar_slug, published_at);
+CREATE INDEX IF NOT EXISTS idx_topics_source
+    ON discovered_topics(source_id);
+
+CREATE TABLE IF NOT EXISTS topic_entities (
+    entity_id       TEXT PRIMARY KEY,
+    topic_id        TEXT NOT NULL
+                    REFERENCES discovered_topics(topic_id) ON DELETE CASCADE,
+    entity_type     TEXT NOT NULL DEFAULT 'other',
+    name            TEXT NOT NULL,
+    canonical_name  TEXT NOT NULL DEFAULT '',
+    created_at      TEXT NOT NULL,
+    UNIQUE (topic_id, entity_type, name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_topic_entities_name
+    ON topic_entities(entity_type, name);
+CREATE INDEX IF NOT EXISTS idx_topic_entities_topic
+    ON topic_entities(topic_id);
+
+CREATE TABLE IF NOT EXISTS topic_scores (
+    score_id                TEXT PRIMARY KEY,
+    topic_id                TEXT NOT NULL UNIQUE
+                            REFERENCES discovered_topics(topic_id) ON DELETE CASCADE,
+    brand_fit               REAL NOT NULL DEFAULT 0,
+    source_quality          REAL NOT NULL DEFAULT 0,
+    timeliness              REAL NOT NULL DEFAULT 0,
+    audience_interest       REAL NOT NULL DEFAULT 0,
+    originality             REAL NOT NULL DEFAULT 0,
+    platform_suitability    REAL NOT NULL DEFAULT 0,
+    production_feasibility  REAL NOT NULL DEFAULT 0,
+    total                   REAL NOT NULL DEFAULT 0,
+    weights_version         TEXT NOT NULL DEFAULT 'v1',
+    components_json         TEXT NOT NULL DEFAULT '{}',
+    editorial_risk          TEXT NOT NULL DEFAULT 'unrated',
+    risk_notes              TEXT NOT NULL DEFAULT '',
+    scored_at               TEXT NOT NULL DEFAULT '',
+    created_at              TEXT NOT NULL,
+    updated_at              TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_topic_scores_total
+    ON topic_scores(total, scored_at);
+
+CREATE TABLE IF NOT EXISTS ideas (
+    idea_id                 TEXT PRIMARY KEY,
+    topic_id                TEXT REFERENCES discovered_topics(topic_id) ON DELETE SET NULL,
+    working_title           TEXT NOT NULL DEFAULT '',
+    central_question        TEXT NOT NULL DEFAULT '',
+    audience                TEXT NOT NULL DEFAULT '',
+    thesis                  TEXT NOT NULL DEFAULT '',
+    why_now                 TEXT NOT NULL DEFAULT '',
+    narrative_structure_json TEXT NOT NULL DEFAULT '[]',
+    counterarguments_json   TEXT NOT NULL DEFAULT '[]',
+    evidence_required_json  TEXT NOT NULL DEFAULT '[]',
+    platforms_json          TEXT NOT NULL DEFAULT '[]',
+    formats_json            TEXT NOT NULL DEFAULT '[]',
+    differentiation         TEXT NOT NULL DEFAULT '',
+    risk_rating             TEXT NOT NULL DEFAULT 'unrated',
+    next_action             TEXT NOT NULL DEFAULT '',
+    status                  TEXT NOT NULL DEFAULT 'proposed',
+    created_at              TEXT NOT NULL,
+    updated_at              TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_ideas_topic
+    ON ideas(topic_id);
+CREATE INDEX IF NOT EXISTS idx_ideas_status
+    ON ideas(status, updated_at);
+
+CREATE TABLE IF NOT EXISTS campaigns (
+    campaign_id     TEXT PRIMARY KEY,
+    idea_id         TEXT REFERENCES ideas(idea_id) ON DELETE SET NULL,
+    topic_id        TEXT REFERENCES discovered_topics(topic_id) ON DELETE SET NULL,
+    profile_id      TEXT REFERENCES brand_profiles(profile_id) ON DELETE SET NULL,
+    title           TEXT NOT NULL DEFAULT '',
+    pillar_slug     TEXT NOT NULL DEFAULT '',
+    state           TEXT NOT NULL DEFAULT 'DISCOVERED',
+    risk_flags_json TEXT NOT NULL DEFAULT '[]',
+    on_hold_reason  TEXT NOT NULL DEFAULT '',
+    approval_id     TEXT NOT NULL DEFAULT '',
+    frozen_hash     TEXT NOT NULL DEFAULT '',
+    state_changed_at TEXT NOT NULL DEFAULT '',
+    detail_json     TEXT NOT NULL DEFAULT '{}',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_campaigns_state
+    ON campaigns(state, updated_at);
+CREATE INDEX IF NOT EXISTS idx_campaigns_idea
+    ON campaigns(idea_id);
+
+CREATE TABLE IF NOT EXISTS campaign_approvals (
+    approval_id     TEXT PRIMARY KEY,
+    campaign_id     TEXT NOT NULL
+                    REFERENCES campaigns(campaign_id) ON DELETE CASCADE,
+    approver        TEXT NOT NULL DEFAULT 'owner',
+    approved_at     TEXT NOT NULL,
+    content_hash    TEXT NOT NULL,
+    frozen_json     TEXT NOT NULL DEFAULT '{}',
+    schedule_at     TEXT NOT NULL DEFAULT '',
+    schedule_tz     TEXT NOT NULL DEFAULT '',
+    status          TEXT NOT NULL DEFAULT 'active',
+    invalidated_at  TEXT NOT NULL DEFAULT '',
+    invalidated_reason TEXT NOT NULL DEFAULT '',
+    notes           TEXT NOT NULL DEFAULT '',
+    created_at      TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_campaign_approvals_campaign
+    ON campaign_approvals(campaign_id, approved_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_campaign_approvals_active
+    ON campaign_approvals(campaign_id) WHERE status = 'active';
+
+CREATE TABLE IF NOT EXISTS workflow_runs (
+    run_id          TEXT PRIMARY KEY,
+    kind            TEXT NOT NULL DEFAULT 'newsroom_run',
+    trigger         TEXT NOT NULL DEFAULT 'manual',
+    actor           TEXT NOT NULL DEFAULT 'owner',
+    status          TEXT NOT NULL DEFAULT 'queued',
+    started_at      TEXT NOT NULL DEFAULT '',
+    finished_at     TEXT NOT NULL DEFAULT '',
+    error           TEXT NOT NULL DEFAULT '',
+    detail_json     TEXT NOT NULL DEFAULT '{}',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_workflow_runs_status
+    ON workflow_runs(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_workflow_runs_kind
+    ON workflow_runs(kind, created_at);
+
+CREATE TABLE IF NOT EXISTS workflow_stages (
+    stage_id        TEXT PRIMARY KEY,
+    run_id          TEXT NOT NULL
+                    REFERENCES workflow_runs(run_id) ON DELETE CASCADE,
+    stage           TEXT NOT NULL,
+    sequence        INTEGER NOT NULL DEFAULT 0,
+    status          TEXT NOT NULL DEFAULT 'pending',
+    attempts        INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    started_at      TEXT NOT NULL DEFAULT '',
+    finished_at     TEXT NOT NULL DEFAULT '',
+    error           TEXT NOT NULL DEFAULT '',
+    output_json     TEXT NOT NULL DEFAULT '{}',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL,
+    UNIQUE (run_id, stage)
+);
+
+CREATE INDEX IF NOT EXISTS idx_workflow_stages_run
+    ON workflow_stages(run_id, sequence);
+
+CREATE TABLE IF NOT EXISTS agents (
+    agent_id        TEXT PRIMARY KEY,
+    name            TEXT NOT NULL UNIQUE,
+    role            TEXT NOT NULL DEFAULT '',
+    description     TEXT NOT NULL DEFAULT '',
+    enabled         INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+    provider        TEXT NOT NULL DEFAULT '',
+    model           TEXT NOT NULL DEFAULT '',
+    prompt_version  TEXT NOT NULL DEFAULT '',
+    tools_json      TEXT NOT NULL DEFAULT '[]',
+    permissions_json TEXT NOT NULL DEFAULT '{}',
+    evaluation_json TEXT NOT NULL DEFAULT '{}',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS goals (
+    goal_id         TEXT PRIMARY KEY,
+    profile_id      TEXT REFERENCES brand_profiles(profile_id) ON DELETE SET NULL,
+    title           TEXT NOT NULL,
+    description     TEXT NOT NULL DEFAULT '',
+    goal_type       TEXT NOT NULL DEFAULT 'operational',
+    scope           TEXT NOT NULL DEFAULT 'brand',
+    owner           TEXT NOT NULL DEFAULT 'owner',
+    metric          TEXT NOT NULL DEFAULT '',
+    unit            TEXT NOT NULL DEFAULT '',
+    baseline_value  REAL,
+    target_value    REAL,
+    deadline        TEXT NOT NULL DEFAULT '',
+    measurement_source TEXT NOT NULL DEFAULT '',
+    source_status   TEXT NOT NULL DEFAULT 'unset',
+    current_value   REAL,
+    status          TEXT NOT NULL DEFAULT 'unset',
+    is_demo         INTEGER NOT NULL DEFAULT 0 CHECK (is_demo IN (0, 1)),
+    detail_json     TEXT NOT NULL DEFAULT '{}',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_goals_status
+    ON goals(status, deadline);
+
+CREATE TABLE IF NOT EXISTS goal_measurements (
+    measurement_id  TEXT PRIMARY KEY,
+    goal_id         TEXT NOT NULL REFERENCES goals(goal_id) ON DELETE CASCADE,
+    value           REAL NOT NULL,
+    method          TEXT NOT NULL DEFAULT 'manual',
+    period_start    TEXT NOT NULL DEFAULT '',
+    period_end      TEXT NOT NULL DEFAULT '',
+    formula         TEXT NOT NULL DEFAULT '',
+    source_ref      TEXT NOT NULL DEFAULT '',
+    retrieved_at    TEXT NOT NULL,
+    notes           TEXT NOT NULL DEFAULT '',
+    created_at      TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_goal_measurements_goal
+    ON goal_measurements(goal_id, retrieved_at);
+
+CREATE TABLE IF NOT EXISTS social_accounts (
+    account_id          TEXT PRIMARY KEY,
+    platform            TEXT NOT NULL,
+    account_name        TEXT NOT NULL DEFAULT '',
+    external_account_id TEXT NOT NULL DEFAULT '',
+    status              TEXT NOT NULL DEFAULT 'not_configured'
+                        CHECK (status IN (
+                            'not_configured', 'connected', 'permission_missing',
+                            'publishing_unavailable', 'error', 'disabled'
+                        )),
+    secret_ref          TEXT NOT NULL DEFAULT '',
+    scopes_json         TEXT NOT NULL DEFAULT '[]',
+    detail_json         TEXT NOT NULL DEFAULT '{}',
+    last_checked_at     TEXT NOT NULL DEFAULT '',
+    created_at          TEXT NOT NULL,
+    updated_at          TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_social_accounts_platform
+    ON social_accounts(platform, status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_social_accounts_external
+    ON social_accounts(platform, external_account_id) WHERE external_account_id <> '';
+
+CREATE TABLE IF NOT EXISTS secret_refs (
+    ref_id          TEXT PRIMARY KEY,
+    name            TEXT NOT NULL UNIQUE,
+    provider        TEXT NOT NULL DEFAULT '',
+    purpose         TEXT NOT NULL DEFAULT '',
+    storage         TEXT NOT NULL DEFAULT 'dpapi_file',
+    file_name       TEXT NOT NULL DEFAULT '',
+    fingerprint     TEXT NOT NULL DEFAULT '',
+    status          TEXT NOT NULL DEFAULT 'active',
+    rotated_at      TEXT NOT NULL DEFAULT '',
+    revoked_at      TEXT NOT NULL DEFAULT '',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+    seq             INTEGER PRIMARY KEY AUTOINCREMENT,
+    audit_id        TEXT NOT NULL UNIQUE,
+    created_at      TEXT NOT NULL,
+    actor           TEXT NOT NULL DEFAULT '',
+    action          TEXT NOT NULL,
+    entity_type     TEXT NOT NULL DEFAULT '',
+    entity_id       TEXT NOT NULL DEFAULT '',
+    detail_json     TEXT NOT NULL DEFAULT '{}',
+    prev_hash       TEXT NOT NULL DEFAULT '',
+    entry_hash      TEXT NOT NULL,
+    source          TEXT NOT NULL DEFAULT 'studio'
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created
+    ON audit_logs(created_at);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_entity
+    ON audit_logs(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_action
+    ON audit_logs(action, created_at);
+
+CREATE TABLE IF NOT EXISTS knowledge_entries (
+    entry_id        TEXT PRIMARY KEY,
+    kind            TEXT NOT NULL DEFAULT 'note',
+    title           TEXT NOT NULL,
+    body            TEXT NOT NULL DEFAULT '',
+    campaign_id     TEXT NOT NULL DEFAULT '',
+    topic_id        TEXT NOT NULL DEFAULT '',
+    source_ref      TEXT NOT NULL DEFAULT '',
+    evidence_ref    TEXT NOT NULL DEFAULT '',
+    tags_json       TEXT NOT NULL DEFAULT '[]',
+    classification  TEXT NOT NULL DEFAULT 'internal',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_knowledge_kind
+    ON knowledge_entries(kind, updated_at);
+"""
+
+_KNOWLEDGE_FTS_TRIGGERS: tuple[str, ...] = (
+    """
+    CREATE TRIGGER IF NOT EXISTS trg_knowledge_ai AFTER INSERT ON knowledge_entries BEGIN
+        INSERT INTO knowledge_fts(rowid, entry_id, title, body)
+        VALUES (new.rowid, new.entry_id, new.title, new.body);
+    END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS trg_knowledge_ad AFTER DELETE ON knowledge_entries BEGIN
+        DELETE FROM knowledge_fts WHERE rowid = old.rowid;
+    END
+    """,
+    """
+    CREATE TRIGGER IF NOT EXISTS trg_knowledge_au AFTER UPDATE ON knowledge_entries BEGIN
+        DELETE FROM knowledge_fts WHERE rowid = old.rowid;
+        INSERT INTO knowledge_fts(rowid, entry_id, title, body)
+        VALUES (new.rowid, new.entry_id, new.title, new.body);
+    END
+    """,
+)
+
+
+def _version_number(value: object) -> int:
+    """The numeric part of a recorded schema version; 0 when absent or not a number."""
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return 0
+
+
+def _has_knowledge_fts(connection: sqlite3.Connection) -> bool:
+    row = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'knowledge_fts'"
+    ).fetchone()
+    return row is not None
+
+
+def has_v7(connection: sqlite3.Connection) -> bool:
+    """Whether every Studio-foundation table is present on this connection."""
+    names = {
+        str(row[0])
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    return set(V7_TABLES) <= names
+
+
+def _ensure_knowledge_fts(connection: sqlite3.Connection) -> bool:
+    """Create the FTS5 index and its sync triggers; return False when FTS5 is absent."""
+    try:
+        connection.execute(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts"
+            " USING fts5(entry_id UNINDEXED, title, body)"
+        )
+    except sqlite3.OperationalError:
+        return False
+    for statement in _KNOWLEDGE_FTS_TRIGGERS:
+        connection.execute(statement)
+    return True
+
+
+def migrate_v7(connection: sqlite3.Connection) -> dict[str, Any]:
+    """Apply the Studio foundation tables. Safe to call on every connect.
+
+    Like :func:`migrate_v6`, a database that already records v7 with every table
+    present is left byte-for-byte alone. The DDL uses ``CREATE ... IF NOT EXISTS``
+    throughout, so a partial earlier attempt is completed rather than repeated.
+    """
+    row = connection.execute(
+        "SELECT value FROM meta WHERE key = 'schema_version'"
+    ).fetchone()
+    before = str(row[0]) if row else ""
+    existing = {
+        str(item[0])
+        for item in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    missing = [name for name in V7_TABLES if name not in existing]
+    if not missing and _version_number(before) >= int(SCHEMA_VERSION_V7):
+        return {
+            "previous_version": before,
+            "version": SCHEMA_VERSION_V7,
+            "created_tables": [],
+            "fts5": _has_knowledge_fts(connection),
+            "applied": False,
+        }
+
+    connection.executescript(MIGRATION_V7_SQL)
+    fts5 = _ensure_knowledge_fts(connection)
+
+    fk_was_on = bool(connection.execute("PRAGMA foreign_keys").fetchone()[0])
+    if fk_was_on:
+        connection.execute("PRAGMA foreign_keys = OFF")
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        detail = {
+            "created_tables": missing,
+            "fts5": fts5,
+            "previous_version": before,
+        }
+        connection.execute(
+            """
+            INSERT INTO schema_migrations(version, applied_at, detail_json)
+            VALUES (?, ?, ?)
+            ON CONFLICT(version) DO UPDATE SET
+                applied_at = excluded.applied_at,
+                detail_json = excluded.detail_json
+            """,
+            (SCHEMA_VERSION_V7, utc_now(), json.dumps(detail, sort_keys=True)),
+        )
+        connection.execute(
+            """
+            INSERT INTO meta(key, value) VALUES('schema_version', ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+            (SCHEMA_VERSION_V7,),
+        )
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        if fk_was_on:
+            connection.execute("PRAGMA foreign_keys = ON")
+
+    return {
+        "previous_version": before,
+        "version": SCHEMA_VERSION_V7,
+        "created_tables": missing,
+        "fts5": fts5,
+        "applied": bool(missing or _version_number(before) < int(SCHEMA_VERSION_V7)),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Schema v8 — Phase 6 publishing records
+# ---------------------------------------------------------------------------
+
+SCHEMA_VERSION_V8 = "8"
+
+V8_TABLES: tuple[str, ...] = ("publication_records",)
+
+#: One row per (campaign, platform, content item) publication. This is the Studio
+#: record; the legacy ``publications`` table stays untouched for the older
+#: ``lexbrief.distribute`` pipeline so neither build can corrupt the other's rows.
+#:
+#: * ``idempotency_key`` is UNIQUE: planning the same package twice returns the
+#:   existing row instead of creating a second one, and a timed-out send is always
+#:   reconciled against this key before anything is retried.
+#: * ``external_id`` is only ever written from a platform's own answer. A partial
+#:   unique index refuses the same platform identifier on two rows so a duplicate
+#:   post cannot be recorded as two publications.
+#: * ``approval_hash`` pins the exact frozen content hash the publication was
+#:   planned against; dispatch re-verifies it before sending anything.
+MIGRATION_V8_SQL = """
+CREATE TABLE IF NOT EXISTS publication_records (
+    publication_id   TEXT PRIMARY KEY,
+    campaign_id      TEXT NOT NULL REFERENCES campaigns(campaign_id) ON DELETE CASCADE,
+    platform         TEXT NOT NULL,
+    account_id       TEXT NOT NULL DEFAULT '',
+    content_item_id  TEXT NOT NULL DEFAULT '',
+    content_version  INTEGER NOT NULL DEFAULT 0,
+    title            TEXT NOT NULL DEFAULT '',
+    schedule_at      TEXT NOT NULL DEFAULT '',
+    schedule_tz      TEXT NOT NULL DEFAULT '',
+    schedule_local   TEXT NOT NULL DEFAULT '',
+    disclosures_json TEXT NOT NULL DEFAULT '[]',
+    media_refs_json  TEXT NOT NULL DEFAULT '[]',
+    approval_id      TEXT NOT NULL DEFAULT '',
+    approval_hash    TEXT NOT NULL DEFAULT '',
+    validation_json  TEXT NOT NULL DEFAULT '{}',
+    state            TEXT NOT NULL DEFAULT 'ready'
+        CHECK (state IN (
+            'ready', 'scheduled', 'publishing', 'published', 'failed',
+            'needs_correction', 'cancelled'
+        )),
+    idempotency_key  TEXT NOT NULL UNIQUE,
+    external_id      TEXT NOT NULL DEFAULT '',
+    url              TEXT NOT NULL DEFAULT '',
+    attempts         INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    last_attempt_at  TEXT NOT NULL DEFAULT '',
+    error            TEXT NOT NULL DEFAULT '',
+    recovery         TEXT NOT NULL DEFAULT '',
+    verified         INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0, 1)),
+    verify_detail    TEXT NOT NULL DEFAULT '',
+    published_at     TEXT NOT NULL DEFAULT '',
+    detail_json      TEXT NOT NULL DEFAULT '{}',
+    created_at       TEXT NOT NULL,
+    updated_at       TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_publication_records_campaign
+    ON publication_records(campaign_id);
+CREATE INDEX IF NOT EXISTS idx_publication_records_platform
+    ON publication_records(platform, state);
+CREATE INDEX IF NOT EXISTS idx_publication_records_schedule
+    ON publication_records(state, schedule_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_publication_records_external
+    ON publication_records(platform, external_id) WHERE external_id <> '';
+"""
+
+
+def has_v8(connection: sqlite3.Connection) -> bool:
+    """Whether the publishing-record table is present on this connection."""
+    names = {
+        str(row[0])
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    return set(V8_TABLES) <= names
+
+
+def migrate_v8(connection: sqlite3.Connection) -> dict[str, Any]:
+    """Apply the Phase 6 publishing table. Safe to call on every connect.
+
+    Additive like v7: a database already recording v8 with the table present is
+    left untouched, and ``CREATE ... IF NOT EXISTS`` completes a partial attempt.
+    """
+    row = connection.execute(
+        "SELECT value FROM meta WHERE key = 'schema_version'"
+    ).fetchone()
+    before = str(row[0]) if row else ""
+    existing = {
+        str(item[0])
+        for item in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    missing = [name for name in V8_TABLES if name not in existing]
+    if not missing and _version_number(before) >= int(SCHEMA_VERSION_V8):
+        return {
+            "previous_version": before,
+            "version": SCHEMA_VERSION_V8,
+            "created_tables": [],
+            "applied": False,
+        }
+
+    connection.executescript(MIGRATION_V8_SQL)
+
+    fk_was_on = bool(connection.execute("PRAGMA foreign_keys").fetchone()[0])
+    if fk_was_on:
+        connection.execute("PRAGMA foreign_keys = OFF")
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        detail = {"created_tables": missing, "previous_version": before}
+        connection.execute(
+            """
+            INSERT INTO schema_migrations(version, applied_at, detail_json)
+            VALUES (?, ?, ?)
+            ON CONFLICT(version) DO UPDATE SET
+                applied_at = excluded.applied_at,
+                detail_json = excluded.detail_json
+            """,
+            (SCHEMA_VERSION_V8, utc_now(), json.dumps(detail, sort_keys=True)),
+        )
+        connection.execute(
+            """
+            INSERT INTO meta(key, value) VALUES('schema_version', ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+            (SCHEMA_VERSION_V8,),
+        )
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        if fk_was_on:
+            connection.execute("PRAGMA foreign_keys = ON")
+
+    return {
+        "previous_version": before,
+        "version": SCHEMA_VERSION_V8,
+        "created_tables": missing,
+        "applied": bool(missing or _version_number(before) < int(SCHEMA_VERSION_V8)),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Schema v9 — Phase 7 experiment registry
+# ---------------------------------------------------------------------------
+
+SCHEMA_VERSION_V9 = "9"
+
+V9_TABLES: tuple[str, ...] = ("experiments",)
+
+#: One row per planned or run editorial experiment (MB7-04). An experiment records the
+#: question (hypothesis), what is varied (format, pillar, platform or a free-text variant),
+#: the metric it will be judged on, and the minimum sample it wants before any conclusion
+#: is drawn. Optional start/end dates are ISO dates; ``outcome`` and ``conclusion`` are
+#: written by the owner when the experiment closes. Nothing here computes a winner on
+#: its own — the performance module does that from stored observations and refuses
+#: below ``minimum_n``.
+MIGRATION_V9_SQL = """
+CREATE TABLE IF NOT EXISTS experiments (
+    experiment_id   TEXT PRIMARY KEY,
+    name            TEXT NOT NULL,
+    hypothesis      TEXT NOT NULL DEFAULT '',
+    status          TEXT NOT NULL DEFAULT 'planned'
+        CHECK (status IN ('planned', 'running', 'completed', 'abandoned')),
+    pillar_slug     TEXT NOT NULL DEFAULT '',
+    format          TEXT NOT NULL DEFAULT '',
+    platform        TEXT NOT NULL DEFAULT '',
+    metric          TEXT NOT NULL DEFAULT '',
+    minimum_n       INTEGER NOT NULL DEFAULT 5 CHECK (minimum_n >= 1),
+    variant_a       TEXT NOT NULL DEFAULT '',
+    variant_b       TEXT NOT NULL DEFAULT '',
+    started_at      TEXT NOT NULL DEFAULT '',
+    ended_at        TEXT NOT NULL DEFAULT '',
+    outcome         TEXT NOT NULL DEFAULT '',
+    conclusion      TEXT NOT NULL DEFAULT '',
+    detail_json     TEXT NOT NULL DEFAULT '{}',
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_experiments_status
+    ON experiments(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_experiments_metric
+    ON experiments(metric, platform);
+"""
+
+
+def has_v9(connection: sqlite3.Connection) -> bool:
+    """Whether the experiment registry table is present on this connection."""
+    names = {
+        str(row[0])
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    return set(V9_TABLES) <= names
+
+
+def migrate_v9(connection: sqlite3.Connection) -> dict[str, Any]:
+    """Apply the Phase 7 experiment registry table. Safe to call on every connect.
+
+    Additive like v8: a database already recording v9 with the table present is left
+    untouched, and ``CREATE ... IF NOT EXISTS`` completes a partial attempt.
+    """
+    row = connection.execute(
+        "SELECT value FROM meta WHERE key = 'schema_version'"
+    ).fetchone()
+    before = str(row[0]) if row else ""
+    existing = {
+        str(item[0])
+        for item in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    missing = [name for name in V9_TABLES if name not in existing]
+    if not missing and _version_number(before) >= int(SCHEMA_VERSION_V9):
+        return {
+            "previous_version": before,
+            "version": SCHEMA_VERSION_V9,
+            "created_tables": [],
+            "applied": False,
+        }
+
+    connection.executescript(MIGRATION_V9_SQL)
+
+    fk_was_on = bool(connection.execute("PRAGMA foreign_keys").fetchone()[0])
+    if fk_was_on:
+        connection.execute("PRAGMA foreign_keys = OFF")
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        detail = {"created_tables": missing, "previous_version": before}
+        connection.execute(
+            """
+            INSERT INTO schema_migrations(version, applied_at, detail_json)
+            VALUES (?, ?, ?)
+            ON CONFLICT(version) DO UPDATE SET
+                applied_at = excluded.applied_at,
+                detail_json = excluded.detail_json
+            """,
+            (SCHEMA_VERSION_V9, utc_now(), json.dumps(detail, sort_keys=True)),
+        )
+        connection.execute(
+            """
+            INSERT INTO meta(key, value) VALUES('schema_version', ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+            (SCHEMA_VERSION_V9,),
+        )
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        if fk_was_on:
+            connection.execute("PRAGMA foreign_keys = ON")
+
+    return {
+        "previous_version": before,
+        "version": SCHEMA_VERSION_V9,
+        "created_tables": missing,
+        "applied": bool(missing or _version_number(before) < int(SCHEMA_VERSION_V9)),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Schema v10 — durable execution: leases, idempotency, workers, hosting costs
+# ---------------------------------------------------------------------------
+
+SCHEMA_VERSION_V10 = "10"
+
+#: New tables introduced by v10. ``hosting_costs`` is the separate hosting ledger the
+#: budget policy keeps beside the AI ledger (FR-070); ``workers`` records live workers so
+#: the operator can see which process claims work and when it was last seen.
+V10_TABLES: tuple[str, ...] = ("hosting_costs", "workers")
+
+#: Columns added to the pre-existing ``jobs`` table. SQLite has no
+#: ``ADD COLUMN IF NOT EXISTS``, so :func:`migrate_v10` adds only the ones whose names are
+#: absent from ``PRAGMA table_info(jobs)``. Defaults keep every v9 row valid and mean "no
+#: lease", "idempotency key = job_id" (after the backfill) and "no retry/timeout bound".
+V10_JOB_COLUMNS: tuple[tuple[str, str], ...] = (
+    ("lease_owner", "TEXT NOT NULL DEFAULT ''"),
+    ("lease_expires_at", "TEXT NOT NULL DEFAULT ''"),
+    ("heartbeat_at", "TEXT NOT NULL DEFAULT ''"),
+    ("idempotency_key", "TEXT NOT NULL DEFAULT ''"),
+    ("max_attempts", "INTEGER NOT NULL DEFAULT 0"),
+    ("timeout_seconds", "REAL NOT NULL DEFAULT 0"),
+)
+V10_JOB_COLUMN_NAMES: tuple[str, ...] = tuple(name for name, _ in V10_JOB_COLUMNS)
+
+MIGRATION_V10_SQL = """
+CREATE TABLE IF NOT EXISTS hosting_costs (
+    entry_id       TEXT PRIMARY KEY,
+    month          TEXT NOT NULL,
+    category       TEXT NOT NULL DEFAULT 'other'
+        CHECK (category IN ('compute', 'storage', 'egress', 'domain', 'backup', 'addon', 'other')),
+    vendor         TEXT NOT NULL DEFAULT '',
+    description    TEXT NOT NULL DEFAULT '',
+    amount_inr     REAL NOT NULL CHECK (amount_inr >= 0),
+    billing_period TEXT NOT NULL DEFAULT '',
+    incurred_on    TEXT NOT NULL DEFAULT '',
+    source_url     TEXT NOT NULL DEFAULT '',
+    is_estimate    INTEGER NOT NULL DEFAULT 0 CHECK (is_estimate IN (0, 1)),
+    detail_json    TEXT NOT NULL DEFAULT '{}',
+    created_at     TEXT NOT NULL,
+    updated_at     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_hosting_costs_month
+    ON hosting_costs(month, category);
+
+CREATE TABLE IF NOT EXISTS workers (
+    worker_id     TEXT PRIMARY KEY,
+    hostname      TEXT NOT NULL DEFAULT '',
+    pid           INTEGER NOT NULL DEFAULT 0,
+    started_at    TEXT NOT NULL,
+    heartbeat_at  TEXT NOT NULL DEFAULT '',
+    status        TEXT NOT NULL DEFAULT 'running'
+        CHECK (status IN ('running', 'idle', 'stopping', 'stopped')),
+    detail_json   TEXT NOT NULL DEFAULT '{}',
+    updated_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_workers_status
+    ON workers(status, heartbeat_at);
+"""
+
+
+def has_v10(connection: sqlite3.Connection) -> bool:
+    """Whether the v10 tables and every new ``jobs`` column are present."""
+    names = {
+        str(row[0])
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    if not set(V10_TABLES) <= names:
+        return False
+    columns = {
+        str(row[1])
+        for row in connection.execute("PRAGMA table_info(jobs)").fetchall()
+    }
+    return set(V10_JOB_COLUMN_NAMES) <= columns
+
+
+def migrate_v10(connection: sqlite3.Connection) -> dict[str, Any]:
+    """Apply the durable-execution schema: job lease/idempotency columns, workers, hosting costs.
+
+    Additive and re-runnable like v9. Tables and the partial unique index use
+    ``IF NOT EXISTS``; each missing ``jobs`` column is added by name so a partially applied
+    migration completes on the next connect. Existing job rows keep every value and get
+    ``idempotency_key = job_id`` (``job_id`` is the primary key, so the unique index over
+    non-empty keys cannot collide). Nothing is written when the database is already at v10
+    with the full shape.
+    """
+    row = connection.execute(
+        "SELECT value FROM meta WHERE key = 'schema_version'"
+    ).fetchone()
+    before = str(row[0]) if row else ""
+    existing = {
+        str(item[0])
+        for item in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    missing_tables = [name for name in V10_TABLES if name not in existing]
+    job_columns = {
+        str(item[1])
+        for item in connection.execute("PRAGMA table_info(jobs)").fetchall()
+    }
+    missing_columns = [
+        name for name in V10_JOB_COLUMN_NAMES if name not in job_columns
+    ]
+    index_present = (
+        connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = 'idx_jobs_idempotency'"
+        ).fetchone()
+        is not None
+    )
+    if (
+        not missing_tables
+        and not missing_columns
+        and index_present
+        and _version_number(before) >= int(SCHEMA_VERSION_V10)
+    ):
+        return {
+            "previous_version": before,
+            "version": SCHEMA_VERSION_V10,
+            "created_tables": [],
+            "added_columns": [],
+            "applied": False,
+        }
+
+    # Tables and the index are IF NOT EXISTS and may run before the explicit transaction;
+    # executescript commits any open transaction, so it must come first.
+    connection.executescript(MIGRATION_V10_SQL)
+
+    fk_was_on = bool(connection.execute("PRAGMA foreign_keys").fetchone()[0])
+    if fk_was_on:
+        connection.execute("PRAGMA foreign_keys = OFF")
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        for name, ddl in V10_JOB_COLUMNS:
+            if name not in job_columns:
+                connection.execute(f"ALTER TABLE jobs ADD COLUMN {name} {ddl}")
+        connection.execute(
+            "UPDATE jobs SET idempotency_key = job_id WHERE idempotency_key = ''"
+        )
+        connection.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_idempotency"
+            " ON jobs(idempotency_key) WHERE idempotency_key <> ''"
+        )
+        detail = {
+            "created_tables": missing_tables,
+            "added_columns": missing_columns,
+            "previous_version": before,
+        }
+        connection.execute(
+            """
+            INSERT INTO schema_migrations(version, applied_at, detail_json)
+            VALUES (?, ?, ?)
+            ON CONFLICT(version) DO UPDATE SET
+                applied_at = excluded.applied_at,
+                detail_json = excluded.detail_json
+            """,
+            (SCHEMA_VERSION_V10, utc_now(), json.dumps(detail, sort_keys=True)),
+        )
+        connection.execute(
+            """
+            INSERT INTO meta(key, value) VALUES('schema_version', ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+            (SCHEMA_VERSION_V10,),
+        )
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        if fk_was_on:
+            connection.execute("PRAGMA foreign_keys = ON")
+
+    return {
+        "previous_version": before,
+        "version": SCHEMA_VERSION_V10,
+        "created_tables": missing_tables,
+        "added_columns": missing_columns,
+        "applied": bool(
+            missing_tables
+            or missing_columns
+            or not index_present
+            or _version_number(before) < int(SCHEMA_VERSION_V10)
+        ),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Schema v11 — shared source registry, immutable documents, passages, retrieval
+# ---------------------------------------------------------------------------
+
+SCHEMA_VERSION_V11 = "11"
+
+#: New tables introduced by v11. ``source_registry`` holds the tier/rights/health
+#: metadata from spec §7.2; ``documents``/``document_versions`` keep every fetched raw
+#: version immutable (spec §6.2); ``passages`` stores extracted text with exact
+#: character offsets (spec §6.3); ``fetch_state`` records ETag/Last-Modified for
+#: conditional requests (spec §7.4); ``retrieval_traces`` records what retrieval
+#: returned so a claim can be traced back to the evidence bundle (spec §6.4).
+V11_TABLES: tuple[str, ...] = (
+    "source_registry",
+    "documents",
+    "document_versions",
+    "passages",
+    "fetch_state",
+    "retrieval_traces",
+)
+
+#: Indexes created by v11; checked for presence so a partially applied migration completes.
+V11_INDEXES: tuple[str, ...] = (
+    "idx_source_registry_active",
+    "idx_documents_source",
+    "idx_document_versions_document",
+    "idx_passages_document",
+    "idx_fetch_state_next",
+    "idx_retrieval_traces_created",
+)
+
+MIGRATION_V11_SQL = """
+CREATE TABLE IF NOT EXISTS source_registry (
+    source_id        TEXT PRIMARY KEY,
+    name             TEXT NOT NULL DEFAULT '',
+    publisher        TEXT NOT NULL DEFAULT '',
+    category         TEXT NOT NULL DEFAULT '',
+    base_url         TEXT NOT NULL DEFAULT '',
+    feed_url         TEXT NOT NULL DEFAULT '',
+    streams          TEXT NOT NULL DEFAULT '',
+    authority_tier   TEXT NOT NULL DEFAULT 'C'
+        CHECK (authority_tier IN ('A', 'B', 'C')),
+    retrieval_method TEXT NOT NULL DEFAULT 'manual'
+        CHECK (retrieval_method IN ('api', 'rss', 'sitemap', 'html', 'document', 'manual')),
+    primary_evidence INTEGER NOT NULL DEFAULT 0 CHECK (primary_evidence IN (0, 1)),
+    rights_status    TEXT NOT NULL DEFAULT 'unreviewed'
+        CHECK (rights_status IN ('unreviewed', 'permitted', 'restricted', 'manual_only')),
+    robots_status    TEXT NOT NULL DEFAULT 'unknown'
+        CHECK (robots_status IN ('unknown', 'allowed', 'disallowed')),
+    licence_note     TEXT NOT NULL DEFAULT '',
+    terms_url        TEXT NOT NULL DEFAULT '',
+    language         TEXT NOT NULL DEFAULT '',
+    geography        TEXT NOT NULL DEFAULT '',
+    polling_seconds  INTEGER NOT NULL DEFAULT 3600 CHECK (polling_seconds >= 0),
+    timeout_seconds  REAL NOT NULL DEFAULT 20,
+    parser_version   TEXT NOT NULL DEFAULT '',
+    rate_limit       TEXT NOT NULL DEFAULT '',
+    active           INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+    notes            TEXT NOT NULL DEFAULT '',
+    detail_json      TEXT NOT NULL DEFAULT '{}',
+    created_at       TEXT NOT NULL,
+    updated_at       TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_source_registry_active
+    ON source_registry(active, authority_tier);
+
+CREATE TABLE IF NOT EXISTS documents (
+    document_id        TEXT PRIMARY KEY,
+    source_id          TEXT NOT NULL,
+    stream             TEXT NOT NULL DEFAULT 'T'
+        CHECK (stream IN ('T', 'C', 'L', 'W')),
+    canonical_url      TEXT NOT NULL,
+    title              TEXT NOT NULL DEFAULT '',
+    doc_type           TEXT NOT NULL DEFAULT '',
+    issuer             TEXT NOT NULL DEFAULT '',
+    jurisdiction       TEXT NOT NULL DEFAULT '',
+    language           TEXT NOT NULL DEFAULT '',
+    mime_type          TEXT NOT NULL DEFAULT '',
+    status             TEXT NOT NULL DEFAULT 'active'
+        CHECK (status IN ('active', 'superseded', 'withdrawn', 'corrected',
+                          'inaccessible', 'archived')),
+    current_version_id TEXT NOT NULL DEFAULT '',
+    version_count      INTEGER NOT NULL DEFAULT 0,
+    created_at         TEXT NOT NULL,
+    updated_at         TEXT NOT NULL,
+    UNIQUE(source_id, canonical_url)
+);
+CREATE INDEX IF NOT EXISTS idx_documents_source
+    ON documents(source_id, status);
+
+CREATE TABLE IF NOT EXISTS document_versions (
+    version_id            TEXT PRIMARY KEY,
+    document_id           TEXT NOT NULL,
+    version_number        INTEGER NOT NULL,
+    canonical_url         TEXT NOT NULL DEFAULT '',
+    retrieval_url         TEXT NOT NULL DEFAULT '',
+    sha256                TEXT NOT NULL,
+    raw_key               TEXT NOT NULL DEFAULT '',
+    byte_size             INTEGER NOT NULL DEFAULT 0,
+    mime_type             TEXT NOT NULL DEFAULT '',
+    title                 TEXT NOT NULL DEFAULT '',
+    published_at          TEXT NOT NULL DEFAULT '',
+    effective_from        TEXT NOT NULL DEFAULT '',
+    effective_to          TEXT NOT NULL DEFAULT '',
+    retrieved_at          TEXT NOT NULL DEFAULT '',
+    extraction_method     TEXT NOT NULL DEFAULT '',
+    extraction_confidence REAL NOT NULL DEFAULT 0,
+    char_count            INTEGER NOT NULL DEFAULT 0,
+    passage_count         INTEGER NOT NULL DEFAULT 0,
+    etag                  TEXT NOT NULL DEFAULT '',
+    last_modified         TEXT NOT NULL DEFAULT '',
+    change_reason         TEXT NOT NULL DEFAULT 'new',
+    status                TEXT NOT NULL DEFAULT 'active',
+    created_at            TEXT NOT NULL,
+    UNIQUE(document_id, version_number),
+    UNIQUE(document_id, sha256)
+);
+CREATE INDEX IF NOT EXISTS idx_document_versions_document
+    ON document_versions(document_id, version_number);
+
+CREATE TABLE IF NOT EXISTS passages (
+    passage_id   TEXT PRIMARY KEY,
+    document_id  TEXT NOT NULL,
+    version_id   TEXT NOT NULL,
+    ordinal      INTEGER NOT NULL,
+    kind         TEXT NOT NULL DEFAULT 'paragraph',
+    section_ref  TEXT NOT NULL DEFAULT '',
+    page_no      INTEGER NOT NULL DEFAULT 0,
+    paragraph_no INTEGER NOT NULL DEFAULT 0,
+    char_start   INTEGER NOT NULL,
+    char_end     INTEGER NOT NULL,
+    char_count   INTEGER NOT NULL,
+    text         TEXT NOT NULL,
+    text_sha256  TEXT NOT NULL DEFAULT '',
+    token_count  INTEGER NOT NULL DEFAULT 0,
+    created_at   TEXT NOT NULL,
+    UNIQUE(version_id, ordinal)
+);
+CREATE INDEX IF NOT EXISTS idx_passages_document
+    ON passages(document_id, version_id);
+
+CREATE TABLE IF NOT EXISTS fetch_state (
+    source_id            TEXT NOT NULL,
+    url                  TEXT NOT NULL,
+    etag                 TEXT NOT NULL DEFAULT '',
+    last_modified        TEXT NOT NULL DEFAULT '',
+    content_sha256       TEXT NOT NULL DEFAULT '',
+    document_id          TEXT NOT NULL DEFAULT '',
+    last_status          TEXT NOT NULL DEFAULT 'never'
+        CHECK (last_status IN ('never', 'new', 'changed', 'unchanged',
+                               'inaccessible', 'blocked', 'manual_required')),
+    last_http_status     INTEGER NOT NULL DEFAULT 0,
+    last_error           TEXT NOT NULL DEFAULT '',
+    last_checked_at      TEXT NOT NULL DEFAULT '',
+    next_check_at        TEXT NOT NULL DEFAULT '',
+    consecutive_failures INTEGER NOT NULL DEFAULT 0,
+    request_count        INTEGER NOT NULL DEFAULT 0,
+    detail_json          TEXT NOT NULL DEFAULT '{}',
+    created_at           TEXT NOT NULL,
+    updated_at           TEXT NOT NULL,
+    PRIMARY KEY (source_id, url)
+);
+CREATE INDEX IF NOT EXISTS idx_fetch_state_next
+    ON fetch_state(next_check_at);
+
+CREATE TABLE IF NOT EXISTS retrieval_traces (
+    trace_id         TEXT PRIMARY KEY,
+    query            TEXT NOT NULL DEFAULT '',
+    filters_json     TEXT NOT NULL DEFAULT '{}',
+    result_ids_json  TEXT NOT NULL DEFAULT '[]',
+    result_count     INTEGER NOT NULL DEFAULT 0,
+    lexical_count    INTEGER NOT NULL DEFAULT 0,
+    semantic         INTEGER NOT NULL DEFAULT 0 CHECK (semantic IN (0, 1)),
+    duration_ms      REAL NOT NULL DEFAULT 0,
+    created_at       TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_retrieval_traces_created
+    ON retrieval_traces(created_at);
+"""
+
+
+def has_v11(connection: sqlite3.Connection) -> bool:
+    """Whether every v11 table and index is present."""
+    names = {
+        str(row[0])
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    if not set(V11_TABLES) <= names:
+        return False
+    indexes = {
+        str(row[0])
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'index'"
+        ).fetchall()
+    }
+    return set(V11_INDEXES) <= indexes
+
+
+def migrate_v11(connection: sqlite3.Connection) -> dict[str, Any]:
+    """Apply the shared source/evidence/RAG schema (spec §6, §7.2).
+
+    Additive and re-runnable like v10: every table and index uses ``IF NOT EXISTS``, so a
+    partially applied migration completes on the next connect. Nothing is written when the
+    database is already at v11 with the full shape. No existing table is altered.
+    """
+    row = connection.execute(
+        "SELECT value FROM meta WHERE key = 'schema_version'"
+    ).fetchone()
+    before = str(row[0]) if row else ""
+    existing = {
+        str(item[0])
+        for item in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+    missing_tables = [name for name in V11_TABLES if name not in existing]
+    indexes = {
+        str(item[0])
+        for item in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'index'"
+        ).fetchall()
+    }
+    missing_indexes = [name for name in V11_INDEXES if name not in indexes]
+    if (
+        not missing_tables
+        and not missing_indexes
+        and _version_number(before) >= int(SCHEMA_VERSION_V11)
+    ):
+        return {
+            "previous_version": before,
+            "version": SCHEMA_VERSION_V11,
+            "created_tables": [],
+            "created_indexes": [],
+            "applied": False,
+        }
+
+    # Tables and indexes are IF NOT EXISTS; executescript commits any open transaction,
+    # so it must come first.
+    connection.executescript(MIGRATION_V11_SQL)
+
+    fk_was_on = bool(connection.execute("PRAGMA foreign_keys").fetchone()[0])
+    if fk_was_on:
+        connection.execute("PRAGMA foreign_keys = OFF")
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        detail = {
+            "created_tables": missing_tables,
+            "created_indexes": missing_indexes,
+            "previous_version": before,
+        }
+        connection.execute(
+            """
+            INSERT INTO schema_migrations(version, applied_at, detail_json)
+            VALUES (?, ?, ?)
+            ON CONFLICT(version) DO UPDATE SET
+                applied_at = excluded.applied_at,
+                detail_json = excluded.detail_json
+            """,
+            (SCHEMA_VERSION_V11, utc_now(), json.dumps(detail, sort_keys=True)),
+        )
+        connection.execute(
+            """
+            INSERT INTO meta(key, value) VALUES('schema_version', ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+            (SCHEMA_VERSION_V11,),
+        )
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        if fk_was_on:
+            connection.execute("PRAGMA foreign_keys = ON")
+
+    return {
+        "previous_version": before,
+        "version": SCHEMA_VERSION_V11,
+        "created_tables": missing_tables,
+        "created_indexes": missing_indexes,
+        "applied": bool(
+            missing_tables
+            or missing_indexes
+            or _version_number(before) < int(SCHEMA_VERSION_V11)
+        ),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Schema v12 — legal intelligence (defined in migrations_v12.py, re-exported)
+# ---------------------------------------------------------------------------
+
+from lexbrief.storage.migrations_v12 import (  # noqa: E402
+    MIGRATION_V12_SQL,
+    SCHEMA_VERSION_V12,
+    V12_INDEXES,
+    V12_TABLES,
+    has_v12,
+    migrate_v12,
+)
+
+
+# ---------------------------------------------------------------------------
+# Schema v13 — expert and editorial engine (defined in migrations_v13.py)
+# ---------------------------------------------------------------------------
+
+from lexbrief.storage.migrations_v13 import (  # noqa: E402
+    MIGRATION_V13_SQL,
+    SCHEMA_VERSION_V13,
+    V13_INDEXES,
+    V13_TABLES,
+    has_v13,
+    migrate_v13,
+)
+
+# ---------------------------------------------------------------------------
+# Schema v14 — QC, risk routing, human review queue and incident cases
+# ---------------------------------------------------------------------------
+
+from lexbrief.storage.migrations_v14 import (  # noqa: E402
+    MIGRATION_V14_SQL,
+    SCHEMA_VERSION_V14,
+    V14_INDEXES,
+    V14_TABLES,
+    V14_TRIGGERS,
+    has_v14,
+    migrate_v14,
+)
+
+
+# ---------------------------------------------------------------------------
+# Schema v15 — website pages, revisions, deploys, newsletter and DNS gate
+# ---------------------------------------------------------------------------
+
+from lexbrief.storage.migrations_v15 import (  # noqa: E402
+    MIGRATION_V15_SQL,
+    SCHEMA_VERSION_V15,
+    V15_INDEXES,
+    V15_TABLES,
+    has_v15,
+    migrate_v15,
+)
+
+
+# ---------------------------------------------------------------------------
+# Schema v16 — distribution connector configuration and health history (R8)
+# ---------------------------------------------------------------------------
+
+from lexbrief.storage.migrations_v16 import (  # noqa: E402
+    MIGRATION_V16_SQL,
+    SCHEMA_VERSION_V16,
+    V16_INDEXES,
+    V16_TABLES,
+    has_v16,
+    migrate_v16,
+)
+
+
+# ---------------------------------------------------------------------------
+# Schema v17 — analytics events, content features, ML registry and AI visibility (R9)
+# ---------------------------------------------------------------------------
+
+from lexbrief.storage.migrations_v17 import (  # noqa: E402
+    MIGRATION_V17_SQL,
+    SCHEMA_VERSION_V17,
+    V17_INDEXES,
+    V17_TABLES,
+    V17_TRIGGERS,
+    has_v17,
+    migrate_v17,
+)

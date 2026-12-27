@@ -71,7 +71,10 @@ STATE_MEANING = MappingProxyType(
 NOT_EXPOSED = "not exposed by provider"
 
 COST_MODELS = ("local", "free", "free_account", "paid", "unverified", "none")
-AUTOMATION_LEVELS = ("automatic", "manual", "none")
+#: ``metered`` is the single paid route shape: a cloud model provider declared with
+#: ``cost_model="paid"``, reachable only through capability ``cloud_model`` and only
+#: after the gateway's price + FX + ledger gate. It can never be ``automatic``.
+AUTOMATION_LEVELS = ("automatic", "manual", "none", "metered")
 
 ZEROGPU_QUOTA = (
     "Hugging Face ZeroGPU: 5 GPU-minutes per day on a free account (no card, and a "
@@ -148,6 +151,84 @@ CATALOGUE: tuple[ProviderSpec, ...] = (
         setup_hint="Start Ollama, then: ollama pull deepseek-r1:latest",
         needs=("service:ollama",),
         evidence="docs/HARDWARE_AUDIT.md and docs/MODEL_BENCHMARK_PLAN.md",
+    ),
+    # -- metered cloud model candidates (R1; candidate list, not a final pick) --
+    # These are declared so the provider registry and the panel can show what the
+    # metered path is allowed to reach. They are NOT free: their price lives in the
+    # model_prices table, and the gateway refuses to call them without a price row,
+    # a recorded FX rate, a vault credential and room below the ₹800 stop.
+    ProviderSpec(
+        provider_id="anthropic-cloud",
+        label="Anthropic Messages API (Claude Haiku 5.5 candidate)",
+        capability="cloud_model",
+        cost_model="paid",
+        automation="metered",
+        detail=(
+            "Metered cloud model candidate named in the 15 Dec 2026 research. Calls go "
+            "only through the gateway's cloud path: policy guard on api.anthropic.com, "
+            "price from model_prices, FX from LEXBRIEF_FX_INR_PER_USD, one budget_ledger "
+            "row per answered call. No free tier is used for unpublished drafts."
+        ),
+        endpoint="https://api.anthropic.com/v1/messages",
+        licence="Anthropic Commercial Terms; paid API content excluded from training by default",
+        quota_documented=NOT_EXPOSED,
+        setup_hint=(
+            "Store the API key in the DPAPI vault, then set LEXBRIEF_MODEL_PROVIDER=anthropic, "
+            "LEXBRIEF_CLOUD_MODEL=claude-haiku-5.5, LEXBRIEF_CLOUD_CREDENTIAL=<secret name>, "
+            "LEXBRIEF_FX_INR_PER_USD=<rate>. Owner gate in docs/operations/OWNER_ACTIONS.md."
+        ),
+        evidence=(
+            "DEEP_RESEARCH_AI_MODEL_MIGRATION.md §1.4; platform.claude.com/docs/en/about-claude/"
+            "pricing read 2026-12-15; model_prices row prc_90ca8bcc8d211ecd"
+        ),
+    ),
+    ProviderSpec(
+        provider_id="openai-cloud",
+        label="OpenAI Chat Completions API (GPT-6 Luna candidate)",
+        capability="cloud_model",
+        cost_model="paid",
+        automation="metered",
+        detail=(
+            "Metered cloud model candidate named in the 15 Dec 2026 research. Same gate "
+            "as anthropic-cloud: api.openai.com only through capability cloud_model, "
+            "priced from model_prices, ledger row per answered call."
+        ),
+        endpoint="https://api.openai.com/v1/chat/completions",
+        licence="OpenAI API terms; paid API data not used for training by default",
+        quota_documented=NOT_EXPOSED,
+        setup_hint=(
+            "Store the API key in the DPAPI vault, then set LEXBRIEF_MODEL_PROVIDER=openai, "
+            "LEXBRIEF_CLOUD_MODEL=gpt-6-luna, LEXBRIEF_CLOUD_CREDENTIAL=<secret name>, "
+            "LEXBRIEF_FX_INR_PER_USD=<rate>. Owner gate in docs/operations/OWNER_ACTIONS.md."
+        ),
+        evidence=(
+            "DEEP_RESEARCH_AI_MODEL_MIGRATION.md §1.4; developers.openai.com/api/docs/pricing "
+            "read 2026-12-15; model_prices row prc_85e008d36fa71fb6"
+        ),
+    ),
+    ProviderSpec(
+        provider_id="google-cloud",
+        label="Google Gemini API (Gemini 3.5 Flash-Lite candidate)",
+        capability="cloud_model",
+        cost_model="paid",
+        automation="metered",
+        detail=(
+            "Metered cloud model candidate named in the 15 Dec 2026 research. Paid tier "
+            "only: Google's free tier is documented as used to improve their products, so "
+            "free-tier keys are not acceptable for drafts. Priced from model_prices."
+        ),
+        endpoint="https://generativelanguage.googleapis.com/v1beta/models",
+        licence="Google Gemini API terms; paid-tier prompts not used to improve products",
+        quota_documented=NOT_EXPOSED,
+        setup_hint=(
+            "Store the API key in the DPAPI vault, then set LEXBRIEF_MODEL_PROVIDER=google, "
+            "LEXBRIEF_CLOUD_MODEL=gemini-3.5-flash-lite, LEXBRIEF_CLOUD_CREDENTIAL=<secret name>, "
+            "LEXBRIEF_FX_INR_PER_USD=<rate>. Owner gate in docs/operations/OWNER_ACTIONS.md."
+        ),
+        evidence=(
+            "DEEP_RESEARCH_AI_MODEL_MIGRATION.md §1.4; aistudio.google.com/docs/pricing "
+            "read 2026-12-15; model_prices row prc_ecbdc805f18fca75"
+        ),
     ),
     # -- images ---------------------------------------------------------------
     ProviderSpec(
@@ -520,6 +601,37 @@ def validate() -> list[str]:
             if "read 2026" not in spec.quota_documented and "unverified" not in spec.quota_documented.lower():
                 problems.append(
                     f"{spec.provider_id}: a stated allowance needs its source and date"
+                )
+        if spec.automation == "metered":
+            vendor = next(
+                (key for key, pid in policy.CLOUD_PROVIDER_IDS.items() if pid == spec.provider_id),
+                "",
+            )
+            if not vendor:
+                problems.append(
+                    f"{spec.provider_id}: metered automation needs a policy.CLOUD_PROVIDER_IDS entry"
+                )
+            if spec.capability != "cloud_model":
+                problems.append(
+                    f"{spec.provider_id}: a metered provider must use capability 'cloud_model'"
+                )
+            if spec.cost_model != "paid":
+                problems.append(
+                    f"{spec.provider_id}: a metered provider must declare cost_model 'paid'"
+                )
+            if not spec.endpoint:
+                problems.append(f"{spec.provider_id}: a metered provider needs its endpoint")
+            elif vendor:
+                try:
+                    policy.guard(
+                        spec.endpoint, capability="cloud_model", provider=vendor
+                    )
+                except policy.PolicyViolation as exc:
+                    problems.append(f"{spec.provider_id}: policy refuses its endpoint: {exc}")
+            if not spec.quota_documented:
+                problems.append(
+                    f"{spec.provider_id}: quota field is empty; say "
+                    f"'{NOT_EXPOSED}' when no provider reports one"
                 )
     for provider in policy.MANUAL_ONLY_PROVIDERS:
         if provider in _INDEX and _INDEX[provider].automation == "automatic":

@@ -155,6 +155,21 @@ def normalize_brief(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _untrusted_text(text: Any) -> str:
+    """Strip instruction-like sentences from external text before it reaches a model.
+
+    Clean text comes back byte-identical (see :mod:`lexbrief.studio.untrusted`), so no
+    existing prompt or evaluation fixture changes unless a source actually tries to
+    inject instructions.
+    """
+    try:
+        from lexbrief.studio.untrusted import sanitize_for_extraction
+
+        return str(sanitize_for_extraction(str(text or ""))["text"])
+    except Exception:  # noqa: BLE001 - hardening must never break generation
+        return str(text or "")
+
+
 def assemble_material(
     articles: list[dict[str, Any]], *, max_chars: int = MAX_MATERIAL_CHARS
 ) -> str:
@@ -170,7 +185,7 @@ def assemble_material(
     others = [item for item in articles if item["article_id"] != primary["article_id"]]
     headers = "\n\n".join(
         f"[{article['article_id']}] {article['source']} | "
-        f"{article.get('published_at') or 'date unknown'} | {article['title']}\n"
+        f"{article.get('published_at') or 'date unknown'} | {_untrusted_text(article['title'])}\n"
         f"URL: {article['url']}"
         for article in articles
     )
@@ -178,7 +193,7 @@ def assemble_material(
     # primary body; otherwise a long judgment consumes the whole budget.
     reserve = min(1200, 500 * len(others))
     budget = max(1200, max_chars - len(headers) - reserve - 200)
-    body = sample_text(primary.get("cleaned_text") or "", max_chars=budget)
+    body = sample_text(_untrusted_text(primary.get("cleaned_text") or ""), max_chars=budget)
     parts = [headers, f"PRIMARY ARTICLE {primary['article_id']}:\n{body}"]
     used = sum(len(part) for part in parts)
 
@@ -188,7 +203,7 @@ def assemble_material(
         if room < 200:
             break
         summary = shorten(
-            article.get("summary") or article.get("cleaned_text") or "",
+            _untrusted_text(article.get("summary") or article.get("cleaned_text") or ""),
             min(600, room),
         )
         line = (
@@ -239,7 +254,7 @@ def merge_contexts(contexts: list[dict[str, Any]]) -> dict[str, Any]:
 def extraction_materials(articles: list[dict[str, Any]]) -> list[str]:
     """One material block, or head/middle/tail chunks for a very long judgment."""
     primary = max(articles, key=lambda item: len(item.get("cleaned_text") or ""))
-    text = primary.get("cleaned_text") or ""
+    text = _untrusted_text(primary.get("cleaned_text") or "")
     if len(text) <= CHUNK_THRESHOLD_CHARS:
         return [assemble_material(articles)]
 
@@ -508,9 +523,10 @@ def generate_event_brief(
         },
         ensure_ascii=False,
     )
+    brief_id = _brief_id(event_id)
     repo.upsert_brief(
         {
-            "brief_id": _brief_id(event_id),
+            "brief_id": brief_id,
             "event_id": event_id,
             "model": settings.model,
             # The suffix records which voice this brief was asked for, and is empty while no profile
@@ -533,6 +549,17 @@ def generate_event_brief(
         }
     )
     repo.mark_event(event_id, "done", now=written)
+    # MB3-01 / B-01: a fresh brief must have claims before any verification report can
+    # read the ledger. Best effort here — a ledger problem never discards a written brief;
+    # the approval gate calls the same idempotent function as a hard pre-check.
+    claim_report: dict[str, Any]
+    try:
+        from lexbrief.studio.claims_auto import ensure_brief_claims
+
+        claim_report = ensure_brief_claims(repo.conn, brief_id)
+    except Exception as exc:  # noqa: BLE001 - claim backfill must not lose a brief
+        claim_report = {"brief_id": brief_id, "claims_created": 0, "note": f"failed: {exc}"}
+        append_log(settings, "ai", f"claim backfill failed event={event_id}: {exc}")
     repair_note = ""
     if repair:
         if "error" in repair:
@@ -554,9 +581,10 @@ def generate_event_brief(
     return {
         "status": "ok",
         "event_id": event_id,
-        "brief_id": _brief_id(event_id),
+        "brief_id": brief_id,
         "headline": brief["headline"],
         "word_count": brief["word_count"],
+        "claims": claim_report,
         "metrics": {
             "extraction": extraction_metrics,
             "extraction_calls": len(extractions),

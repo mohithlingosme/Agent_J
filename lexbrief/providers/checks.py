@@ -304,6 +304,20 @@ def check_provider(
             checked_at=stamp,
             setup_hint=spec.setup_hint,
         )
+    if spec.automation == "metered":
+        # A metered model route is not "available because unprobed": its admissibility
+        # is decided per call by the gateway's price + FX + credential + ledger gate.
+        # A free probe cannot answer that, so the honest state stays unchecked until a
+        # real call records its outcome.
+        return CheckResult(
+            spec.provider_id,
+            UNCHECKED,
+            f"{spec.detail} Metered route: availability is decided per call by the "
+            "gateway price/FX/credential/budget gate, not by a free probe.",
+            evidence=spec.evidence,
+            checked_at=stamp,
+            setup_hint=spec.setup_hint,
+        )
 
     if spec.provider_id == "ollama":
         observations = [_probe_one(environment, probe) for probe in spec.needs]

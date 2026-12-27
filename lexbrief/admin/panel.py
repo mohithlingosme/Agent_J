@@ -352,7 +352,31 @@ def create_app(settings: Settings | None = None) -> Flask:
 
     @app.route("/healthz")
     def healthz() -> Response:
-        return Response("ok", mimetype="text/plain")
+        # Liveness stays the plain word ``ok``: existing probes compare the body exactly. The
+        # health-state summary rides along as additive headers so the probe can stay cheap and
+        # never signs anyone in. The database is opened read-only and only when the file already
+        # exists, so a probe never creates a file or a sidecar.
+        response = Response("ok", mimetype="text/plain")
+        try:
+            from lexbrief import observability as _observability
+
+            target = Path(settings.database_file)
+            if target.is_file():
+                has_wal = Path(str(target) + "-wal").exists()
+                query = "mode=ro" if has_wal else "mode=ro&immutable=1"
+                connection = sqlite3.connect(
+                    target.resolve().as_uri() + "?" + query, uri=True, timeout=2.0
+                )
+                try:
+                    connection.row_factory = sqlite3.Row
+                    snapshot = _observability.health_snapshot(connection, settings)
+                finally:
+                    connection.close()
+                response.headers["X-LexBrief-Health"] = str(snapshot.get("status") or "unknown")
+                response.headers["X-LexBrief-Alerts"] = str(len(snapshot.get("alerts") or []))
+        except Exception:  # noqa: BLE001 - the liveness answer must not depend on the summary
+            response.headers["X-LexBrief-Health"] = "unknown"
+        return response
 
     @app.route("/login", methods=["GET", "POST"])
     def login() -> Response | str:
@@ -2890,6 +2914,13 @@ def create_app(settings: Settings | None = None) -> Flask:
         if target.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
             abort(404)
         return send_file(target)
+
+    # -- MohithBrief Studio (Phase 1): pages and JSON API on the same guard --
+    from lexbrief.studio.api import studio_api_bp
+    from lexbrief.studio.web import studio_bp
+
+    app.register_blueprint(studio_bp)
+    app.register_blueprint(studio_api_bp)
 
     return app
 

@@ -237,6 +237,21 @@ def _verification_gate(
     returned to the caller, so it is visible rather than silently passed.
     """
     try:
+        from lexbrief.studio.claims_auto import ensure_brief_claims
+
+        ensure_brief_claims(repo.conn, brief_id)
+    except Exception as exc:  # noqa: BLE001 - recorded; the report still shows the ledger
+        append_action(
+            settings,
+            "publish",
+            actor=actor,
+            brief_id=brief_id,
+            event_id=event_id,
+            status="claim_backfill_failed",
+            detail=f"claim backfill failed before verification: {exc}",
+            remote_addr=remote_addr,
+        )
+    try:
         report = report_for_brief(repo.conn, brief_id)
     except Exception as exc:
         # Deliberately broad, and for the reason in the docstring: this catches whatever a

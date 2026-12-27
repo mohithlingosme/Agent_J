@@ -1,0 +1,550 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="studio">
+  <div class="st-head">
+    <div>
+      <p class="st-muted">MohithBrief Studio</p>
+      <h1>Goals &amp; KPI</h1>
+    </div>
+    <span class="st-badge">Outcome vs operational · missing stays missing</span>
+  </div>
+  <p class="st-note">Every goal names its owner, metric, measurement source, baseline, target, deadline and update history. Nothing is seeded with an arbitrary subscriber or follower target: a new goal starts unset and stays unset until a target or a measurement is recorded. A missing metric stays missing and is shown as "not measured" — it is never turned into zero. Values flagged as demo are labelled as editable demo values.</p>
+
+  {% if filter_error %}<p class="st-note" role="alert">{{ filter_error }}</p>{% endif %}
+
+  <section class="st-card">
+    <h2>Goal summary</h2>
+    <p class="st-muted">
+      Total: {{ summary.total }} ·
+      Outcome: {{ summary.by_type.get('outcome', 0) }} ·
+      Operational: {{ summary.by_type.get('operational', 0) }} ·
+      Demo-labelled: {{ summary.demo }} ·
+      With a measurement: {{ summary.measured }} ·
+      Not yet measured: {{ summary.unmeasured }}
+    </p>
+    <p class="st-muted">Outcome goals cover audience growth, relevant reach, website readership, newsletter growth, credibility and business opportunities. Operational goals cover research dossiers, approved campaigns, rendered videos, published assets, factual corrections, production cost and delivery reliability.</p>
+  </section>
+
+  <section class="st-card">
+    <h2>All goals</h2>
+    <form method="get" action="{{ url_for('studio_panel.goals_page') }}" class="st-inline-form">
+      <div class="st-field">
+        <label for="goal-filter-type">Goal type</label>
+        <select id="goal-filter-type" name="type">
+          <option value="" {{ 'selected' if not filters.type else '' }}>any type</option>
+          {% for kind in goal_types %}
+          <option value="{{ kind }}" {{ 'selected' if filters.type == kind else '' }}>{{ goal_type_labels.get(kind, kind) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="goal-filter-status">Status</label>
+        <select id="goal-filter-status" name="status">
+          <option value="" {{ 'selected' if not filters.status else '' }}>any status</option>
+          {% for state in goal_statuses %}
+          <option value="{{ state }}" {{ 'selected' if filters.status == state else '' }}>{{ state }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="goal-filter-demo">Demo-labelled goals</label>
+        <select id="goal-filter-demo" name="demo">
+          <option value="1" {{ 'selected' if filters.demo else '' }}>include</option>
+          <option value="0" {{ 'selected' if not filters.demo else '' }}>hide</option>
+        </select>
+      </div>
+      <button type="submit">Filter goals</button>
+    </form>
+
+    {% if goals %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead>
+          <tr>
+            <th>goal</th>
+            <th>type</th>
+            <th>scope</th>
+            <th>owner</th>
+            <th>metric</th>
+            <th>baseline</th>
+            <th>current</th>
+            <th>target</th>
+            <th>deadline</th>
+            <th>status</th>
+            <th>source</th>
+            <th>open</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for goal in goals %}
+          <tr>
+            <td>
+              {{ goal.title }}
+              {% if goal.is_demo %}<span class="st-badge">demo · editable</span>{% endif %}
+            </td>
+            <td>{{ goal.goal_type_label }}</td>
+            <td>{{ goal.scope }}</td>
+            <td>{{ goal.owner }}</td>
+            <td>{{ goal.metric or 'not named' }}{% if goal.unit %} <span class="st-muted">({{ goal.unit }})</span>{% endif %}</td>
+            <td>{% if goal.baseline_value is not none %}{{ goal.baseline_value }}{% else %}<span class="st-muted">not set</span>{% endif %}</td>
+            <td>{% if goal.current_value is not none %}{{ goal.current_value }}{% else %}<span class="st-muted">not measured</span>{% endif %}</td>
+            <td>{% if goal.target_value is not none %}{{ goal.target_value }}{% else %}<span class="st-muted">not set</span>{% endif %}</td>
+            <td>{{ goal.deadline or 'none' }}</td>
+            <td><span class="st-badge {{ 'live' if goal.status == 'achieved' else '' }}">{{ goal.status_label }}</span></td>
+            <td>{{ goal.source_status_label }}</td>
+            <td><a href="{{ url_for('studio_panel.goals_page', goal=goal.goal_id) }}">Open goal</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="st-muted">No goals match this filter. Nothing is seeded automatically; use the form below to create a goal as unset.</p>
+    {% endif %}
+  </section>
+
+  {% if selected %}
+  <section class="st-card">
+    <h2>{{ selected.title }}</h2>
+    <p class="st-muted">
+      <span class="st-badge {{ 'live' if selected.status == 'achieved' else '' }}">{{ selected.status_label }}</span>
+      {{ selected.status_reason }}
+      {% if selected.is_demo %} <span class="st-badge">demo · editable</span>{% endif %}
+    </p>
+    <p class="st-muted">
+      {{ selected.goal_type_label }} ({{ selected.goal_type_meaning }}). Scope: {{ selected.scope }}. Owner: {{ selected.owner }}.
+    </p>
+    {% if selected.description %}<p>{{ selected.description }}</p>{% endif %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <tbody>
+          <tr><th>metric</th><td>{{ selected.metric or 'not named' }}{% if selected.unit %} <span class="st-muted">({{ selected.unit }})</span>{% endif %}</td></tr>
+          <tr><th>baseline</th><td>{% if selected.baseline_value is not none %}{{ selected.baseline_value }}{% else %}not set{% endif %}</td></tr>
+          <tr><th>current value</th><td>{% if selected.current_value is not none %}{{ selected.current_value }}{% else %}not measured — missing, not zero{% endif %}</td></tr>
+          <tr><th>target</th><td>{% if selected.target_value is not none %}{{ selected.target_value }}{% else %}not set{% endif %}</td></tr>
+          <tr><th>deadline</th><td>{{ selected.deadline or 'none set' }}</td></tr>
+          <tr><th>progress</th><td>{% if selected.progress_pct is not none %}{{ selected.progress_pct }}%{% else %}not computable until a baseline and target are set{% endif %}</td></tr>
+          <tr><th>expected pace</th><td>{% if selected.expected_pct is not none %}{{ selected.expected_pct }}%{% else %}no deadline to judge pace against{% endif %}</td></tr>
+          <tr><th>measurement source</th><td>{{ selected.measurement_source }}</td></tr>
+          <tr><th>source status</th><td>{{ selected.source_status_label }}</td></tr>
+          <tr><th>demo flag</th><td>{{ 'demo value — editable, not an agreed objective' if selected.is_demo else 'owner set' }}</td></tr>
+          <tr><th>created / updated</th><td>{{ selected.created_at }} / {{ selected.updated_at }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Update history</h3>
+    {% if selected.history %}
+    <ul>
+      {% for entry in selected.history %}
+      <li>
+        {{ entry.at }} · {{ entry.actor }} · {{ entry.action }}
+        {% if entry.changes %}
+        — changed:
+        {% for name, change in entry.changes.items() %}
+        {{ name }} ({{ change.from }} → {{ change.to }}){% if not loop.last %}, {% endif %}
+        {% endfor %}
+        {% endif %}
+        {% if entry.formula %} — formula: {{ entry.formula }}{% endif %}
+        {% if entry.method %} — method: {{ entry.method }}{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="st-muted">No history entries yet.</p>
+    {% endif %}
+
+    <h3>Measurements</h3>
+    {% if selected.measurements %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead>
+          <tr>
+            <th>value</th>
+            <th>method</th>
+            <th>period</th>
+            <th>retrieved</th>
+            <th>formula</th>
+            <th>source ref</th>
+            <th>notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in selected.measurements %}
+          <tr>
+            <td>{{ m.value }}</td>
+            <td>{{ m.method }}</td>
+            <td>{{ m.period_start or '—' }} → {{ m.period_end or '—' }}</td>
+            <td>{{ m.retrieved_at or m.created_at }}</td>
+            <td>{{ m.formula or '—' }}</td>
+            <td>{{ m.source_ref or '—' }}</td>
+            <td>{{ m.notes or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="st-muted">No measurements recorded yet. The current value stays missing.</p>
+    {% endif %}
+
+    <h3>Record a measurement</h3>
+    <p class="st-muted">A measurement needs a number, its method (api, manual or imported) and a period. A derived metric such as a rate needs its formula text so the calculation is documented.</p>
+    <form method="post" action="{{ url_for('studio_panel.goals_measurement', goal_id=selected.goal_id) }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="st-field">
+        <label for="measure-value">Measured value</label>
+        <input id="measure-value" name="value" type="number" step="any" required>
+      </div>
+      <div class="st-field">
+        <label for="measure-method">Method</label>
+        <select id="measure-method" name="method">
+          {% for method in methods %}
+          <option value="{{ method }}">{{ method }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="measure-period-start">Period start (YYYY-MM-DD)</label>
+        <input id="measure-period-start" name="period_start" type="text" maxlength="10" inputmode="numeric" value="">
+      </div>
+      <div class="st-field">
+        <label for="measure-period-end">Period end (YYYY-MM-DD)</label>
+        <input id="measure-period-end" name="period_end" type="text" maxlength="10" inputmode="numeric" value="">
+      </div>
+      <div class="st-field">
+        <label for="measure-retrieved-at">Retrieved at (ISO timestamp, optional)</label>
+        <input id="measure-retrieved-at" name="retrieved_at" type="text" maxlength="40" value="">
+      </div>
+      <div class="st-field">
+        <label for="measure-formula">Formula or calculation method</label>
+        <input id="measure-formula" name="formula" type="text" maxlength="500" value="">
+      </div>
+      <div class="st-field">
+        <label for="measure-source-ref">Source reference</label>
+        <input id="measure-source-ref" name="source_ref" type="text" maxlength="500" value="">
+      </div>
+      <div class="st-field">
+        <label for="measure-notes">Notes</label>
+        <textarea id="measure-notes" name="notes" rows="2" maxlength="1000"></textarea>
+      </div>
+      <button type="submit">Record measurement</button>
+    </form>
+
+    <h3>Record from stored analytics</h3>
+    <p class="st-muted">Derives one measurement from stored observations only. If no matching observation exists, nothing is written and the value stays missing.</p>
+    <form method="post" action="{{ url_for('studio_panel.goals_measurement_from_analytics', goal_id=selected.goal_id) }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="st-field">
+        <label for="from-metric">Stored metric</label>
+        <select id="from-metric" name="metric">
+          <option value="">use the goal's metric</option>
+          {% for name in metrics %}
+          <option value="{{ name }}" {{ 'selected' if selected.metric == name else '' }}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="from-platform">Platform (optional)</label>
+        <select id="from-platform" name="platform">
+          <option value="">any platform</option>
+          {% for name in platforms %}
+          <option value="{{ name }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="from-day-from">Day from (YYYY-MM-DD)</label>
+        <input id="from-day-from" name="day_from" type="text" maxlength="10" inputmode="numeric" value="">
+      </div>
+      <div class="st-field">
+        <label for="from-day-to">Day to (YYYY-MM-DD)</label>
+        <input id="from-day-to" name="day_to" type="text" maxlength="10" inputmode="numeric" value="">
+      </div>
+      <div class="st-field">
+        <label for="from-notes">Notes</label>
+        <input id="from-notes" name="notes" type="text" maxlength="1000" value="">
+      </div>
+      <button type="submit">Record from analytics</button>
+    </form>
+
+    <h3>Edit this goal</h3>
+    <form method="post" action="{{ url_for('studio_panel.goals_update', goal_id=selected.goal_id) }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="is_demo_present" value="1">
+      <div class="st-field">
+        <label for="edit-goal-title">Title</label>
+        <input id="edit-goal-title" name="title" type="text" maxlength="200" required value="{{ selected.title }}">
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-description">Description</label>
+        <textarea id="edit-goal-description" name="description" rows="2" maxlength="4000">{{ selected.description }}</textarea>
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-type">Goal type</label>
+        <select id="edit-goal-type" name="goal_type">
+          {% for kind in goal_types %}
+          <option value="{{ kind }}" {{ 'selected' if selected.goal_type == kind else '' }}>{{ goal_type_labels.get(kind, kind) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-scope">Scope</label>
+        <select id="edit-goal-scope" name="scope">
+          {% if selected.scope not in scopes %}
+          <option value="{{ selected.scope }}" selected>{{ selected.scope }}</option>
+          {% endif %}
+          {% for scope in scopes %}
+          <option value="{{ scope }}" {{ 'selected' if selected.scope == scope else '' }}>{{ scope }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-owner">Owner</label>
+        <input id="edit-goal-owner" name="owner" type="text" maxlength="80" value="{{ selected.owner }}">
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-metric">Metric</label>
+        <input id="edit-goal-metric" name="metric" type="text" maxlength="80" required value="{{ selected.metric }}">
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-unit">Unit</label>
+        <input id="edit-goal-unit" name="unit" type="text" maxlength="40" value="{{ selected.unit }}">
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-baseline">Baseline value (blank stays unset)</label>
+        <input id="edit-goal-baseline" name="baseline_value" type="number" step="any" value="{{ selected.baseline_value if selected.baseline_value is not none else '' }}">
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-target">Target value (blank stays unset)</label>
+        <input id="edit-goal-target" name="target_value" type="number" step="any" value="{{ selected.target_value if selected.target_value is not none else '' }}">
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-deadline">Deadline (YYYY-MM-DD)</label>
+        <input id="edit-goal-deadline" name="deadline" type="text" maxlength="10" inputmode="numeric" value="{{ selected.deadline }}">
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-source">Measurement source</label>
+        <input id="edit-goal-source" name="measurement_source" type="text" maxlength="300" required value="{{ selected.measurement_source }}">
+      </div>
+      <div class="st-field">
+        <label for="edit-goal-demo">
+          <input id="edit-goal-demo" name="is_demo" type="checkbox" value="1" {{ 'checked' if selected.is_demo else '' }}>
+          This goal is a demo value (editable, not an agreed objective)
+        </label>
+      </div>
+      <button type="submit">Save goal</button>
+    </form>
+
+    <h3>Delete this goal</h3>
+    <p class="st-muted">Deleting removes the goal and its measurements. This cannot be undone.</p>
+    <form method="post" action="{{ url_for('studio_panel.goals_delete', goal_id=selected.goal_id) }}" class="st-inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit">Delete goal</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="st-card">
+    <h2>Create a goal</h2>
+    <p class="st-muted">A goal without a measurement source is refused. Leave baseline and target blank to keep them unset; no default target numbers are filled in.</p>
+    <form method="post" action="{{ url_for('studio_panel.goals_create') }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="st-field">
+        <label for="new-goal-title">Title</label>
+        <input id="new-goal-title" name="title" type="text" maxlength="200" required value="">
+      </div>
+      <div class="st-field">
+        <label for="new-goal-description">Description</label>
+        <textarea id="new-goal-description" name="description" rows="2" maxlength="4000"></textarea>
+      </div>
+      <div class="st-field">
+        <label for="new-goal-type">Goal type</label>
+        <select id="new-goal-type" name="goal_type">
+          {% for kind in goal_types %}
+          <option value="{{ kind }}" {{ 'selected' if kind == 'operational' else '' }}>{{ goal_type_labels.get(kind, kind) }} — {{ goal_type_meanings.get(kind, '') }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="new-goal-scope">Scope</label>
+        <select id="new-goal-scope" name="scope">
+          {% for scope in scopes %}
+          <option value="{{ scope }}" {{ 'selected' if scope == 'brand' else '' }}>{{ scope }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="new-goal-owner">Owner</label>
+        <input id="new-goal-owner" name="owner" type="text" maxlength="80" value="owner">
+      </div>
+      <div class="st-field">
+        <label for="new-goal-metric">Metric</label>
+        <input id="new-goal-metric" name="metric" type="text" maxlength="80" required value="">
+      </div>
+      <div class="st-field">
+        <label for="new-goal-unit">Unit</label>
+        <input id="new-goal-unit" name="unit" type="text" maxlength="40" value="">
+      </div>
+      <div class="st-field">
+        <label for="new-goal-baseline">Baseline value (optional, stays unset when blank)</label>
+        <input id="new-goal-baseline" name="baseline_value" type="number" step="any" value="">
+      </div>
+      <div class="st-field">
+        <label for="new-goal-target">Target value (optional, stays unset when blank)</label>
+        <input id="new-goal-target" name="target_value" type="number" step="any" value="">
+      </div>
+      <div class="st-field">
+        <label for="new-goal-deadline">Deadline (YYYY-MM-DD, optional)</label>
+        <input id="new-goal-deadline" name="deadline" type="text" maxlength="10" inputmode="numeric" value="">
+      </div>
+      <div class="st-field">
+        <label for="new-goal-source">Measurement source (where the number will come from)</label>
+        <input id="new-goal-source" name="measurement_source" type="text" maxlength="300" required value="">
+      </div>
+      <div class="st-field">
+        <label for="new-goal-demo">
+          <input id="new-goal-demo" name="is_demo" type="checkbox" value="1">
+          Mark as a demo value (editable demo, not an agreed objective)
+        </label>
+      </div>
+      <button type="submit">Create goal</button>
+    </form>
+  </section>
+
+  <section class="st-card">
+    <h2>Experiments</h2>
+    <p class="st-muted">A minimal registry: one hypothesis, its variants, the metric it will be judged on and the minimum sample size before a conclusion may be drawn.</p>
+    <form method="post" action="{{ url_for('studio_panel.experiments_create') }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="st-field">
+        <label for="new-exp-name">Name</label>
+        <input id="new-exp-name" name="name" type="text" maxlength="200" required value="">
+      </div>
+      <div class="st-field">
+        <label for="new-exp-hypothesis">Hypothesis</label>
+        <textarea id="new-exp-hypothesis" name="hypothesis" rows="2" maxlength="4000"></textarea>
+      </div>
+      <div class="st-field">
+        <label for="new-exp-status">Status</label>
+        <select id="new-exp-status" name="status">
+          {% for state in experiment_statuses %}
+          <option value="{{ state }}">{{ experiment_status_labels.get(state, state) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="new-exp-pillar">Pillar slug (optional)</label>
+        <input id="new-exp-pillar" name="pillar_slug" type="text" maxlength="60" value="">
+      </div>
+      <div class="st-field">
+        <label for="new-exp-format">Content format (optional)</label>
+        <select id="new-exp-format" name="format">
+          <option value="">any format</option>
+          {% for name in formats %}
+          <option value="{{ name }}">{{ format_labels.get(name, name) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="new-exp-platform">Platform (optional)</label>
+        <select id="new-exp-platform" name="platform">
+          <option value="">any platform</option>
+          {% for name in platforms %}
+          <option value="{{ name }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="new-exp-metric">Metric (optional)</label>
+        <select id="new-exp-metric" name="metric">
+          <option value="">not chosen yet</option>
+          {% for name in metrics %}
+          <option value="{{ name }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="new-exp-minimum-n">Minimum sample (n)</label>
+        <input id="new-exp-minimum-n" name="minimum_n" type="number" min="1" step="1" value="5">
+      </div>
+      <div class="st-field">
+        <label for="new-exp-variant-a">Variant A</label>
+        <input id="new-exp-variant-a" name="variant_a" type="text" maxlength="120" value="">
+      </div>
+      <div class="st-field">
+        <label for="new-exp-variant-b">Variant B</label>
+        <input id="new-exp-variant-b" name="variant_b" type="text" maxlength="120" value="">
+      </div>
+      <div class="st-field">
+        <label for="new-exp-started">Started on (YYYY-MM-DD, optional)</label>
+        <input id="new-exp-started" name="started_at" type="text" maxlength="10" inputmode="numeric" value="">
+      </div>
+      <div class="st-field">
+        <label for="new-exp-ended">Ended on (YYYY-MM-DD, optional)</label>
+        <input id="new-exp-ended" name="ended_at" type="text" maxlength="10" inputmode="numeric" value="">
+      </div>
+      <div class="st-field">
+        <label for="new-exp-outcome">Outcome (one short phrase, optional)</label>
+        <input id="new-exp-outcome" name="outcome" type="text" maxlength="80" value="">
+      </div>
+      <div class="st-field">
+        <label for="new-exp-conclusion">Conclusion (optional)</label>
+        <textarea id="new-exp-conclusion" name="conclusion" rows="2" maxlength="4000"></textarea>
+      </div>
+      <button type="submit">Create experiment</button>
+    </form>
+
+    <h3>Recorded experiments</h3>
+    {% if experiments %}
+    {% for exp in experiments %}
+    <div class="st-card">
+      <h4>{{ exp.name }} <span class="st-badge {{ 'live' if exp.status == 'completed' else '' }}">{{ exp.status_label }}</span></h4>
+      <p class="st-muted">
+        {{ exp.experiment_id }} ·
+        metric: {{ exp.metric or 'not chosen' }} ·
+        format: {{ exp.format or 'any' }} ·
+        platform: {{ exp.platform or 'any' }} ·
+        pillar: {{ exp.pillar_slug or 'any' }} ·
+        minimum n: {{ exp.minimum_n }}
+      </p>
+      <p class="st-muted">
+        variants: {{ exp.variant_a or '—' }} vs {{ exp.variant_b or '—' }} ·
+        started: {{ exp.started_at or 'not yet' }} ·
+        ended: {{ exp.ended_at or 'not yet' }}
+      </p>
+      {% if exp.hypothesis %}<p>Hypothesis: {{ exp.hypothesis }}</p>{% endif %}
+      {% if exp.outcome %}<p>Outcome: {{ exp.outcome }}</p>{% endif %}
+      {% if exp.conclusion %}<p>Conclusion: {{ exp.conclusion }}</p>{% endif %}
+      <form method="post" action="{{ url_for('studio_panel.experiments_update', experiment_id=exp.experiment_id) }}" class="st-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="st-field">
+          <label for="exp-status-{{ loop.index }}">Status ({{ exp.name }})</label>
+          <select id="exp-status-{{ loop.index }}" name="status">
+            {% for state in experiment_statuses %}
+            <option value="{{ state }}" {{ 'selected' if exp.status == state else '' }}>{{ experiment_status_labels.get(state, state) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="st-field">
+          <label for="exp-outcome-{{ loop.index }}">Outcome ({{ exp.name }})</label>
+          <input id="exp-outcome-{{ loop.index }}" name="outcome" type="text" maxlength="80" value="{{ exp.outcome }}">
+        </div>
+        <div class="st-field">
+          <label for="exp-conclusion-{{ loop.index }}">Conclusion ({{ exp.name }})</label>
+          <textarea id="exp-conclusion-{{ loop.index }}" name="conclusion" rows="2" maxlength="4000">{{ exp.conclusion }}</textarea>
+        </div>
+        <button type="submit">Update experiment</button>
+      </form>
+      <form method="post" action="{{ url_for('studio_panel.experiments_delete', experiment_id=exp.experiment_id) }}" class="st-inline-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit">Delete experiment</button>
+      </form>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="st-muted">No experiments recorded yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

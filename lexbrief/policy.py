@@ -1,26 +1,34 @@
-"""The zero-cost rule, expressed as code instead of as a comment.
+"""The owner's money rule, expressed as code instead of as a comment.
 
-The owner's constraint is absolute: no rupee may be spent on inference, images,
-video, speech, transcription, rendering or hosting, and no paid route may exist
-as a fallback. A flag someone can flip is not a constraint, so this module is
-written so that flipping is meaningless:
+The owner's constraint is absolute: no self-service spending. Through the 15 December 2026
+zero-cost build every outbound request had to be free. The controlling specification
+(LXB-ENG-SPEC-001 v1.0, 16 December 2026, §16.4–16.5) adds exactly one metered kind of
+call — the configured cloud language model — under a fixed envelope of ₹1,000 a month
+with a ₹640 warning, an ₹800 automated hard stop and a ₹200 owner-only reserve. This
+module encodes that rule so that nothing else can be switched on:
 
-* :data:`FLAGS` is a read-only mapping and every value is ``False``. Nothing in
-  the codebase reads an environment variable to change it, so there is no
-  ``ALLOW_PAID_AI=true`` that works.
-* Outbound access is **deny by default**. :func:`guard_url` raises
+* :data:`FLAGS` is a read-only mapping. ``AI_BUDGET_INR`` reports the owner's envelope
+  from :mod:`lexbrief.budget`; every other flag is ``False`` and stays ``False``.
+  Nothing reads an environment variable to flip a flag, so there is no
+  ``ALLOW_AUTO_BILLING=true`` that works.
+* Outbound access is **deny by default**. :func:`guard` raises
   :class:`PolicyViolation` unless the host appears in the allow-list for the
   specific capability being used.
-* Hosts that are known to be metered per request are blocked even if a future
-  allow-list edit would let the capability through. That is the "paid fallback is
-  structurally impossible" rule: an adapter cannot quietly try the free route and
-  then fall through to a paid one, because the paid one raises here.
-* A cost greater than zero is a bug, not a value. :func:`assert_free` is what the
-  provider layer calls before and after a request, and the database carries
-  ``CHECK (cost_inr = 0)`` so a recorded cost cannot even be written.
+* Hosts that are metered are blocked for every capability — except the dedicated
+  ``cloud_model`` capability, which admits only the configured provider's own host,
+  and only when :mod:`lexbrief.budget` can price the call, the caller supplies an FX
+  rate, and the monthly ledger has room below the stop. A model adapter cannot fall
+  through from a refused paid route to another host: every other metered host raises
+  here, and the gateway never reroutes.
+* :func:`assert_free` stays the gate for zero-cost routes: a cost greater than zero on
+  a local or free provider is still a bug, not a value.
+* No auto top-up, auto upgrade, credit purchase, GPU rental or paid fallback exists:
+  those flags are ``False`` here and no code path reads them as permission.
 
 When a free route is unavailable, the correct outcome is ``DEFERRED`` — try again
-later, or hand the owner a ready-to-run manual step. Never a paid call.
+later, or hand the owner a ready-to-run manual step. When the metered route is out of
+budget, the correct outcome is a refusal before dispatch (``BLOCKED_BUDGET``), never a
+paid fallback and never a local reroute presented as the same result.
 """
 
 from __future__ import annotations
@@ -29,10 +37,16 @@ import ipaddress
 from types import MappingProxyType
 from urllib.parse import urlsplit
 
-BUDGET_INR = 0.0
+from lexbrief import budget as _budget
 
-# Every one of these is False and stays False. Kept as a mapping so the panel can
+BUDGET_INR = _budget.BUDGET_INR
+WARN_INR = _budget.WARN_INR
+AUTOMATION_STOP_INR = _budget.AUTOMATION_STOP_INR
+OWNER_RESERVE_INR = _budget.OWNER_RESERVE_INR
+
+# Every boolean flag is False and stays False. Kept as a mapping so the panel can
 # render the same list the engine enforces, rather than a second hand-written one.
+# ``AI_BUDGET_INR`` is the owner's envelope (budget.BUDGET_INR), not a permission.
 FLAGS = MappingProxyType(
     {
         "AI_BUDGET_INR": BUDGET_INR,
@@ -51,6 +65,24 @@ FLAGS = MappingProxyType(
 )
 
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "0.0.0.0"})
+
+# The metered cloud model routes of §16.2, keyed by the provider name used in
+# ``model_prices`` and in ``LEXBRIEF_MODEL_PROVIDER``. Each map holds the only host
+# that provider's calls may reach. None of these hosts is reachable from any other
+# capability: they stay in BLOCKED_HOSTS and the ``cloud_model`` branch below is the
+# single, budget-gated exception.
+CLOUD_MODEL_HOSTS: dict[str, frozenset[str]] = {
+    "anthropic": frozenset({"api.anthropic.com"}),
+    "openai": frozenset({"api.openai.com"}),
+    "google": frozenset({"generativelanguage.googleapis.com"}),
+}
+
+# The catalogue id each metered provider is declared under (``providers`` table).
+CLOUD_PROVIDER_IDS: dict[str, str] = {
+    "anthropic": "anthropic-cloud",
+    "openai": "openai-cloud",
+    "google": "google-cloud",
+}
 
 # The 13 registered news sources, bare and www forms, because publishers redirect.
 NEWS_HOSTS = frozenset(
@@ -172,6 +204,7 @@ BILLING_MARKERS = (
 CAPABILITIES = (
     "news",
     "model",
+    "cloud_model",
     "image",
     "video",
     "tts",
@@ -184,6 +217,9 @@ CAPABILITIES = (
 _ALLOW_LISTS: dict[str, frozenset[str]] = {
     "news": NEWS_HOSTS,
     "model": LOCAL_HOSTS,
+    # Empty on purpose: the cloud_model branch of guard() checks the per-provider
+    # CLOUD_MODEL_HOSTS map, so there is no static host set to widen by accident.
+    "cloud_model": frozenset(),
     "image": FREE_GENERATION_HOSTS,
     "video": FREE_GENERATION_HOSTS,
     "tts": LOCAL_HOSTS,
@@ -199,6 +235,10 @@ MANUAL_ONLY_PROVIDERS = frozenset({"perchance"})
 _REASON = {
     "news": "registered source, read-only ingestion",
     "model": "local Ollama only; never exposed beyond loopback",
+    "cloud_model": (
+        "metered cloud model API, admitted only for the configured provider and "
+        "only with a price row, an FX rate and room below the budget stop"
+    ),
     "image": "free Hugging Face Space API",
     "video": "free Hugging Face Space API",
     "tts": "local Piper process",
@@ -267,6 +307,32 @@ def guard(
         raise PolicyViolation(f"{url}: no hostname")
     if capability not in _ALLOW_LISTS:
         raise PolicyViolation(f"unknown capability: {capability}")
+    if capability == "cloud_model":
+        # The single budget-gated exception to the metered-host block. The host is
+        # the one declared for ``provider``; any other host — metered or not — is
+        # refused here, and budget/price/FX enforcement happens in the gateway
+        # before this guard is ever called.
+        hosts = CLOUD_MODEL_HOSTS.get(str(provider or "").lower())
+        if hosts is None:
+            raise PolicyViolation(
+                f"{url}: cloud_model requires a declared provider "
+                f"({', '.join(sorted(CLOUD_MODEL_HOSTS))}), got {provider!r}"
+            )
+        if billing_shaped(parts.path) or billing_shaped(parts.query):
+            raise PolicyViolation(
+                f"{url}: the path looks billing-related, which the budget rule forbids"
+            )
+        if not _host_matches(host, hosts):
+            raise PolicyViolation(
+                f"{url}: {host} is not the endpoint host for provider {provider!r} "
+                f"({', '.join(sorted(hosts))}); refusing rather than guessing"
+            )
+        if provider in MANUAL_ONLY_PROVIDERS:
+            raise PolicyViolation(
+                f"{provider} is manual-only: the owner drives the browser step, so an "
+                "automated request is not permitted"
+            )
+        return url
     if is_blocked(host):
         raise PolicyViolation(
             f"{url}: {host} is a metered or billing-gated host; the budget is "
@@ -324,8 +390,17 @@ def report(extra_hosts: dict[str, list[str]] | None = None) -> dict[str, object]
     """Everything the panel needs to show the policy honestly."""
     return {
         "budget_inr": BUDGET_INR,
+        "envelope": {
+            "budget_inr": BUDGET_INR,
+            "warn_inr": WARN_INR,
+            "automation_stop_inr": AUTOMATION_STOP_INR,
+            "owner_reserve_inr": OWNER_RESERVE_INR,
+        },
         "flags": dict(FLAGS),
         "flags_editable": False,
+        "cloud_model_hosts": {
+            vendor: sorted(hosts) for vendor, hosts in CLOUD_MODEL_HOSTS.items()
+        },
         "capabilities": [
             {
                 "capability": name,

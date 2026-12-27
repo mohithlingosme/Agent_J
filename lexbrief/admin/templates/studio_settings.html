@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="studio">
+  <div class="st-head">
+    <div>
+      <h1>Settings &amp; Integrations</h1>
+      <p class="st-muted">Recognised keys from <code>{{ env_path }}</code>, masked secret display, real connection probes and the encrypted secret vault. Unknown lines in the file are never rewritten.</p>
+    </div>
+    <span class="st-badge live">Live data</span>
+  </div>
+
+  <section class="st-card" id="connections">
+    <h2>Connection checks</h2>
+    <p class="st-muted">Only a probe that actually succeeded is reported as <span class="mono">ok</span>. A credential that is present but has no live check yet is <span class="mono">configured_unverified</span> — never “connected”.</p>
+    <table class="st-table">
+      <thead><tr><th>Service</th><th>Status</th><th>Detail</th></tr></thead>
+      <tbody>
+      {% for check in checks %}
+        <tr>
+          <td>{{ check.name }}</td>
+          <td><span class="st-badge {{ 'live' if check.status == 'ok' else ('warn' if check.status == 'configured_unverified' else ('error' if check.status == 'error' else '')) }}">{{ check.status }}</span></td>
+          <td class="st-muted">{{ check.detail }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="st-card" id="env">
+    <div class="st-card-head">
+      <h2>Environment settings (.env)</h2>
+      <span class="st-badge">{{ env_summary.recognised_count }} recognised · {{ env_summary.unknown_count }} unknown lines kept</span>
+    </div>
+    <p class="st-note">Server-side only: values are rendered into this form, never into scripts or JSON fetched by the browser. Secret values are shown masked; leave a secret box blank to keep the stored value. Clearing a non-secret field removes its line and restores the default. Saved changes apply at the next process start.</p>
+    <form method="post" action="{{ url_for('studio_panel.settings_env_save') }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% set ns = namespace(category='') %}
+      {% for row in env_rows %}
+        {% if row.category != ns.category %}
+          {% set ns.category = row.category %}
+          <h3>{{ row.category }}</h3>
+        {% endif %}
+        <div class="st-field">
+          <label for="env-{{ row.key }}"><span class="mono">{{ row.key }}</span> <span class="st-muted">{{ row.description }}</span></label>
+          {% if row.secret %}
+            {% if row.present %}
+            <span class="st-badge warn">stored · {{ row.value }}</span>
+            {% endif %}
+            <input id="env-{{ row.key }}" name="{{ row.key }}" type="password" value="" autocomplete="off" placeholder="{{ 'leave blank to keep current value' if row.present else 'not set' }}">
+          {% else %}
+            <input id="env-{{ row.key }}" name="{{ row.key }}" type="text" value="{{ row.value }}">
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button class="st-primary" type="submit">Save .env settings</button>
+    </form>
+    {% if env_summary.unknown_keys %}
+    <p class="st-muted">Unknown keys preserved untouched (names only): {% for key in env_summary.unknown_keys %}<span class="mono">{{ key }}</span>{{ ', ' if not loop.last else '' }}{% endfor %}</p>
+    {% endif %}
+  </section>
+
+  <section class="st-card" id="vault">
+    <div class="st-card-head">
+      <h2>Secret vault</h2>
+      <span class="st-badge live">DPAPI-encrypted files · owner-only ACL</span>
+    </div>
+    <p class="st-note">Secrets are encrypted with Windows DPAPI in the current user's scope and stored under <code>data/secrets/</code>; the database keeps only a name, fingerprint of the ciphertext and metadata. Values can never be read back on this page — only replaced or revoked.</p>
+    {% if secret_rows %}
+    <table class="st-table">
+      <thead><tr><th>Name</th><th>Provider</th><th>Status</th><th>Masked</th><th>Fingerprint</th><th>Ciphertext file</th><th></th></tr></thead>
+      <tbody>
+      {% for secret in secret_rows %}
+        <tr>
+          <td class="mono">{{ secret.name }}</td>
+          <td>{{ secret.provider or '—' }}</td>
+          <td><span class="st-badge {{ 'live' if secret.status == 'active' else '' }}">{{ secret.status }}</span></td>
+          <td>{{ secret.masked or '—' }}</td>
+          <td class="mono">{{ secret.fingerprint[:16] if secret.fingerprint else '—' }}</td>
+          <td>{{ 'present' if secret.file_present else 'absent' }}</td>
+          <td>
+            {% if secret.status == 'active' %}
+            <form method="post" action="{{ url_for('studio_panel.settings_secret_revoke') }}">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input type="hidden" name="name" value="{{ secret.name }}">
+              <button type="submit" class="small danger">Revoke</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="st-empty">No secrets stored yet. Add one below; it will be encrypted before it touches disk.</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('studio_panel.settings_secret_set') }}" class="st-inline-form" autocomplete="off">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="secret-name">Secret name</label>
+      <input id="secret-name" name="name" type="text" required placeholder="e.g. IG_ACCESS_TOKEN" pattern="[A-Za-z0-9][A-Za-z0-9_.-]{0,79}">
+      <label for="secret-value">Secret value</label>
+      <input id="secret-value" name="value" type="password" required autocomplete="new-password">
+      <label for="secret-provider">Provider</label>
+      <input id="secret-provider" name="provider" type="text" placeholder="e.g. meta">
+      <label for="secret-purpose">Purpose</label>
+      <input id="secret-purpose" name="purpose" type="text" placeholder="e.g. instagram publishing">
+      <button type="submit" class="small">Store secret</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

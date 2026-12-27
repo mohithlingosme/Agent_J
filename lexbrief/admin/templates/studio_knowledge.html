@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="studio">
+  <div class="st-head">
+    <div>
+      <p class="st-muted">MohithBrief Studio</p>
+      <h1>Knowledge Base</h1>
+    </div>
+    <span class="st-badge {{ 'live' if stats.fts else 'warn' }}">{{ 'FTS5 index ready' if stats.fts else 'FTS5 unavailable — LIKE fallback' }}</span>
+  </div>
+  <p class="st-note">Reusable research and institutional memory: dossiers, approved claims, published articles, scripts and revisions, editorial decisions, lessons from campaign results, and owner notes. Every entry links back to the evidence it came from. Building and rebuilding the index only reads stored rows; a search never changes anything.</p>
+
+  <section class="st-card">
+    <h2>Index summary</h2>
+    <p class="st-big">{{ stats.total }} entries <span class="st-muted">· {{ stats.fts_rows }} in the FTS index</span></p>
+    <ul class="st-list">
+      {% for kind in kinds %}
+      <li><span class="st-badge">{{ kind }}</span> {{ stats.counts.get(kind, 0) }}</li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('studio_panel.knowledge_rebuild') }}" class="st-inline-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="st-primary" type="submit">Rebuild knowledge index</button>
+    </form>
+    <p class="st-muted">Rebuild re-indexes dossiers, claims, content, decisions and lessons from their source rows, prunes entries whose source row is gone, keeps owner notes, and resyncs the full-text index.</p>
+  </section>
+
+  <section class="st-card">
+    <h2>Search the knowledge base</h2>
+    {% if filter_error %}<p class="st-note" role="alert">{{ filter_error }}</p>{% endif %}
+    <form method="get" action="{{ url_for('studio_panel.knowledge_page') }}" class="st-inline-form">
+      <div class="st-field">
+        <label for="knowledge-q">Search terms</label>
+        <input id="knowledge-q" name="q" type="text" maxlength="200" value="{{ filters.q }}">
+      </div>
+      <div class="st-field">
+        <label for="knowledge-kind">Kind</label>
+        <select id="knowledge-kind" name="kind">
+          <option value="" {{ 'selected' if not filters.kind else '' }}>any kind</option>
+          {% for kind in kinds %}
+          <option value="{{ kind }}" {{ 'selected' if filters.kind == kind else '' }}>{{ kind }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="st-field">
+        <label for="knowledge-campaign">Campaign id</label>
+        <input id="knowledge-campaign" name="campaign_id" type="text" maxlength="80" value="{{ filters.campaign_id }}">
+      </div>
+      <div class="st-field">
+        <label for="knowledge-topic">Topic id</label>
+        <input id="knowledge-topic" name="topic_id" type="text" maxlength="80" value="{{ filters.topic_id }}">
+      </div>
+      <button type="submit">Search knowledge</button>
+    </form>
+    {% if search_note %}<p class="st-muted">{{ search_note }}{% if used_fts %} · matched with FTS5{% endif %}</p>{% endif %}
+
+    {% if results %}
+    <div class="st-table-scroll">
+      <table class="st-table">
+        <thead><tr><th>entry</th><th>kind</th><th>snippet</th><th>links back to evidence</th><th>tags</th><th>updated</th></tr></thead>
+        <tbody>
+        {% for entry in results %}
+          <tr>
+            <td>
+              {{ entry.title }}
+              <br><span class="st-muted mono">{{ entry.entry_id }}</span>
+            </td>
+            <td><span class="st-badge">{{ entry.kind }}</span></td>
+            <td>{{ entry.snippet }}</td>
+            <td>
+              <a href="{{ entry.links.route }}">open {{ entry.links.route }}</a>
+              {% if entry.links.campaign_id %}<br><span class="st-muted">campaign: <span class="mono">{{ entry.links.campaign_id }}</span></span>{% endif %}
+              {% if entry.links.topic_id %}<br><span class="st-muted">topic: <span class="mono">{{ entry.links.topic_id }}</span></span>{% endif %}
+              {% if entry.links.content_item_id %}<br><span class="st-muted">item: <span class="mono">{{ entry.links.content_item_id }}</span></span>{% endif %}
+              {% if entry.links.claim_ids %}<br><span class="st-muted">claims: {{ entry.links.claim_ids | length }}</span>{% endif %}
+              {% if entry.links.citations %}<br><span class="st-muted">citations: {{ entry.links.citations | length }}</span>{% endif %}
+              {% if entry.links.source_url %}<br><span class="st-muted mono">{{ entry.links.source_url }}</span>{% endif %}
+              {% if entry.source_ref or entry.evidence_ref %}<br><span class="st-muted mono">{{ entry.source_ref or entry.evidence_ref }}</span>{% endif %}
+            </td>
+            <td>{{ entry.tags | join(', ') if entry.tags else '—' }}</td>
+            <td class="mono">{{ entry.updated_at }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="st-empty">No knowledge entries match. Index the stored dossiers, claims, content, decisions and lessons with <strong>Rebuild knowledge index</strong>, or save an owner note below.</p>
+    {% endif %}
+  </section>
+
+  <section class="st-card">
+    <h2>Save an owner note</h2>
+    <p class="st-muted">Notes are stored as kind <span class="mono">note</span> and are kept by a rebuild. They are searchable together with the indexed sources.</p>
+    <form method="post" action="{{ url_for('studio_panel.knowledge_note_create') }}" class="st-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="st-field">
+        <label for="note-title">Title</label>
+        <input id="note-title" name="title" type="text" maxlength="300" required>
+      </div>
+      <div class="st-field">
+        <label for="note-body">Body</label>
+        <textarea id="note-body" name="body" rows="5" maxlength="{{ max_body }}"></textarea>
+      </div>
+      <div class="st-field">
+        <label for="note-tags">Tags (comma separated)</label>
+        <input id="note-tags" name="tags" type="text" maxlength="600">
+      </div>
+      <div class="st-field">
+        <label for="note-campaign">Campaign id (optional)</label>
+        <input id="note-campaign" name="campaign_id" type="text" maxlength="80">
+      </div>
+      <div class="st-field">
+        <label for="note-topic">Topic id (optional)</label>
+        <input id="note-topic" name="topic_id" type="text" maxlength="80">
+      </div>
+      <div class="st-field">
+        <label for="note-source-ref">Source reference (optional)</label>
+        <input id="note-source-ref" name="source_ref" type="text" maxlength="300">
+      </div>
+      <div class="st-field">
+        <label for="note-evidence-ref">Evidence reference (optional)</label>
+        <input id="note-evidence-ref" name="evidence_ref" type="text" maxlength="300">
+      </div>
+      <button class="st-primary" type="submit">Save note</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

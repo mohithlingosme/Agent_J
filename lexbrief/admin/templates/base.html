@@ -19,6 +19,16 @@
     <a href="{{ url_for('instagram_page') }}" class="{{ 'active' if section == 'instagram' else '' }}">Instagram</a>
     <a href="{{ url_for('youtube_page') }}" class="{{ 'active' if section == 'youtube' else '' }}">YouTube</a>
     <a href="{{ url_for('studio') }}" class="{{ 'active' if section == 'studio' else '' }}">Studio</a>
+    <a href="{{ url_for('studio_panel.newsroom') }}" class="{{ 'active' if section == 'newsroom' else '' }}">Newsroom</a>
+    <a href="{{ url_for('studio_panel.operations_page') }}" class="{{ 'active' if section == 'operations' else '' }}">Operations</a>
+    <a href="{{ url_for('studio_panel.research_page') }}" class="{{ 'active' if section == 'research' else '' }}">Research</a>
+    <a href="{{ url_for('studio_panel.knowledge_page') }}" class="{{ 'active' if section == 'knowledge' else '' }}">Knowledge</a>
+    <a href="{{ url_for('studio_panel.scripts_page') }}" class="{{ 'active' if section == 'scripts' else '' }}">Scripts</a>
+    <a href="{{ url_for('studio_panel.publishing_page') }}" class="{{ 'active' if section == 'publishing' else '' }}">Publishing</a>
+    <a href="{{ url_for('studio_panel.goals_page') }}" class="{{ 'active' if section == 'goals' else '' }}">Goals</a>
+    <a href="{{ url_for('studio_panel.performance_page') }}" class="{{ 'active' if section == 'performance' else '' }}">Performance</a>
+    <a href="{{ url_for('studio_panel.brand_page') }}" class="{{ 'active' if section == 'brand' else '' }}">Brand</a>
+    <a href="{{ url_for('studio_panel.settings_page') }}" class="{{ 'active' if section == 'settings' else '' }}">Settings</a>
     <a href="{{ url_for('providers_page') }}" class="{{ 'active' if section in ('providers', 'policy') else '' }}">Providers</a>
     <a href="{{ url_for('action_log') }}" class="{{ 'active' if section == 'log' else '' }}">Log</a>
   </nav>

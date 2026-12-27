@@ -160,6 +160,34 @@ class Settings:
     max_concurrent_jobs: int = field(default=MAX_CONCURRENT_JOBS, init=False)
     domains: tuple[str, ...] = field(default=DOMAINS, init=False)
 
+    # -- model provider and metered-cloud settings (LXB-ENG-SPEC-001 R1) -----
+    #: ``ollama`` (the default, local and zero-cost) or a metered provider key from
+    #: :data:`lexbrief.policy.CLOUD_MODEL_HOSTS` (``anthropic``, ``openai``, ``google``).
+    model_provider: str = field(default="ollama")
+    #: The cloud model identifier exactly as named in ``model_prices``.
+    cloud_model: str = field(default="")
+    #: Optional base URL override; it is still screened by ``policy.guard`` against
+    #: the provider's own host, so an override cannot redirect a call elsewhere.
+    cloud_base_url: str = field(default="")
+    #: The INR/USD rate the owner is actually charged at. ``0.0`` means "not set":
+    #: the metered path refuses to run rather than assume a rate that would make the
+    #: ledger wrong.
+    fx_inr_per_usd: float = field(default=0.0)
+    #: Name of the DPAPI-vault secret holding the provider API key (never the key).
+    cloud_credential: str = field(default="")
+    cloud_timeout_seconds: float = field(default=120.0)
+    cloud_max_retries: int = field(default=2)
+    cloud_max_retry_wait_seconds: float = field(default=30.0)
+    #: R2 secret backend: ``local`` (DPAPI vault, the default) or ``cloud`` (values are
+    #: injected by the cloud secret manager at runtime; see ``lexbrief.studio.secret_backends``).
+    secret_backend: str = field(default="local")
+    #: Directory where a cloud runner mounts injected secret files (``cloud_file`` refs).
+    cloud_secrets_dir: str = field(default="")
+    #: Off-disk backup destination (R2). In this round it names a local directory that
+    #: stands in for object storage (``LocalDirectoryBackend``); empty = offsite backup
+    #: is not configured. See ``lexbrief.offsite``.
+    offsite_root: str = field(default="")
+
     @classmethod
     def from_env(cls) -> "Settings":
         data_root = _env_path("LEXBRIEF_DATA_ROOT", DEFAULT_DATA_ROOT)
@@ -235,6 +263,25 @@ class Settings:
             max_items_per_source=_env_int(
                 "LEXBRIEF_MAX_ITEMS_PER_SOURCE", 25, minimum=1, maximum=500
             ),
+            model_provider=_env_str("LEXBRIEF_MODEL_PROVIDER", "ollama").lower(),
+            cloud_model=_env_str("LEXBRIEF_CLOUD_MODEL", ""),
+            cloud_base_url=_env_str("LEXBRIEF_CLOUD_BASE_URL", "").rstrip("/"),
+            fx_inr_per_usd=_env_float(
+                "LEXBRIEF_FX_INR_PER_USD", 0.0, minimum=0.0, maximum=1000.0
+            ),
+            cloud_credential=_env_str("LEXBRIEF_CLOUD_CREDENTIAL", ""),
+            cloud_timeout_seconds=_env_float(
+                "LEXBRIEF_CLOUD_TIMEOUT", 120.0, minimum=5.0, maximum=900.0
+            ),
+            cloud_max_retries=_env_int(
+                "LEXBRIEF_CLOUD_MAX_RETRIES", 2, minimum=1, maximum=5
+            ),
+            cloud_max_retry_wait_seconds=_env_float(
+                "LEXBRIEF_CLOUD_MAX_RETRY_WAIT", 30.0, minimum=0.0, maximum=300.0
+            ),
+            secret_backend=_env_str("LEXBRIEF_SECRET_BACKEND", "local").lower(),
+            cloud_secrets_dir=_env_str("LEXBRIEF_CLOUD_SECRETS_DIR", ""),
+            offsite_root=_env_str("LEXBRIEF_OFFSITE_ROOT", ""),
         )
 
     def as_dict(self) -> dict[str, object]:
@@ -276,4 +323,15 @@ class Settings:
             "http_timeout_seconds": self.http_timeout_seconds,
             "polite_delay_seconds": self.polite_delay_seconds,
             "max_items_per_source": self.max_items_per_source,
+            "model_provider": self.model_provider,
+            "cloud_model": self.cloud_model,
+            "cloud_base_url": self.cloud_base_url,
+            "fx_inr_per_usd": self.fx_inr_per_usd,
+            "cloud_credential": self.cloud_credential,
+            "cloud_timeout_seconds": self.cloud_timeout_seconds,
+            "cloud_max_retries": self.cloud_max_retries,
+            "cloud_max_retry_wait_seconds": self.cloud_max_retry_wait_seconds,
+            "secret_backend": self.secret_backend,
+            "cloud_secrets_dir": self.cloud_secrets_dir,
+            "offsite_root": self.offsite_root,
         }

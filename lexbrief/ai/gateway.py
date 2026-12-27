@@ -23,10 +23,14 @@ still what speaks HTTP) and adds the five things the platform brief requires:
    orchestrator already holds that lock for the whole brief stage, so asking again
    would turn a working pipeline into a self-refusal.
 4. **The ledger.** Every attempt that reached the provider writes an ``agent_runs`` row and
-   a ``provider_calls`` row, with tokens and wall seconds measured from the call, and cost
-   pinned at ₹0 by both the code and the schema. A request the gate refused to send writes
-   the run only: ``provider_calls`` is the record of what the provider last did, and
-   inventing an entry there is how one deferral became permanent.
+   a ``provider_calls`` row, with tokens and wall seconds measured from the call. On the default
+   local route the cost is ₹0 and :func:`lexbrief.policy.assert_free` still refuses anything else.
+   When ``LEXBRIEF_MODEL_PROVIDER`` names a metered provider (spec §16), the gateway prices the
+   call from ``model_prices``, refuses before dispatch when the monthly ledger would reach the
+   automation stop (``BLOCKED_BUDGET``), and records the real cost in ``agent_runs``,
+   ``provider_calls`` and ``budget_ledger``. A request the gate refused to send writes the run
+   only: ``provider_calls`` is the record of what the provider last did, and inventing an entry
+   there is how one deferral became permanent.
 5. **Counted repair.** The transport already retries a malformed reply once; what the
    gateway adds is that the retry count is *stored* — ``agent_runs.attempts`` and
    ``agent_runs.repairs`` — so "the model failed twice then worked" is visible in the
@@ -46,7 +50,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from lexbrief import policy
+from lexbrief import budget, policy
 from lexbrief.ai.client import (
     InvalidModelOutput,
     ModelResult,
@@ -55,6 +59,14 @@ from lexbrief.ai.client import (
     OllamaModelMissing,
     OllamaUnavailable,
     InsufficientMemory,
+)
+from lexbrief.ai.cloud import (
+    CloudAuthError,
+    CloudError,
+    CloudModelClient,
+    CloudRateLimitError,
+    CloudRequestError,
+    CloudUnavailableError,
 )
 from lexbrief.config import Settings
 from lexbrief.jobs import JobStore
@@ -127,6 +139,11 @@ CAUSE_UNREACHABLE = "unreachable"
 CAUSE_PROVIDER_STATE = "provider_state"
 CAUSE_GATE_TIMEOUT = "gate_timeout"
 CAUSE_CLIENT_ERROR = "client_error"
+#: The metered gate refused before dispatch: the price, FX rate, credential or
+#: monthly budget did not allow the call. The job carries ``BLOCKED_BUDGET`` in its error.
+CAUSE_BUDGET = "budget_blocked"
+CAUSE_CREDENTIAL = "credential"
+CAUSE_RATE_LIMIT = "rate_limited"
 
 RESULT_STATUS_TO_CALL = {
     STATUS_OK: OK,
@@ -146,6 +163,11 @@ RE_RAISE = {
     "OllamaModelMissing": OllamaModelMissing,
     "OllamaUnavailable": OllamaUnavailable,
     "OllamaError": OllamaError,
+    "CloudAuthError": CloudAuthError,
+    "CloudRateLimitError": CloudRateLimitError,
+    "CloudUnavailableError": CloudUnavailableError,
+    "CloudRequestError": CloudRequestError,
+    "CloudError": CloudError,
 }
 
 
@@ -220,6 +242,10 @@ class GatewayResult:
     #: pass reads that row to decide whether to try, the platform's own caution became the
     #: only reason it stayed cautious: 38 such rows on this install, and no brief for 16 h.
     reached: bool = True
+    #: Set when the metered gate allowed the call inside the warning band (≥ ₹640).
+    warning: str = ""
+    #: Rupees this call was billed at; 0.0 for every local/free call.
+    cost_inr: float = 0.0
 
     @property
     def ok(self) -> bool:
@@ -248,6 +274,8 @@ class GatewayResult:
             "deferred_until": self.deferred_until,
             "tokens_in": int(self.metrics.get("prompt_tokens") or 0),
             "tokens_out": int(self.metrics.get("generated_tokens") or 0),
+            "cost_inr": round(float(self.cost_inr), 6),
+            "warning": self.warning,
         }
 
 
@@ -287,11 +315,31 @@ class ModelGateway:
         self.settings = settings
         self.clock = clock
         self._timer = timer
+        # ``ollama`` is the default, local and zero-cost. Any other declared provider key
+        # switches the gateway to the metered cloud path (spec §16): its own host, its own
+        # store row (``<vendor>-cloud``), priced from ``model_prices`` before each call.
+        self.vendor = str(getattr(settings, "model_provider", "ollama") or "ollama").strip().lower()
+        self.metered = self.vendor != "ollama"
+        self.provider_id = policy.CLOUD_PROVIDER_IDS.get(self.vendor, self.vendor)
         self._owns_connection = connection is None
         self.conn = connection if connection is not None else _open(settings)
         self.registry = ProviderRegistry(self.conn)
         self.jobs = JobStore(self.conn)
-        self._client = client or OllamaClient(settings)
+        if client is not None:
+            self._client: Any = client
+        elif not self.metered:
+            self._client = OllamaClient(settings)
+        elif self.vendor in policy.CLOUD_MODEL_HOSTS:
+            self._client = CloudModelClient(
+                settings,
+                provider=self.vendor,
+                model=getattr(settings, "cloud_model", ""),
+                api_key=self._vault_credential,
+            )
+        else:
+            # Unknown vendor: keep the gateway constructible so the gate can refuse with a
+            # clear message instead of crashing at import/startup.
+            self._client = None
         self._gate = threading.Lock()
         # The queue lock covers inference; this one covers the ledger. They are
         # separate because a second caller parked while the model is busy still has
@@ -310,6 +358,32 @@ class ModelGateway:
             except sqlite3.Error:
                 pass
 
+    # -- metered credential --------------------------------------------------
+
+    def _vault_credential(self) -> str:
+        """Resolve the cloud API key by vault *name*. The value never leaves the header.
+
+        ``LEXBRIEF_CLOUD_CREDENTIAL`` holds the name of a DPAPI-vault secret, never the
+        key itself. Any vault failure becomes :class:`CloudAuthError` with a message
+        that carries only the name — never a value, never a fingerprint to guess from.
+        """
+        name = str(getattr(self.settings, "cloud_credential", "") or "").strip()
+        if not name:
+            raise CloudAuthError(
+                f"no API key for {self.vendor}: store it in the DPAPI vault and set "
+                "LEXBRIEF_CLOUD_CREDENTIAL to its name"
+            )
+        from lexbrief.studio import secret_backends, secrets as vault
+
+        try:
+            return secret_backends.resolve_secret(self.conn, self.settings, name)
+        except (vault.SecretVaultError, secret_backends.SecretBackendError) as exc:
+            raise CloudAuthError(f"cloud credential {name!r} is unavailable: {exc}") from exc
+        except ValueError as exc:
+            raise CloudAuthError(f"cloud credential name is invalid: {exc}") from exc
+        except sqlite3.Error as exc:
+            raise CloudAuthError(f"cloud credential {name!r} could not be read: {exc}") from exc
+
     # -- the client façade --------------------------------------------------
 
     def client(self, *, agent: str = "journalist", stage: str = "unlabeled") -> "GatewayClient":
@@ -320,20 +394,28 @@ class ModelGateway:
     def status(self) -> dict[str, Any]:
         """Everything the dashboard needs about inference, from real observations."""
         with self._db_lock:
-            state = self.registry.state_of(MODEL_PROVIDER)
-            row = self.registry.row(MODEL_PROVIDER) or {}
+            state = self.registry.state_of(self.provider_id)
+            row = self.registry.row(self.provider_id) or {}
             queue = self.jobs.counts()
             due = len(self.jobs.due(kind=None, limit=200))
+            try:
+                cost_inr = float(budget.month_spend(self.conn)["inr"])
+            except sqlite3.Error:
+                cost_inr = 0.0
+        model = self.settings.cloud_model if self.metered else self.settings.model
         return {
-            "provider": MODEL_PROVIDER,
+            "provider": self.provider_id,
+            "vendor": self.vendor,
+            "metered": self.metered,
             "state": state,
             "observed_detail": str(row.get("detail") or ""),
             "checked_at": str(row.get("checked_at") or ""),
-            "model": self.settings.model,
+            "model": model,
             "queue": queue,
             "queued_here": due,
             "busy": self._gate.locked(),
-            "cost_inr": 0.0,
+            "cost_inr": cost_inr,
+            "budget_inr": policy.BUDGET_INR,
         }
 
     def recent_runs(self, limit: int = 10) -> list[dict[str, Any]]:
@@ -364,7 +446,7 @@ class ModelGateway:
         started = self._timer()
         result = GatewayResult(status=STATUS_OK, job_id=job_id)
 
-        if not skip_provider_gate:
+        if not self.metered and not skip_provider_gate:
             blocked = self._provider_gate(request, result, started)
             if blocked is not None:
                 return blocked
@@ -384,6 +466,13 @@ class ModelGateway:
             return result
 
         try:
+            if self.metered:
+                # Inside the one-call gate so two callers cannot both pass the budget
+                # check against the same ledger balance before either records its cost.
+                # There is no caller-side flag that can skip this hard stop.
+                blocked = self._provider_gate(request, result, started)
+                if blocked is not None:
+                    return blocked
             self.held_for = 0.0
             model_result = self._client.generate_json(
                 request.prompt,
@@ -422,8 +511,12 @@ class ModelGateway:
             result.error_type = type(exc).__name__
             result.error = str(exc)
             # The transport gives up after its own retry loop, so the number of tries
-            # it was asked to make is the number it made.
-            result.attempts = max(1, int(request.attempts))
+            # it was asked to make is the number it made. The cloud client carries the
+            # usage it was billed for on the exception so the ledger can still price it.
+            carried = dict(getattr(exc, "metrics", {}) or {})
+            if carried:
+                result.metrics = carried
+            result.attempts = int(carried.get("attempts") or max(1, int(request.attempts)))
             result.repairs = max(0, result.attempts - 1)
             result.raw = getattr(exc, "raw", "") or ""
             result.thinking = getattr(exc, "thinking", "") or ""
@@ -432,6 +525,33 @@ class ModelGateway:
             # replying badly, and it must not be retried.
             result.status = STATUS_REFUSED
             result.cause = CAUSE_PROVIDER_STATE
+            result.error_type = type(exc).__name__
+            result.error = str(exc)
+        except CloudAuthError as exc:
+            result.status = STATUS_UNAVAILABLE
+            result.cause = CAUSE_CREDENTIAL
+            result.error_type = type(exc).__name__
+            result.error = str(exc)
+        except CloudRateLimitError as exc:
+            result.status = STATUS_DEFERRED
+            result.cause = CAUSE_RATE_LIMIT
+            result.error_type = type(exc).__name__
+            result.error = str(exc)
+            self._park(request, result, reason=str(exc))
+        except CloudUnavailableError as exc:
+            result.status = STATUS_UNAVAILABLE
+            result.cause = CAUSE_UNREACHABLE
+            result.error_type = type(exc).__name__
+            result.error = str(exc)
+            self._park(request, result, reason=str(exc))
+        except CloudRequestError as exc:
+            result.status = STATUS_UNAVAILABLE
+            result.cause = CAUSE_CLIENT_ERROR
+            result.error_type = type(exc).__name__
+            result.error = str(exc)
+        except CloudError as exc:
+            result.status = STATUS_UNAVAILABLE
+            result.cause = CAUSE_CLIENT_ERROR
             result.error_type = type(exc).__name__
             result.error = str(exc)
         except OllamaError as exc:
@@ -450,6 +570,8 @@ class ModelGateway:
     def _provider_gate(
         self, request: ModelRequest, result: GatewayResult, started: float
     ) -> GatewayResult | None:
+        if self.metered:
+            return self._metered_gate(request, result, started)
         self._refresh_stale_state()
         block: str | None = None
         message = ""
@@ -477,6 +599,123 @@ class ModelGateway:
         self._record(request, result)
         return result
 
+    def _metered_gate(
+        self, request: ModelRequest, result: GatewayResult, started: float
+    ) -> GatewayResult | None:
+        """Price, credential and budget checks before one paid request is dispatched.
+
+        Runs before the socket is touched. A refusal here writes the ``agent_runs`` row
+        (status ``refused``, error beginning ``BLOCKED_BUDGET`` for a budget stop) and
+        never writes ``provider_calls`` or ``budget_ledger``. Returns ``None`` when the
+        call may proceed, with ``result.warning`` set if it is inside the ₹640 band.
+        """
+
+        def refuse(
+            message: str,
+            *,
+            cause: str = CAUSE_BUDGET,
+            status: str = STATUS_REFUSED,
+            error_type: str = "",
+        ) -> GatewayResult:
+            result.status = status
+            result.cause = cause
+            result.reached = False
+            result.error = message
+            result.error_type = error_type
+            result.seconds = self._timer() - started
+            self._record(request, result)
+            return result
+
+        if self.vendor not in policy.CLOUD_MODEL_HOSTS:
+            return refuse(
+                f"unknown model provider {self.vendor!r}; declare one of "
+                f"{sorted(policy.CLOUD_MODEL_HOSTS)} or use 'ollama'",
+                cause=CAUSE_PROVIDER_STATE,
+            )
+        model = str(getattr(self.settings, "cloud_model", "") or "").strip()
+        if not model:
+            return refuse(
+                "no cloud model is configured: set LEXBRIEF_CLOUD_MODEL",
+                cause=CAUSE_PROVIDER_STATE,
+            )
+
+        price = None
+        price_error: Exception | None = None
+        with self._db_lock:
+            try:
+                price = budget.price_for(self.conn, self.vendor, model)
+            except (budget.BudgetError, sqlite3.Error) as exc:
+                price_error = exc
+        if price_error is not None:
+            return refuse(
+                str(price_error),
+                cause=CAUSE_PROVIDER_STATE,
+                error_type=type(price_error).__name__,
+            )
+
+        fx = float(getattr(self.settings, "fx_inr_per_usd", 0.0) or 0.0)
+        if fx <= 0:
+            return refuse(
+                "no exchange rate: set LEXBRIEF_FX_INR_PER_USD to a positive INR per USD rate",
+                cause=CAUSE_PROVIDER_STATE,
+            )
+
+        credential = getattr(self._client, "credential", None)
+        if callable(credential):
+            try:
+                credential()
+            except CloudError as exc:
+                return refuse(
+                    str(exc),
+                    cause=CAUSE_CREDENTIAL,
+                    status=STATUS_UNAVAILABLE,
+                    error_type=type(exc).__name__,
+                )
+            except Exception as exc:  # noqa: BLE001 - any vault failure blocks before HTTP
+                return refuse(
+                    f"cloud credential is unavailable: {exc}",
+                    cause=CAUSE_CREDENTIAL,
+                    status=STATUS_UNAVAILABLE,
+                    error_type=type(exc).__name__,
+                )
+
+        # A conservative pre-call estimate: ~4 characters per token plus a small margin,
+        # and the caller's output cap. The actual cost is recorded from the provider's
+        # reported usage after the call; this only decides admission.
+        est_in = max(1, (len(request.system or "") + len(request.prompt or "")) // 4 + 64)
+        est_out = max(1, int(request.num_predict or 0))
+        try:
+            est_usd = budget.cost_usd(price or {}, input_tokens=est_in, output_tokens=est_out)
+        except budget.BudgetError as exc:
+            return refuse(str(exc), cause=CAUSE_BUDGET, error_type=type(exc).__name__)
+        est_inr = est_usd * fx
+
+        decision = None
+        decision_error: Exception | None = None
+        with self._db_lock:
+            try:
+                decision = budget.decide(self.conn, estimated_inr=est_inr, actor="automation")
+            except (budget.BudgetError, sqlite3.Error) as exc:
+                decision_error = exc
+        if decision_error is not None:
+            return refuse(
+                f"BLOCKED_BUDGET: {decision_error}",
+                cause=CAUSE_BUDGET,
+                error_type=type(decision_error).__name__,
+            )
+        assert decision is not None
+        if not decision.allowed:
+            return refuse(
+                f"BLOCKED_BUDGET: {decision.reason} (estimated INR {est_inr:.4f} for "
+                f"{est_in} in / {est_out} out tokens; spent INR {decision.spent_inr:.2f}; "
+                f"ceiling INR {decision.ceiling_inr:.0f}; owner reserve INR "
+                f"{policy.OWNER_RESERVE_INR:.0f} is not spendable by automation)",
+                cause=CAUSE_BUDGET,
+            )
+        if decision.state == budget.WARN:
+            result.warning = decision.reason
+        return None
+
     def _refresh_stale_state(self) -> None:
         """Re-derive a queued model provider from the machine, once per interval.
 
@@ -500,6 +739,10 @@ class ModelGateway:
 
         from lexbrief.providers.catalogue import QUEUED_STATES, UNCHECKED
 
+        if self.metered:
+            # The metered route is decided per call by the price/credential/budget gate;
+            # this refresh only re-derives the local MODEL_PROVIDER row and never probes.
+            return
         moved: tuple[str, str] | None = None
         with self._db_lock:
             row = self.registry.row(MODEL_PROVIDER) or {}
@@ -619,7 +862,7 @@ class ModelGateway:
         self, request: ModelRequest, *, priority: int = 100, run_after: str = ""
     ) -> dict[str, Any]:
         """The unlocked half of :meth:`enqueue`, for callers already holding it."""
-        spec_for(MODEL_PROVIDER)  # the provider must be declared, or this is a bug
+        spec_for(self.provider_id)  # the provider must be declared, or this is a bug
         return self.jobs.create(
             request.kind,
             f"{request.agent} · {request.stage}",
@@ -679,9 +922,50 @@ class ModelGateway:
     # -- the ledger ----------------------------------------------------------
 
     def _record(self, request: ModelRequest, result: GatewayResult) -> int:
-        """One ``agent_runs`` row and one ``provider_calls`` row per attempt."""
+        """One ``agent_runs`` row, one ``provider_calls`` row, and (metered) one ledger row."""
         metrics = result.metrics or {}
+        model = (
+            str(getattr(self.settings, "cloud_model", "") or "")
+            if self.metered
+            else self.settings.model
+        )
+        cost_inr = 0.0
         with self._db_lock:
+            if self.metered and result.reached and (
+                "prompt_tokens" in metrics or "generated_tokens" in metrics
+            ):
+                try:
+                    endpoint = ""
+                    endpoint_fn = getattr(self._client, "endpoint", None)
+                    if callable(endpoint_fn):
+                        endpoint = str(endpoint_fn())
+                    entry = budget.record_usage(
+                        self.conn,
+                        provider=self.vendor,
+                        model=model,
+                        input_tokens=int(metrics.get("prompt_tokens") or 0),
+                        output_tokens=int(metrics.get("generated_tokens") or 0),
+                        cached_tokens=int(metrics.get("cached_tokens") or 0),
+                        fx_inr_per_usd=float(
+                            getattr(self.settings, "fx_inr_per_usd", 0.0) or 0.0
+                        ),
+                        workflow=request.stage,
+                        endpoint=endpoint,
+                        parent_id=request.item_id or request.brief_id,
+                        detail={
+                            "request_id": str(metrics.get("request_id") or ""),
+                            "attempts": int(
+                                metrics.get("attempts") or result.attempts or 0
+                            ),
+                            "stop_reason": str(metrics.get("stop_reason") or ""),
+                        },
+                    )
+                    cost_inr = float(entry["inr"])
+                except (budget.BudgetError, sqlite3.Error) as exc:
+                    # Never silently record a paid call as ₹0: the run row says so.
+                    note = f"ledger: {exc}"
+                    result.error = ((result.error + " | ") if result.error else "") + note
+            result.cost_inr = cost_inr
             try:
                 cursor = self.conn.execute(
                     """
@@ -689,13 +973,13 @@ class ModelGateway:
                         item_id, stage, agent, model, prompt_version, status,
                         attempts, repairs, tokens_in, tokens_out, seconds, cost_inr,
                         error, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         request.item_id or request.brief_id,
                         request.stage,
                         request.agent,
-                        self.settings.model,
+                        model,
                         request.prompt_version,
                         result.status,
                         max(1, int(result.attempts)),
@@ -703,6 +987,7 @@ class ModelGateway:
                         int(metrics.get("prompt_tokens") or 0),
                         int(metrics.get("generated_tokens") or 0),
                         round(max(0.0, float(result.seconds)), 3),
+                        round(cost_inr, 8),
                         result.error[:2000],
                         self.clock(),
                     ),
@@ -721,12 +1006,13 @@ class ModelGateway:
                 try:
                     self.registry.record_call(
                         CallOutcome(
-                            MODEL_PROVIDER,
+                            self.provider_id,
                             RESULT_STATUS_TO_CALL.get(result.status, ERROR),
                             seconds=result.seconds,
                             detail=f"{request.stage} · {result.error or result.status}"[:800],
                             item_id=request.item_id or request.brief_id,
-                            capability="model",
+                            capability="cloud_model" if self.metered else "model",
+                            cost_inr=cost_inr,
                         )
                     )
                 except (policy.PolicyViolation, sqlite3.Error, LookupError):
@@ -803,7 +1089,7 @@ class GatewayClient:
         return self.gateway.status()
 
     def provider_state(self) -> str:
-        return self.gateway.registry.state_of(MODEL_PROVIDER)
+        return self.gateway.registry.state_of(self.gateway.provider_id)
 
 
 def _open(settings: Settings) -> sqlite3.Connection:

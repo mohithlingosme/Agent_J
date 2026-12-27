@@ -336,19 +336,30 @@ class ProviderRegistry:
     ) -> int:
         """Append to the ledger and let a genuine result revise the provider's state.
 
-        The cost is checked before it is written and the column carries
-        ``CHECK (cost_inr = 0)``, so a paid result cannot be recorded even if this
-        function were bypassed.
+        The cost is checked here before it is written, and schema v5's
+        ``CHECK (cost_inr = 0)`` was the second gate behind this function. v6 widened
+        the column to ``>= 0`` for the metered path, so :func:`policy.assert_free`
+        below is now the only refusal — which is why it runs first, before any row.
         """
         spec = spec_for(outcome.provider_id)
-        policy.assert_free(outcome.cost_inr, provider=spec.provider_id)
+        metered = spec.capability == "cloud_model" and spec.cost_model == "paid"
+        if metered:
+            # Only the declared metered cloud route may carry a cost, and never a
+            # negative one. Every zero-cost route keeps the strict zero gate.
+            if float(outcome.cost_inr) < 0:
+                raise policy.PolicyViolation(
+                    f"{spec.provider_id}: a cost cannot be negative"
+                )
+        else:
+            policy.assert_free(outcome.cost_inr, provider=spec.provider_id)
         stamp = at or utc_now()
+        cost = round(float(outcome.cost_inr), 8) if metered else 0.0
         cursor = self.conn.execute(
             """
             INSERT INTO provider_calls (
                 provider_id, capability, item_id, status, requested_at,
                 duration_seconds, cost_inr, detail
-            ) VALUES (?, ?, ?, ?, ?, ?, 0, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 spec.provider_id,
@@ -357,6 +368,7 @@ class ProviderRegistry:
                 outcome.status,
                 stamp,
                 round(max(0.0, float(outcome.seconds)), 3),
+                cost,
                 outcome.detail[:800],
             ),
         )
@@ -510,11 +522,17 @@ class ProviderRegistry:
         counts: dict[str, int] = {}
         for row in self.rows():
             counts[str(row["state"])] = counts.get(str(row["state"]), 0) + 1
+        try:
+            from lexbrief import budget
+
+            cost = float(budget.month_spend(self.conn)["inr"])
+        except Exception:
+            cost = 0.0
         return {
             "providers": sum(counts.values()),
             "by_state": counts,
             "calls": self.totals(),
-            "cost_inr": 0.0,
+            "cost_inr": cost,
             "budget_inr": policy.BUDGET_INR,
         }
 
