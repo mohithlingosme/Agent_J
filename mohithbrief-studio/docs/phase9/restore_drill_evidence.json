@@ -1,0 +1,360 @@
+{
+  "schema": "mohithbrief-restore-drill-evidence-v1",
+  "title": "MohithBrief Studio — MB9-02 restore drill with the Phase 7 and 8 tables",
+  "generated_at_utc": "2026-12-16T23:43:19+00:00",
+  "duration_seconds": 1.412,
+  "result": "pass",
+  "failure": "",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.22631-SP0",
+    "data_root_is_temporary": true,
+    "configured_live_root": "C:\\LexBrief\\data",
+    "live_database_opened": false,
+    "network_calls": 0,
+    "model_calls": 0
+  },
+  "checks": [
+    {
+      "check": "the data root is a fresh temporary directory, not the live one",
+      "ok": true,
+      "detail": {
+        "temp": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-evidence-_suabixb",
+        "live": "C:\\LexBrief\\data"
+      }
+    },
+    {
+      "check": "the drill reports ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "the drill recorded no refusals",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "the drill chose the backup just taken",
+      "ok": true,
+      "detail": {
+        "source": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-evidence-_suabixb\\backups\\lexbrief-20261216T234320715760Z.db",
+        "backup": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-evidence-_suabixb\\backups\\lexbrief-20261216T234320715760Z.db"
+      }
+    },
+    {
+      "check": "the copy's SHA-256 is unchanged by the drill",
+      "ok": true,
+      "detail": {
+        "before": "0a70d50de7929218def22aa7019004d04ea6a712d6bbdeac9384a1cad520a090",
+        "after": "0a70d50de7929218def22aa7019004d04ea6a712d6bbdeac9384a1cad520a090"
+      }
+    },
+    {
+      "check": "the rebuilt copy passes PRAGMA quick_check",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "check": "the rebuilt copy reports schema version 9 (source was 9)",
+      "ok": true,
+      "detail": "9"
+    },
+    {
+      "check": "no table is missing from the rebuilt copy",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "every counted table is present in the rebuilt copy's row counts",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "row counts match the source for every counted table",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "check": "the app read both counts out of the restored copy",
+      "ok": true,
+      "detail": {
+        "pending events": 0,
+        "pending publications": 0
+      }
+    },
+    {
+      "check": "the rebuilt file was kept for inspection and exists",
+      "ok": true,
+      "detail": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-qdb4dwb0\\restored.db"
+    },
+    {
+      "check": "row counts match the source for the studio-era tables read back from the rebuilt file",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "check": "the restored goal keeps its title and measured value",
+      "ok": true,
+      "detail": {
+        "title": "Restore drill — clicks this week",
+        "current_value": 150.0
+      }
+    },
+    {
+      "check": "the restored measurement keeps its value",
+      "ok": true,
+      "detail": 150.0
+    },
+    {
+      "check": "the restored experiment keeps its name",
+      "ok": true,
+      "detail": "Restore drill experiment"
+    },
+    {
+      "check": "the restored knowledge note is readable",
+      "ok": true,
+      "detail": "Restore drill note"
+    },
+    {
+      "check": "the restored workflow run is still awaiting approval",
+      "ok": true,
+      "detail": "awaiting_approval"
+    },
+    {
+      "check": "the restored copy holds the 8 agent runs recorded before the backup",
+      "ok": true,
+      "detail": 8
+    },
+    {
+      "check": "the restored secret row keeps only its name, never the value",
+      "ok": true,
+      "detail": {
+        "name": "drill_token",
+        "plaintext_matches": 0
+      }
+    },
+    {
+      "check": "the drill wrote its record inside the temporary backups folder",
+      "ok": true,
+      "detail": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-evidence-_suabixb\\backups\\last_drill.txt"
+    },
+    {
+      "check": "the record reads back as ok and names the drilled copy",
+      "ok": true,
+      "detail": {
+        "drilled_at": "2026-12-16T23:43:20+00:00",
+        "ok": true,
+        "source": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-evidence-_suabixb\\backups\\lexbrief-20261216T234320715760Z.db",
+        "source_sha256": "0a70d50de7929218def22aa7019004d04ea6a712d6bbdeac9384a1cad520a090",
+        "quick_check": "ok",
+        "tables": "64",
+        "schema_version": "9",
+        "missing_tables": "none",
+        "rows": "events=0, briefs=0, runs=0, content_items=5, content_versions=5, evidence_claims=2, seo_records=0, media_assets=1, publications=0, analytics_observations=0, goals=1, goal_measurements=1, experiments=1, agents=9, workflow_runs=1, workflow_stages=12, agent_runs=8, knowledge_entries=1",
+        "deltas_vs_live": "events=0, briefs=0, runs=0, content_items=0, content_versions=0, evidence_claims=0, seo_records=0, media_assets=0, publications=0, analytics_observations=0, goals=0, goal_measurements=0, experiments=0, agents=0, workflow_runs=0, workflow_stages=0, agent_runs=0, knowledge_entries=0",
+        "app_reads": "pending events=0, pending publications=0",
+        "refusals": "none",
+        "path": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-evidence-_suabixb\\backups\\last_drill.txt",
+        "modified_at": "2026-12-16T23:43:20+00:00",
+        "age_seconds": 0
+      }
+    },
+    {
+      "check": "the backup folder gained nothing except the drill record",
+      "ok": true,
+      "detail": {
+        "before": [
+          "last_backup.txt",
+          "lexbrief-20261216T234320715760Z.db"
+        ],
+        "after": [
+          "last_backup.txt",
+          "last_drill.txt",
+          "lexbrief-20261216T234320715760Z.db"
+        ]
+      }
+    },
+    {
+      "check": "the backup file is byte-identical after the drill",
+      "ok": true,
+      "detail": "0a70d50de7929218def22aa7019004d04ea6a712d6bbdeac9384a1cad520a090"
+    }
+  ],
+  "columns": [
+    "events",
+    "briefs",
+    "runs",
+    "content_items",
+    "content_versions",
+    "evidence_claims",
+    "seo_records",
+    "media_assets",
+    "publications",
+    "analytics_observations",
+    "goals",
+    "goal_measurements",
+    "experiments",
+    "agents",
+    "workflow_runs",
+    "workflow_stages",
+    "agent_runs",
+    "knowledge_entries",
+    "campaigns",
+    "campaign_approvals",
+    "social_accounts",
+    "secret_refs",
+    "discovered_topics",
+    "topic_scores",
+    "citations",
+    "audit_logs"
+  ],
+  "schema_version": "9",
+  "seeded": {
+    "run_id": "wfr_2078523005bd43e3",
+    "run_status": "awaiting_approval",
+    "goal_id": "goal_cb2b9e3bfb5cc84a",
+    "goal_current_value": 150.0,
+    "experiment_id": "exp_0749b0c019467879",
+    "note_entry_id": "knw_68708912d95b9bbc"
+  },
+  "backup": {
+    "name": "lexbrief-20261216T234320715760Z.db",
+    "size_bytes": 1024000,
+    "sha256": "0a70d50de7929218def22aa7019004d04ea6a712d6bbdeac9384a1cad520a090"
+  },
+  "drill_seconds": 0.06,
+  "drill": {
+    "ok": true,
+    "source": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-evidence-_suabixb\\backups\\lexbrief-20261216T234320715760Z.db",
+    "source_read": "read-only and immutable",
+    "refusals": [],
+    "copy": {
+      "ok": true,
+      "integrity": "ok",
+      "schema_version": "9",
+      "tables": 64,
+      "missing_tables": [],
+      "sha256": "0a70d50de7929218def22aa7019004d04ea6a712d6bbdeac9384a1cad520a090",
+      "read_as": "read-only and immutable"
+    },
+    "rebuilt": {
+      "ok": true,
+      "integrity": "ok",
+      "schema_version": "9",
+      "tables": 64,
+      "missing_tables": [],
+      "read_as": "read-only and immutable",
+      "rows": {
+        "events": 0,
+        "briefs": 0,
+        "runs": 0,
+        "content_items": 5,
+        "content_versions": 5,
+        "evidence_claims": 2,
+        "seo_records": 0,
+        "media_assets": 1,
+        "publications": 0,
+        "analytics_observations": 0,
+        "goals": 1,
+        "goal_measurements": 1,
+        "experiments": 1,
+        "agents": 9,
+        "workflow_runs": 1,
+        "workflow_stages": 12,
+        "agent_runs": 8,
+        "knowledge_entries": 1
+      }
+    },
+    "app_reads": {
+      "pending events": 0,
+      "pending publications": 0
+    },
+    "deltas": {
+      "events": 0,
+      "briefs": 0,
+      "runs": 0,
+      "content_items": 0,
+      "content_versions": 0,
+      "evidence_claims": 0,
+      "seo_records": 0,
+      "media_assets": 0,
+      "publications": 0,
+      "analytics_observations": 0,
+      "goals": 0,
+      "goal_measurements": 0,
+      "experiments": 0,
+      "agents": 0,
+      "workflow_runs": 0,
+      "workflow_stages": 0,
+      "agent_runs": 0,
+      "knowledge_entries": 0
+    },
+    "record": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-evidence-_suabixb\\backups\\last_drill.txt"
+  },
+  "source_counts": {
+    "events": 0,
+    "briefs": 0,
+    "runs": 0,
+    "content_items": 5,
+    "content_versions": 5,
+    "evidence_claims": 2,
+    "seo_records": 0,
+    "media_assets": 1,
+    "publications": 0,
+    "analytics_observations": 0,
+    "goals": 1,
+    "goal_measurements": 1,
+    "experiments": 1,
+    "agents": 9,
+    "workflow_runs": 1,
+    "workflow_stages": 12,
+    "agent_runs": 8,
+    "knowledge_entries": 1,
+    "campaigns": 1,
+    "campaign_approvals": 0,
+    "social_accounts": 0,
+    "secret_refs": 1,
+    "discovered_topics": 1,
+    "topic_scores": 1,
+    "citations": 0,
+    "audit_logs": 48
+  },
+  "extra_counts_readback": {
+    "campaigns": 1,
+    "campaign_approvals": 0,
+    "social_accounts": 0,
+    "secret_refs": 1,
+    "discovered_topics": 1,
+    "topic_scores": 1,
+    "citations": 0,
+    "audit_logs": 48
+  },
+  "restored_readback": {
+    "goal_title": "Restore drill — clicks this week",
+    "goal_current_value": 150.0,
+    "measurement_value": 150.0,
+    "experiment_name": "Restore drill experiment",
+    "knowledge_title": "Restore drill note",
+    "workflow_run_status": "awaiting_approval",
+    "agent_runs": 8,
+    "secret_name": "drill_token",
+    "plaintext_secret_in_db": 0
+  },
+  "drill_record": {
+    "drilled_at": "2026-12-16T23:43:20+00:00",
+    "ok": true,
+    "source": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-evidence-_suabixb\\backups\\lexbrief-20261216T234320715760Z.db",
+    "source_sha256": "0a70d50de7929218def22aa7019004d04ea6a712d6bbdeac9384a1cad520a090",
+    "quick_check": "ok",
+    "tables": "64",
+    "schema_version": "9",
+    "missing_tables": "none",
+    "rows": "events=0, briefs=0, runs=0, content_items=5, content_versions=5, evidence_claims=2, seo_records=0, media_assets=1, publications=0, analytics_observations=0, goals=1, goal_measurements=1, experiments=1, agents=9, workflow_runs=1, workflow_stages=12, agent_runs=8, knowledge_entries=1",
+    "deltas_vs_live": "events=0, briefs=0, runs=0, content_items=0, content_versions=0, evidence_claims=0, seo_records=0, media_assets=0, publications=0, analytics_observations=0, goals=0, goal_measurements=0, experiments=0, agents=0, workflow_runs=0, workflow_stages=0, agent_runs=0, knowledge_entries=0",
+    "app_reads": "pending events=0, pending publications=0",
+    "refusals": "none",
+    "path": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-drill-evidence-_suabixb\\backups\\last_drill.txt",
+    "modified_at": "2026-12-16T23:43:20+00:00",
+    "age_seconds": 0
+  }
+}

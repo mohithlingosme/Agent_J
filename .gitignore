@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Local browser profile used for scraper diagnostics - contains cookies and login data
+.edge-perchance-profile/
+
+# Generated documentation/demo build output - contains seeded admin hash and scraped article bodies
+lexbrief_doc_build/

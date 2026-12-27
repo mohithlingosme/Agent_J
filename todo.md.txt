@@ -1,0 +1,104 @@
+Detailed TODO: AI Journalist Agent
+
+(Separate project that reuses NexLexHub assets — law, business, finance, technology & AI)Project name (working): LexBrief or AI-Journalist
+
+Hardware constraint: Dell Latitude 5520, 8 GB RAM. DeepSeek-R1 must run locally via Ollama. Laptop must stay on (no sleep/shutdown during scheduled runs).
+
+Core idea: Ingest multi-domain sources → extract context with DeepSeek → generate short, signature-style brief blogs → store and optionally serve them. Reuse NexLexHub’s scrapers, raw store, processing patterns, evidence-style grounding, and local AI client.Phase 0 – Foundation & Hardware Safety (Do first)
+ Create a new repository (or monorepo folder) that depends on / copies selected NexLexHub modules rather than forking the whole legal pipeline.
+ Document exact reusable assets from NexLexHub:
+AI_legal_news_agent/scraper/ (controller + raw_store pattern)
+nexlexhub_ai/ (Ollama client, persistence, prompt patterns)
+services/evidence/ledger.py concepts (grounding style)
+Config + incremental processing patterns
+Database migration style (SQLite)
+
+ Hardware & power lock-down on the Latitude 5520:
+ Disable sleep, hibernate, and hybrid sleep via Power Options + powercfg.
+ Set “Never” for sleep on both battery and plugged-in.
+ Disable “Turn off hard disk”, USB selective suspend, and PCI Express Link State Power Management.
+ Create a high-performance power plan and force it.
+ Configure Windows Task Scheduler tasks with StopIfGoingOnBatteries=false, DisallowStartIfOnBatteries=false, MultipleInstances=IgnoreNew, unlimited execution time, and StartWhenAvailable=true.
+ Add a watchdog script that checks Ollama is alive and restarts it if needed.
+ Measure actual free RAM with DeepSeek-R1 loaded (expect <3 GB free — plan for single-document processing, not large batches).
+
+ Decide model variant: stick with deepseek-r1:latest or test a smaller quant if available. Document max concurrent jobs = 1.
+Phase 1 – Source Strategy & New Scrapers
+ Define domain coverage and source list (allow-list only):
+Law — reuse existing NexLexHub sources + add 1–2 more (e.g., LiveLaw columns, Bar & Bench columns already present).
+Business / Finance — Economic Times, Business Standard, Mint, Reuters India, RBI/SEBI circular pages, selected company filings.
+Technology & AI — The Verge, TechCrunch, Ars Technica, Indian tech sites (e.g., Inc42, YourStory), official AI lab blogs, Hugging Face / OpenAI / Google AI blog RSS or pages.
+
+ Build new scrapers following the NexLexHub raw_store + controller contract:
+ One scraper per major source or source family.
+ Discover URLs → fetch article → extract title, body, published date, author, source.
+ Save raw JSON + failed-URL ledger.
+ Support --dry-run, --max-pages, polite delays.
+
+ Create a domain-aware source registry (config) so the controller can run “law”, “business”, “tech”, or “all”.
+ Add offline contract tests for every new scraper (same style as NexLexHub’s scraper tests).
+Phase 2 – Processing Pipeline (Reuse & Adapt)
+ Adapt NexLexHub’s incremental pipeline (process_articles.py style) for multi-domain:
+Clean → exact dedup → optional light classification (domain tag) → chunk.
+
+ Keep chunking structure-aware but lighter (news/blog style, not full judgment structure).
+ Store raw + processed artifacts under a new data/ layout that does not collide with NexLexHub.
+ Implement a simple domain classifier or rule-based tagger (law / business / finance / tech / AI) so briefs can be routed.
+Phase 3 – DeepSeek Agent Layer (Signature Briefs)
+ Design the “Journalist Agent” prompt family (versioned):
+Context extraction prompt (key facts, parties, numbers, dates, quotes).
+Signature brief prompt (short, consistent voice: neutral, precise, 300–600 words, clear lead, what happened, why it matters, key numbers/quotes).
+Optional multi-source synthesis prompt (when several articles cover the same event).
+
+ Implement agent runner that:
+Takes 1–3 related chunks or full articles.
+Calls DeepSeek-R1 via the existing Ollama client pattern.
+Forces structured JSON output (title, lead, body, key_points, sources_used, confidence).
+Stores the raw model output + a grounded version.
+
+ Add lightweight grounding checks (reuse evidence-ledger idea): every major claim must have a supporting quote or be marked unverified.
+ Implement event clustering (simple title + date + keyword similarity) so multiple articles about the same event produce one brief instead of many.
+ Rate-limit and queue: only one DeepSeek job at a time; queue the rest. Log RAM usage before each call.
+Phase 4 – Brief Storage, Review & Output
+ SQLite schema for briefs:
+events, briefs, brief_sources, brief_claims (optional grounding).
+
+ CLI commands:
+generate-briefs --domain tech --limit 5
+list-briefs --status draft
+export-briefs --format markdown|json
+
+ Simple local review UI or static HTML export (reuse NexLexHub Jinja2 patterns if useful) so you can read and mark briefs as approved.
+ Optional: auto-publish approved briefs to a local folder or a static blog generator.
+Phase 5 – Scheduling, Reliability & “Never Shut Down”
+ Single orchestrator script (run_journalist.py or news_update equivalent):
+Scrape selected domains → process → cluster events → generate briefs (limit per run, e.g. 2–3 briefs).
+
+ Windows Task Scheduler setup:
+Hourly or every 2–3 hours.
+All power-related kill switches disabled.
+Lock file so overlapping runs are ignored.
+On failure, write a report and continue next cycle.
+
+ Monitoring:
+Log free RAM, Ollama status, number of briefs generated, failures.
+Simple alert file or console summary if free RAM < 1.5 GB or Ollama dies.
+
+ Recovery: if a run is killed, next run resumes from last successful stage (idempotent).
+Phase 6 – Quality, Evaluation & Polish
+ Create a small golden set of 10–15 articles + expected brief style.
+ Add evaluation script that scores generated briefs on length, presence of key facts, and hallucination rate (manual or semi-auto).
+ Tune prompts until the “signature style” is consistent.
+ Document RAM and time benchmarks on the Latitude 5520.
+ Write a short RUNBOOK: how to start Ollama, how to trigger a run, how to recover, power settings checklist.
+Phase 7 – Optional Extensions (Later)
+ Multi-source synthesis for major events.
+ Simple RAG over previously generated briefs.
+ Export to Word/PDF or push to a static site.
+ Domain-specific prompt variants (more formal for law, more numbers-focused for finance).
+Critical Constraints & Decisions to Record Early
+RAM: Process one article/brief at a time. Never load more than 1–2 DeepSeek contexts simultaneously.
+Power: Laptop must be plugged in for long runs; document the exact powercfg commands.
+Grounding: Prefer “quote or mark unverified” over fluent but unsupported text.
+Separation: Do not modify the core NexLexHub legal pipeline; import or copy only the needed modules.
+Model: Stay with DeepSeek-R1 unless a smaller quant proves clearly better on 8 GB.

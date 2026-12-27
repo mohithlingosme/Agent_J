@@ -1,0 +1,12 @@
+# LexBrief runtime and development dependencies.
+# Pinned to the versions this scaffold was installed and tested against (2026-11-05).
+# Target: Windows, Python 3.11, 8 GB RAM. No torch, no Playwright, no MariaDB driver.
+
+requests==2.32.3
+pydantic==2.12.5
+beautifulsoup4==4.14.3
+lxml==6.0.2
+feedparser==6.0.11
+
+# --- development ---------------------------------------------------------------
+pytest==8.4.2

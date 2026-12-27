@@ -1,0 +1,433 @@
+{
+  "schema": "mohithbrief-performance-evidence-v1",
+  "mb": "MB9-03",
+  "generated_at": "2026-12-17T00:42:21+00:00",
+  "machine": {
+    "platform": "Windows-10-10.0.22631-SP0",
+    "python": "3.11.9",
+    "cpu_count": 4,
+    "host_memory_before": {
+      "available": true,
+      "total_mb": 8073.1,
+      "avail_mb": 303.8,
+      "load_percent": 96,
+      "commit_total_mb": 16480.1,
+      "commit_avail_mb": 2049.6
+    },
+    "host_memory_after": {
+      "available": true,
+      "total_mb": 8073.1,
+      "avail_mb": 303.3,
+      "load_percent": 96,
+      "commit_total_mb": 16480.1,
+      "commit_avail_mb": 2078.4
+    }
+  },
+  "isolation": {
+    "temp_root": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-perf-va9x3a_2",
+    "live_root": "C:\\LexBrief\\data",
+    "live_root_opened_for_writing": false,
+    "external_network_calls": 0,
+    "local_model_probes": 2,
+    "model_calls": 0
+  },
+  "local_model_probe": {
+    "called_by": "envsettings.connection_checks on /studio/newsroom and /studio/settings",
+    "base_url_setting": "http://localhost:11434",
+    "timeout_seconds": 2.0,
+    "runs": [
+      {
+        "url": "http://localhost:11434/api/tags",
+        "status": 200,
+        "ms": 2048.45,
+        "error": ""
+      },
+      {
+        "url": "http://127.0.0.1:11434/api/tags",
+        "status": 200,
+        "ms": 30.63,
+        "error": ""
+      }
+    ]
+  },
+  "seed": {
+    "topic": "Supreme Court hearing on environmental penalties",
+    "adapter": "mock (accepted)",
+    "rows": {
+      "workflow_runs": 1,
+      "workflow_stages": 12,
+      "agent_runs": 11,
+      "content_items": 5,
+      "knowledge_entries": 1,
+      "goals": 1,
+      "experiments": 1,
+      "publications": 0,
+      "audit_logs": 72
+    },
+    "db_bytes": 1056768,
+    "wal_bytes": 0
+  },
+  "pages": {
+    "repeats": 5,
+    "phase_ms": 32727.8,
+    "items": [
+      {
+        "page": "dashboard",
+        "route": "/",
+        "status": 200,
+        "bytes": 11520,
+        "median_ms": 53.62,
+        "min_ms": 36.75,
+        "max_ms": 77.13,
+        "samples_ms": [
+          77.13,
+          50.93,
+          36.75,
+          53.62,
+          58.11
+        ]
+      },
+      {
+        "page": "newsroom",
+        "route": "/studio/newsroom",
+        "status": 200,
+        "bytes": 10571,
+        "median_ms": 2115.12,
+        "min_ms": 2048.2,
+        "max_ms": 2270.76,
+        "samples_ms": [
+          2270.76,
+          2266.39,
+          2048.2,
+          2061.44,
+          2115.12
+        ]
+      },
+      {
+        "page": "brand",
+        "route": "/studio/brand",
+        "status": 200,
+        "bytes": 2805,
+        "median_ms": 56.62,
+        "min_ms": 48.77,
+        "max_ms": 245.89,
+        "samples_ms": [
+          135.27,
+          48.77,
+          245.89,
+          56.62,
+          49.55
+        ]
+      },
+      {
+        "page": "research",
+        "route": "/studio/research",
+        "status": 200,
+        "bytes": 12809,
+        "median_ms": 146.33,
+        "min_ms": 65.31,
+        "max_ms": 272.52,
+        "samples_ms": [
+          100.89,
+          272.52,
+          146.5,
+          146.33,
+          65.31
+        ]
+      },
+      {
+        "page": "scripts",
+        "route": "/studio/scripts",
+        "status": 200,
+        "bytes": 19171,
+        "median_ms": 71.85,
+        "min_ms": 53.82,
+        "max_ms": 258.74,
+        "samples_ms": [
+          53.82,
+          61.46,
+          258.74,
+          120.53,
+          71.85
+        ]
+      },
+      {
+        "page": "publishing",
+        "route": "/studio/publishing",
+        "status": 200,
+        "bytes": 29885,
+        "median_ms": 57.12,
+        "min_ms": 40.53,
+        "max_ms": 129.86,
+        "samples_ms": [
+          57.12,
+          63.59,
+          40.53,
+          41.89,
+          129.86
+        ]
+      },
+      {
+        "page": "goals",
+        "route": "/studio/goals",
+        "status": 200,
+        "bytes": 17861,
+        "median_ms": 56.49,
+        "min_ms": 52.3,
+        "max_ms": 94.57,
+        "samples_ms": [
+          52.3,
+          89.86,
+          53.97,
+          56.49,
+          94.57
+        ]
+      },
+      {
+        "page": "performance",
+        "route": "/studio/performance",
+        "status": 200,
+        "bytes": 7287,
+        "median_ms": 46.95,
+        "min_ms": 34.68,
+        "max_ms": 48.22,
+        "samples_ms": [
+          46.95,
+          42.54,
+          47.6,
+          48.22,
+          34.68
+        ]
+      },
+      {
+        "page": "operations",
+        "route": "/studio/operations",
+        "status": 200,
+        "bytes": 19615,
+        "median_ms": 60.3,
+        "min_ms": 56.94,
+        "max_ms": 158.42,
+        "samples_ms": [
+          158.42,
+          66.34,
+          60.3,
+          56.94,
+          60.09
+        ]
+      },
+      {
+        "page": "knowledge",
+        "route": "/studio/knowledge",
+        "status": 200,
+        "bytes": 7595,
+        "median_ms": 54.14,
+        "min_ms": 37.02,
+        "max_ms": 80.86,
+        "samples_ms": [
+          37.15,
+          60.25,
+          80.86,
+          54.14,
+          37.02
+        ]
+      },
+      {
+        "page": "settings",
+        "route": "/studio/settings",
+        "status": 200,
+        "bytes": 25700,
+        "median_ms": 2153.45,
+        "min_ms": 2060.96,
+        "max_ms": 2274.11,
+        "samples_ms": [
+          2274.11,
+          2125.2,
+          2060.96,
+          2197.34,
+          2153.45
+        ]
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "job": "newsroom run: start to approval stage",
+      "ms": 2718.35,
+      "outcome": "awaiting_approval",
+      "peak_working_set_mb": 63.5
+    },
+    {
+      "job": "approval freeze",
+      "ms": 69.15,
+      "outcome": "APPROVED"
+    },
+    {
+      "job": "newsroom run: execute approved run to completion",
+      "ms": 680.68,
+      "outcome": "completed",
+      "peak_working_set_mb": 63.5
+    },
+    {
+      "job": "database backup (SQLite online backup API)",
+      "ms": 462.4,
+      "outcome": "1056768 bytes"
+    },
+    {
+      "job": "restore drill (rehearse on the backup just taken)",
+      "ms": 322.31,
+      "outcome": "ok",
+      "schema_version": "9",
+      "missing_tables": []
+    }
+  ],
+  "process_memory": {
+    "before": {
+      "available": true,
+      "working_set_mb": 54.4,
+      "peak_working_set_mb": 54.4,
+      "private_mb": 46.6,
+      "peak_private_mb": 46.6
+    },
+    "after_pages": {
+      "available": true,
+      "working_set_mb": 66.2,
+      "peak_working_set_mb": 67.9,
+      "private_mb": 57.2,
+      "peak_private_mb": 58.4
+    },
+    "end": {
+      "available": true,
+      "working_set_mb": 67.5,
+      "peak_working_set_mb": 69.5,
+      "private_mb": 58.0,
+      "peak_private_mb": 60.0
+    },
+    "python_traced_peak_mb": 0.18
+  },
+  "total_seconds": 61.02,
+  "checks": [
+    {
+      "check": "the data root is a fresh temporary directory, not the live one",
+      "ok": true,
+      "detail": {
+        "temp": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-perf-va9x3a_2",
+        "live": "C:\\LexBrief\\data"
+      }
+    },
+    {
+      "check": "newsroom run start reached the approval stage",
+      "ok": true,
+      "detail": "awaiting_approval"
+    },
+    {
+      "check": "approval freeze put the campaign in APPROVED",
+      "ok": true,
+      "detail": "APPROVED"
+    },
+    {
+      "check": "newsroom run execute completed and sent once",
+      "ok": true,
+      "detail": {
+        "status": "completed",
+        "sent": 1
+      }
+    },
+    {
+      "check": "the admin session was created for the page measurements",
+      "ok": true,
+      "detail": 302
+    },
+    {
+      "check": "page dashboard answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "page newsroom answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "page brand answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "page research answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "page scripts answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "page publishing answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "page goals answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "page performance answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "page operations answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "page knowledge answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "page settings answered 200",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "check": "the backup job produced a file",
+      "ok": true,
+      "detail": "C:\\Users\\mohit\\AppData\\Local\\Temp\\lexbrief-perf-va9x3a_2\\backups\\lexbrief-20261217T004321714698Z.db"
+    },
+    {
+      "check": "the restore drill reported ok",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "the restore drill left the backup file byte-identical",
+      "ok": true,
+      "detail": "804d9d91bbf5dc74728298c7ccf481cbaecdd9a52763f972b6081915f8ea4db6"
+    },
+    {
+      "check": "the local model probe was measured",
+      "ok": true,
+      "detail": [
+        {
+          "url": "http://localhost:11434/api/tags",
+          "status": 200,
+          "ms": 2048.45,
+          "error": ""
+        },
+        {
+          "url": "http://127.0.0.1:11434/api/tags",
+          "status": 200,
+          "ms": 30.63,
+          "error": ""
+        }
+      ]
+    }
+  ],
+  "failure": "",
+  "result": "pass",
+  "checks_passed": 20,
+  "checks_total": 20
+}
