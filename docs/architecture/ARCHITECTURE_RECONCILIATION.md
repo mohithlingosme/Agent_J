@@ -1,6 +1,6 @@
 # Architecture Reconciliation - manifest engines against the authoritative tree (P0-04)
 
-Generated 2026-12-27T18:54:33 +0530. Companion to `IMPLEMENTATION_STATUS_MATRIX.csv`.
+Generated 2026-12-27T21:35:36 +0530. Companion to `IMPLEMENTATION_STATUS_MATRIX.csv`.
 
 ## Method and its limits
 
@@ -100,7 +100,7 @@ The manifest's money figures were checked against the source rather than accepte
 - the metering decision is one line - `lexbrief/ai/gateway.py:322`: `self.metered = self.vendor != "ollama"`
 - a ledger row is written only inside the metered branch, from `lexbrief/ai/gateway.py:942`
 
-Against the live database in the same run: `provider_calls` = **300 rows**, `budget_ledger` = **0 rows**.
+Against the live database in the same run: `provider_calls` = **304 rows**, `budget_ledger` = **0 rows**.
 
 Those two facts together explain each other rather than contradicting each other. The envelope is implemented and
 wired into the gateway, but this machine's configured vendor is local Ollama, which the gateway treats as unmetered,
@@ -122,7 +122,7 @@ Both numbers were correct and measured different things. `SOURCE_CATALOGUE_RECON
 
 ## Required documentation set - named paths versus what exists
 
-The manifest lists 36 documentation paths for this programme. Measured against `C:\LexBrief` on disk, across 112 documentation files found under `docs/` plus root markdown:
+The manifest lists 36 documentation paths for this programme. Measured against `C:\LexBrief` on disk, across 114 documentation files found under `docs/` plus root markdown:
 
 - **1 of 36** exist at the exact required path.
 - **28 of 36** do not exist as named but have a keyword-matched equivalent elsewhere in the tree.

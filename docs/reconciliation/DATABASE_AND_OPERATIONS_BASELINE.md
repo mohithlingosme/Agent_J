@@ -1,6 +1,6 @@
 # Database and Operations Baseline - authoritative tree (P0-03)
 
-Measured read-only at 2026-12-27T18:54:33 +0530 with `sqlite3` URI `mode=ro`. No write, migration, vacuum, backup or restore operation was performed.
+Measured read-only at 2026-12-27T21:35:36 +0530 with `sqlite3` URI `mode=ro`. No write, migration, vacuum, backup or restore operation was performed.
 
 ## Schema and its three disagreeing version ledgers
 
@@ -17,17 +17,17 @@ Tables: 115. FTS5 present: knowledge_fts, knowledge_fts_config, knowledge_fts_co
 
 | Table | Rows |
 | --- | --- |
-| `agent_runs` | 326 |
+| `agent_runs` | 330 |
 | `agents` | 0 |
 | `audit_logs` | 0 |
 | `budget_ledger` | 0 |
 | `documents` | 0 |
 | `dossiers` | 0 |
-| `evidence_claims` | 1705 |
-| `evidence_links` | 1922 |
+| `evidence_claims` | 1716 |
+| `evidence_links` | 1936 |
 | `jobs` | 71 |
 | `knowledge_entries` | 0 |
-| `provider_calls` | 300 |
+| `provider_calls` | 304 |
 | `providers` | 19 |
 | `publications` | 5 |
 | `publish_controls` | 6 |

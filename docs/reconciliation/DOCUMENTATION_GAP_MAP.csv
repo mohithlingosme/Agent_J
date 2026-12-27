@@ -20,7 +20,7 @@ docs/RAG_ARCHITECTURE.md,no,1,docs/knowledge/RAG_AND_RETRIEVAL_SPEC.md
 docs/CORPUS_CATALOGUE.csv,no,3,docs/reconciliation/SOURCE_CATALOGUE_RECONCILIATION.csv; docs/agents/AGENT_REGISTRY_AND_CONTRACTS.md; docs/personal_brand_v1/SOURCE_RECONCILIATION_REGISTER.md
 docs/INGESTION_SPEC.md,no,3,docs/scrapers.md; docs/reconciliation/SOURCE_CATALOGUE_RECONCILIATION.csv; docs/personal_brand_v1/SOURCE_RECONCILIATION_REGISTER.md
 docs/RETRIEVAL_EVALUATION.md,no,1,docs/knowledge/RAG_AND_RETRIEVAL_SPEC.md
-docs/PROVIDER_AND_CREDENTIALS.md,no,2,docs/ZERO_COST_PROVIDER_PLAN.md; docs/phase0/API_AND_CREDENTIAL_REQUIREMENTS.md
+docs/PROVIDER_AND_CREDENTIALS.md,no,4,docs/ZERO_COST_PROVIDER_PLAN.md; docs/reconciliation/SECRET_SCAN.md; docs/reconciliation/SECRET_SCAN.csv
 docs/PLATFORM_CONNECTOR_MATRIX.md,no,2,docs/PERSONAL_BRAND_PLATFORM_PLAN.md; docs/publishing/CONNECTOR_AND_PUBLICATION_SPEC.md
 docs/SECURITY_THREAT_MODEL.md,no,1,docs/security/THREAT_MODEL_AND_CONTROLS.md
 docs/APPROVAL_AND_AUTONOMY.md,no,3,docs/personal_brand_v1/s13_guard_out.txt; docs/personal_brand_v1/s14_guard_out.txt; docs/personal_brand_v1/s15_guard_out.txt

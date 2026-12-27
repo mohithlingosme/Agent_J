@@ -1,8 +1,8 @@
 engine_id,engine,status,candidate_modules,modules_with_test_reference,owner_module,breadth,modules,persistence_tables_measured
-ENG-01,AI Model Gateway,implemented_and_verified,3,3,ai/gateway.py,multi-module,ai/client.py; ai/cloud.py; ai/gateway.py,providers=19; provider_calls=300
+ENG-01,AI Model Gateway,implemented_and_verified,3,3,ai/gateway.py,multi-module,ai/client.py; ai/cloud.py; ai/gateway.py,providers=19; provider_calls=304
 ENG-02,Model Routing,implemented_and_verified,3,3,ai/gateway.py,multi-module,ai/gateway.py; providers/catalogue.py; providers/registry.py,model_prices=0; providers=19
 ENG-03,Agent Orchestration,implemented_and_verified,3,3,orchestrator.py,multi-module,orchestrator.py; studio/agents.py; studio/workflow.py,workflow_runs=0; workflow_stages=0
-ENG-04,Agent Runtime,implemented_and_verified,3,2,experts.py,multi-module,eic.py; experts.py; studio/agents.py,agents=0; agent_runs=326; expert_profiles=0
+ENG-04,Agent Runtime,implemented_and_verified,3,2,experts.py,multi-module,eic.py; experts.py; studio/agents.py,agents=0; agent_runs=330; expert_profiles=0
 ENG-05,Skill Execution,missing,0,0,,none,,
 ENG-06,Tool Execution,implemented_and_verified,2,2,studio/scripts.py,multi-module,studio/scripts.py; video/tools.py,
 ENG-07,Prompt Engineering,implemented_and_verified,1,1,ai/prompts.py,single-module,ai/prompts.py,
@@ -13,7 +13,7 @@ ENG-11,Data Acquisition,implemented_and_verified,4,3,scraper/controller.py,multi
 ENG-12,Document Processing,implemented_and_verified,7,4,processing/tags.py,multi-module,ingest.py; passages.py; processing/__init__.py; processing/events.py; processing/pipeline.py; processing/tags.py,documents=0; document_versions=0; passages=0
 ENG-13,Research Planning,implemented_and_verified,2,2,studio/research.py,multi-module,studio/dossier.py; studio/research.py,dossiers=0
 ENG-14,Knowledge and RAG,implemented_and_verified,3,2,studio/knowledge.py,multi-module,retrieval.py; storage/repo.py; studio/knowledge.py,retrieval_traces=0; knowledge_fts=0
-ENG-15,Evidence and Citation,implemented_and_verified,5,5,evidence/ledger.py,multi-module,evidence/__init__.py; evidence/identifiers.py; evidence/ledger.py; evidence/report.py; evidence/text.py,evidence_claims=1705; evidence_links=1922; citations=0
+ENG-15,Evidence and Citation,implemented_and_verified,5,5,evidence/ledger.py,multi-module,evidence/__init__.py; evidence/identifiers.py; evidence/ledger.py; evidence/report.py; evidence/text.py,evidence_claims=1716; evidence_links=1936; citations=0
 ENG-16,Legal Intelligence,implemented_not_verified,3,0,legal.py,multi-module,legal.py; legal_brief.py; legal_eval.py,legal_instruments=0; legal_provisions=0; judgment_extractions=0
 ENG-17,Event and Entity Intelligence,implemented_and_verified,3,3,watchlists.py,multi-module,analytics/events.py; processing/events.py; watchlists.py,events=0; topic_entities=0
 ENG-18,Cross-domain Synthesis,implemented_and_verified,1,1,studio/research.py,single-module,studio/research.py,expert_reports=0; expert_conflicts=0

@@ -1,6 +1,6 @@
 # Historical Evidence Reconciliation - authoritative tree (P0-02)
 
-Generated 2026-12-27T18:54:33 +0530 by `docs/reconciliation/_generate_p04.py`. Tests the documentation in this tree against the code that is on disk now. Reference counts are file-path mentions, not capability counts.
+Generated 2026-12-27T21:35:36 +0530 by `docs/reconciliation/_generate_p04.py`. Tests the documentation in this tree against the code that is on disk now. Reference counts are file-path mentions, not capability counts.
 
 Method: every `lexbrief/**.py` path mentioned in a report under `docs/` was extracted by regular expression and checked for existence in the current `lexbrief/` package. `max N passed` is the largest test-count figure asserted anywhere in that group.
 
@@ -29,12 +29,12 @@ Method: every `lexbrief/**.py` path mentioned in a report under `docs/` was extr
 | phase0 | 13 | 1 | 1 | 0 | 841 |
 | phase1 | 1 | 0 | 0 | 0 | 867 |
 | publishing | 1 | 5 | 5 | 0 | - |
-| reconciliation | 15 | 218 | 214 | 4 | 3556 |
+| reconciliation | 17 | 218 | 214 | 4 | 3556 |
 | requirements | 2 | 38 | 38 | 0 | - |
 | security | 1 | 6 | 6 | 0 | - |
 | specification | 1 | 2 | 2 | 0 | - |
 | website | 1 | 7 | 7 | 0 | 3460 |
-| **total** | **171** | **568** | **560** | **8** | |
+| **total** | **173** | **568** | **560** | **8** | |
 
 ## Cited modules that do not exist (read as renames or deletions, not as false claims)
 

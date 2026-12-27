@@ -1,25 +1,27 @@
 # Repository Baseline - authoritative tree (P0-01, re-baselined after OD-01)
 
-Generated 2026-12-27T18:54:33 +0530 by `docs/reconciliation/_generate_p04.py`. Owner decision OD-01 on 2026-12-27 established `C:\LexBrief` as authoritative and `https://github.com/mohithlingosme/Agent_J` as the publishing target, which matches the pre-existing ADR-001.
+Generated 2026-12-27T21:35:36 +0530 by `docs/reconciliation/_generate_p04.py`. Owner decision OD-01 on 2026-12-27 established `C:\LexBrief` as authoritative and `https://github.com/mohithlingosme/Agent_J` as the publishing target, which matches the pre-existing ADR-001.
 
 ## Git state
 
 | Measure | Value |
 | --- | --- |
-| HEAD | `6ba7850dbc2b5a599232371ecef7dd84b0b78f37` |
+| HEAD | `30389d4eeb133904ec330aaadbaab366a29b8760` |
 | Branch | main |
-| Commits | 3 |
-| Tracked files | 364 |
+| Commits | 9 |
+| Tracked files | 698 |
 | Remotes | 0 (none configured) |
-| Dirty paths | 186 = 149 untracked + 36 modified + 1 deleted |
+| Dirty paths | 12 = 1 untracked + 10 modified + 1 deleted |
 
-## The material risk this audit found
+## Working-set status after the owner-authorised commit series
 
-Of 214 modules under `lexbrief/`, **55 are untracked** - they exist on disk and are imported by the running system but have never been committed. Of 159 test files, **66 are untracked**. Deleted file pending owner decision: `todo.md.txt`.
+Nothing that the running system imports is uncommitted: **0 of 214 `lexbrief/` modules** and **0 of 159 test files** are untracked, and **0 product files are modified**. The owner authorised the commit series on 2026-12-27; it was made with `-c user.name` / `-c user.email` overrides on the command line only, so no git config was written.
 
-Modified tracked files: 36, including `.env.example`, `CHANGELOG.md`, `README.md`, `docs/RUNBOOK.md`, `lexbrief/admin/panel.py`, `lexbrief/admin/static/panel.css`, `lexbrief/admin/templates/base.html`, `lexbrief/ai/gateway.py`, `lexbrief/ai/generator.py`, `lexbrief/config.py`, `lexbrief/creative/library.py`, `lexbrief/jobs.py`.
+The only modified files here are this audit's own outputs, rewritten by the run that produced them (10 paths); they are committed as a separate housekeeping step so the pack never disagrees with HEAD.
 
-Consequence: this tree has no off-site copy and no commit covering the majority of its current capability. Before any publishing step, the owner should authorise a local commit of the untracked source and tests. Nothing was staged, committed or pushed by this audit.
+Still outstanding: `todo.md.txt` is deleted on disk and that deletion is deliberately unstaged (owner decision pending); `docs/onboarding/` is deliberately excluded.
+
+The risk that remains is copies, not commits. With 0 remote(s) configured, 698 tracked files exist on one disk only, and the history is 9 commits deep on `main`.
 
 ## Scale
 
@@ -28,7 +30,7 @@ Consequence: this tree has no off-site copy and no commit covering the majority 
 | `lexbrief/` modules | 214 |
 | Application lines of code | 140812 |
 | Test files | 159 |
-| Test lines | 78180 |
+| Test lines | 78185 |
 | Modules with a test reference | 183 of 214 |
 | Database tables | 115 |
 

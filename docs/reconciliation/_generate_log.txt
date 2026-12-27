@@ -1,33 +1,36 @@
-RUN 2026-12-27T18:54:33 +0530
+RUN 2026-12-27T21:35:36 +0530
 PROMPT prompt_version_hits=103 in 27 modules; pv_columns_on=8 tables; prompt_named_tables=0
 SKILL skill_substring_occurrences=0 skill_named_tables=0
 INVENTORY_ROWS 214
 SUBSET_CHECK agent_j=49 here=214 only_here=165 only_there=0
 MATRIX_ROWS 34 TALLY {"implemented_and_verified": 28, "implemented_not_verified": 2, "missing": 1, "partial": 3}
 CATALOG 18 ADAPTERS 13
-MOBILE matches=1 kinds=["inside-an-identifier"]
-UNTRACKED files=332 bytes=12743202 non_utf8=1 over_1MB=1 secret_shapes=3 real_emails=0
+MOBILE matches=0 kinds=[]
+UNTRACKED files=1 bytes=6209280 non_utf8=1 over_1MB=1 secret_shapes=0 real_emails=0
 DOCS required=36 exact=1 with_candidate=29 no_candidate=7 elsewhere=28 partition=36
 EVIDENCE_GROUPS 28 TOTAL_REFS 568 RESOLVE 560 UNRESOLVED 8
 EGRESS sites=16 modules=9; model-endpoint modules=ai/client.py, ai/cloud.py, bench.py
 ADR031 ALREADY PRESENT - skipped append
 FILE BASELINE_TEST_REPORT.md                        10140 B sha ea186e6f875b
-FILE DATABASE_AND_OPERATIONS_BASELINE.md             3368 B sha 971b2a0d4074
-FILE DOCUMENTATION_GAP_MAP.csv                       4038 B sha 296ee9e753e4
-FILE FILE_AND_MODULE_INVENTORY.csv                   8482 B sha ec9a28288166
-FILE HISTORICAL_EVIDENCE_RECONCILIATION.md           6298 B sha 9de65ab24b6e
-FILE IMPLEMENTATION_STATUS_MATRIX.csv                6020 B sha 4543de88d3da
+FILE DATABASE_AND_OPERATIONS_BASELINE.md             3368 B sha b81811c1e2bf
+FILE DOCUMENTATION_GAP_MAP.csv                       4063 B sha 41a207129367
+FILE FILE_AND_MODULE_INVENTORY.csv                   8563 B sha 291019bec282
+FILE HISTORICAL_EVIDENCE_RECONCILIATION.md           6298 B sha 6491568ccfab
+FILE IMPLEMENTATION_STATUS_MATRIX.csv                6020 B sha d20fc4452aad
 FILE ISOLATION_PROBE.md                              4078 B sha 75b0a95c7d9b
 FILE OPERATIONS_WATCH.md                            13014 B sha 674ae5009285
-FILE P0_GATE_SUMMARY.md                              8979 B sha bbc9d6048f3a
+FILE P0_GATE_SUMMARY.md                              8980 B sha f7c69a722bdd
 FILE PROBE_RUNS.csv                                   360 B sha 77b85d3d2495
-FILE REPOSITORY_BASELINE.md                          2251 B sha 61db41afab9b
+FILE REPOSITORY_BASELINE.md                          2307 B sha 2e2e3dedc3d6
 FILE SCHEDULED_JOBS.csv                               534 B sha 51d288e44602
+FILE SECRET_SCAN.csv                                  567 B sha a2c539c618e7
+FILE SECRET_SCAN.md                                  1866 B sha 4a51e8270c21
 FILE SOURCE_CATALOGUE_RECONCILIATION.csv              722 B sha 8a4d2809807f
-FILE UNTRACKED_WORK_SCAN.md                          4590 B sha b4c5751f3b84
+FILE UNTRACKED_WORK_SCAN.md                          2931 B sha 97e659781c1e
 FILE _generate_gate_summary.py                      14228 B sha 90bad2f04b58
-FILE _generate_log.txt                               2338 B sha 89e9964a3901
+FILE _generate_log.txt                               2544 B sha a23c3e040e9d
 FILE _generate_ops_watch.py                         28121 B sha 8f660b849d79
 FILE _generate_p03_report.py                        22229 B sha 0ed123866dc6
-FILE _generate_p04.py                               60630 B sha b0dcecde71bb
+FILE _generate_p04.py                               62955 B sha 1dc936fe15ec
 FILE _isolation_probe.py                            11416 B sha dfcb93806939
+FILE _secret_scan.py                                 7764 B sha d481a1153d82
