@@ -1,0 +1,7 @@
+result: fail (7/9 checks) in 2068.76s
+counts: {'failed': 4, 'passed': 3412, 'skipped': 1}
+wrote C:\LexBrief\docs\evidence\r6\gate\release_gate_evidence.json
+wrote C:\LexBrief\docs\evidence\r6\gate\release_gate_evidence.md
+FAILED CHECK: pytest exited 0 -> 1
+FAILED CHECK: no test failed or errored -> {'failed': 4, 'error': 0}
+gate_exit=1

@@ -1,0 +1,130 @@
+{
+  "check_details": [],
+  "checks": {
+    "abstain.no_evidence_reports_insufficient": true,
+    "abstain.out_of_scope_expert_abstains": true,
+    "abstain.resolved_disagreement_recorded_as_settled_with_rule": true,
+    "abstain.unresolved_disagreement_surfaces_in_brief": true,
+    "adaptations.adaptations_carry_evidence_refs": true,
+    "adaptations.derivatives_link_to_parent_and_envelope": true,
+    "adaptations.drafts_validate_against_format_contracts": true,
+    "adaptations.regenerated_brief_appends_derivative_version": true,
+    "adaptations.three_channel_drafts_from_one_parent": true,
+    "adaptations.unchanged_brief_adds_no_adaptation_version": true,
+    "adaptations.unknown_format_refused": true,
+    "brief.claims_carry_evidence_and_reports": true,
+    "brief.parent_content_item_versioned": true,
+    "brief.regeneration_supersedes_and_keeps_history": true,
+    "brief.same_inputs_same_brief_no_new_version": true,
+    "brief.structured_fields_present": true,
+    "conflict.equal_tier_disagreement_unresolved": true,
+    "conflict.higher_authority_tier_resolves_by_precedence": true,
+    "conflict.resolved_conflict_not_flagged_unresolved": true,
+    "conflict.unresolved_conflict_attached_to_reports": true,
+    "parallel.deterministic_across_runs": true,
+    "parallel.rerun_reuses_reports": true,
+    "parallel.three_experts_run_in_parallel": true,
+    "profiles.seven_domains_seeded": true,
+    "profiles.spec_6_6_fields_present": true,
+    "profiles.unknown_field_refused": true,
+    "profiles.version_change_audited": true,
+    "profiles.versioned_with_history": true,
+    "reports.envelope_and_response_fields_present": true,
+    "reports.findings_cite_dossier_evidence_only": true,
+    "reports.prose_and_incomplete_envelope_refused": true,
+    "reports.reports_persisted_and_readable": true,
+    "selection.motor_compensation_picks_law_finance_automobiles": true,
+    "selection.never_all_experts": true,
+    "selection.unrelated_topic_selects_no_specialist": true
+  },
+  "corpus": {
+    "adaptations": 6,
+    "briefs": 5,
+    "conflicts": 2,
+    "content_items": 7,
+    "content_versions": 11,
+    "profiles": 8,
+    "profiles_active": 7,
+    "reports": 15
+  },
+  "db_quick_check": "ok",
+  "evaluation": "expert_and_editorial",
+  "failed_checks": [],
+  "failed_metrics": [],
+  "generated_at": "2026-12-17T15:00:00+00:00",
+  "metrics": {
+    "adaptation_accuracy": 1.0,
+    "conflict_accuracy": 1.0,
+    "eic_brief_accuracy": 1.0,
+    "evidence_grounding": 1.0,
+    "expert_profile_accuracy": 1.0,
+    "expert_selection_accuracy": 1.0,
+    "idempotency_accuracy": 1.0,
+    "parallel_execution_accuracy": 1.0,
+    "report_schema_compliance": 1.0
+  },
+  "model_calls": 0,
+  "network_calls": 0,
+  "passed": true,
+  "scenarios": [
+    {
+      "checks": 5,
+      "failed_checks": [],
+      "id": "profiles",
+      "passed": true
+    },
+    {
+      "checks": 3,
+      "failed_checks": [],
+      "id": "selection",
+      "passed": true
+    },
+    {
+      "checks": 4,
+      "failed_checks": [],
+      "id": "reports",
+      "passed": true
+    },
+    {
+      "checks": 3,
+      "failed_checks": [],
+      "id": "parallel",
+      "passed": true
+    },
+    {
+      "checks": 4,
+      "failed_checks": [],
+      "id": "conflict",
+      "passed": true
+    },
+    {
+      "checks": 5,
+      "failed_checks": [],
+      "id": "brief",
+      "passed": true
+    },
+    {
+      "checks": 7,
+      "failed_checks": [],
+      "id": "adaptations",
+      "passed": true
+    },
+    {
+      "checks": 4,
+      "failed_checks": [],
+      "id": "abstain",
+      "passed": true
+    }
+  ],
+  "thresholds": {
+    "adaptation_accuracy": 1.0,
+    "conflict_accuracy": 1.0,
+    "eic_brief_accuracy": 1.0,
+    "evidence_grounding": 1.0,
+    "expert_profile_accuracy": 1.0,
+    "expert_selection_accuracy": 1.0,
+    "idempotency_accuracy": 1.0,
+    "parallel_execution_accuracy": 1.0,
+    "report_schema_compliance": 1.0
+  }
+}

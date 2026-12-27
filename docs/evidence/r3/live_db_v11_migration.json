@@ -1,0 +1,30 @@
+{
+  "action": "live_database_schema_v11_verification",
+  "after": {
+    "quick_check": "ok",
+    "schema_version": "11",
+    "tables": 73
+  },
+  "backup_bytes": 49459200,
+  "backup_file": "C:\\LexBrief\\data\\backups\\lexbrief-20261217T120916987505Z.db",
+  "before": {
+    "quick_check": "ok",
+    "schema_version": "11",
+    "tables": 73
+  },
+  "created_tables": [],
+  "database_file": "C:\\LexBrief\\data\\lexbrief.db",
+  "migration_applied_by_this_script": false,
+  "note": "The live database was already at schema version 11 with the six v11 tables present when this check ran (the backup was still taken first). No migration was applied by this script; the read-only check confirmed version, table count, quick_check and unchanged pre-existing row counts.",
+  "observed_already_at_v11": true,
+  "performed_at_utc": "2026-12-17T12:09:18+00:00",
+  "pre_existing_row_count_mismatches": {},
+  "v11_table_row_counts": {
+    "document_versions": 0,
+    "documents": 0,
+    "fetch_state": 0,
+    "passages": 0,
+    "retrieval_traces": 0,
+    "source_registry": 0
+  }
+}

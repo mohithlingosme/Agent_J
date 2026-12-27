@@ -1,0 +1,181 @@
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+.........................................................F.............. [ 86%]
+.................................................................s...... [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+________________ test_phase7_api_auth_csrf_validation_and_flow ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AB930CA050>
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-730/test_phase7_api_auth_csrf_vali0')
+
+    def test_phase7_api_auth_csrf_validation_and_flow(monkeypatch, tmp_path):
+        settings, client = _logged_in(monkeypatch, tmp_path)
+        csrf = _token(client.get("/studio/newsroom").text)
+        headers = {"X-CSRF-Token": csrf}
+    
+        anon = _client(settings)
+        assert anon.get("/studio/api/goals").status_code in (302, 401)
+        no_csrf = client.post("/studio/api/goals", json={"title": "x"})
+        assert no_csrf.status_code == 400
+    
+        listed = client.get("/studio/api/goals")
+        assert listed.status_code == 200
+        body = listed.get_json()
+        assert body["ok"] is True and body["error"] is None
+        assert body["data"]["goals"] == []
+        assert body["data"]["count"] == 0
+        assert body["data"]["summary"]["total"] == 0
+    
+        omitted = client.post("/studio/api/goals", json={"title": "No source"}, headers=headers)
+        assert omitted.status_code == 422
+        assert omitted.get_json()["ok"] is False
+        blank_source = client.post(
+            "/studio/api/goals",
+            json={"title": "No source", "metric": "views", "measurement_source": ""},
+            headers=headers,
+        )
+        assert blank_source.status_code == 422
+        extra = client.post(
+            "/studio/api/goals",
+            json={
+                "title": "Extra",
+                "metric": "views",
+                "measurement_source": "manual log",
+                "extra_field": 1,
+            },
+            headers=headers,
+        )
+        assert extra.status_code == 422
+    
+        created = client.post(
+            "/studio/api/goals",
+            json={
+                "title": "API newsletter goal",
+                "goal_type": "outcome",
+                "scope": "newsletter",
+                "metric": "newsletter_subscribers",
+                "unit": "subscribers",
+                "measurement_source": "newsletter provider export",
+            },
+            headers=headers,
+        )
+        assert created.status_code == 201
+        payload = created.get_json()
+        assert payload["ok"] is True
+        goal = payload["data"]["goal"]
+        goal_id = goal["goal_id"]
+        assert goal["current_value"] is None
+        assert goal["target_value"] is None
+        assert goal["status"] == "unset"
+        assert goal["is_demo"] is False
+    
+        fetched = client.get(f"/studio/api/goals/{goal_id}")
+        assert fetched.status_code == 200
+        assert fetched.get_json()["data"]["goal"]["goal_id"] == goal_id
+        missing_goal = client.get("/studio/api/goals/goal_missing")
+        assert missing_goal.status_code == 404
+        assert missing_goal.get_json()["error"]["code"] == "not_found"
+    
+        empty_update = client.post(f"/studio/api/goals/{goal_id}/update", json={}, headers=headers)
+        assert empty_update.status_code == 422
+        changed = client.post(
+            f"/studio/api/goals/{goal_id}/update",
+            json={"target_value": 100},
+            headers=headers,
+        )
+        assert changed.status_code == 200
+        assert changed.get_json()["data"]["goal"]["target_value"] == 100.0
+        same = client.post(
+            f"/studio/api/goals/{goal_id}/update",
+            json={"target_value": 100},
+            headers=headers,
+        )
+        assert same.status_code == 422
+    
+        no_value = client.post(
+            f"/studio/api/goals/{goal_id}/measurements", json={}, headers=headers
+        )
+        assert no_value.status_code == 422
+        measured = client.post(
+            f"/studio/api/goals/{goal_id}/measurements",
+            json={
+                "value": 0,
+                "method": "manual",
+                "period_start": "2026-12-01",
+                "period_end": "2026-12-15",
+                "formula": "counted by hand",
+                "source_ref": "sheet-1",
+            },
+            headers=headers,
+        )
+        assert measured.status_code == 201
+        result = measured.get_json()["data"]
+        assert result["measurement"]["value"] == 0.0
+        assert result["goal"]["current_value"] == 0.0
+        assert result["goal"]["status"] != "unset"
+    
+        duplicate = client.post(
+            f"/studio/api/goals/{goal_id}/measurements",
+            json={
+                "value": 0,
+                "method": "manual",
+                "period_start": "2026-12-01",
+                "period_end": "2026-12-15",
+                "formula": "counted by hand",
+                "source_ref": "sheet-1",
+            },
+            headers=headers,
+        )
+>       assert duplicate.status_code == 409
+E       assert 201 == 409
+E        +  where 201 = <WrapperTestResponse streamed [201 CREATED]>.status_code
+
+tests\test_studio_phase7_ui.py:727: AssertionError
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_studio_secrets.py:191: the non-Windows refusal is what is under test here
+1 failed, 3487 passed, 1 skipped in 1683.65s (0:28:03)

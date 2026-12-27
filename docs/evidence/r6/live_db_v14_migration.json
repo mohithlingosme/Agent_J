@@ -1,0 +1,67 @@
+{
+  "content_row_counts": {
+    "content_items": 58,
+    "content_versions": 64
+  },
+  "migration_note": "Schema initialisation on connect applied v14 at the recorded applied_at, before this evidence run; v14 only adds eight new tables, eight indexes and two append-only triggers and alters no existing table or row. This file records read-only verification after the fact.",
+  "migrations_applied": [
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14"
+  ],
+  "mode": "read_only_uri",
+  "prior_backup": {
+    "bytes": 49463296,
+    "exists": true,
+    "file": "lexbrief-20261217T130254142092Z.db",
+    "note": "Nearest backup taken before the v14 applied_at (backup stamp 2026-12-17T13:02:54Z vs applied_at 2026-12-17T19:52:53+00:00); no backup was taken between 13:02 and the automatic v14 migration.",
+    "quick_check": "ok"
+  },
+  "quick_check": "ok",
+  "recorded_at": "2026-12-17T21:30:12+00:00",
+  "schema_version": "14",
+  "v14_indexes_missing": [],
+  "v14_indexes_present": [
+    "idx_incident_actions_case",
+    "idx_incident_cases_category",
+    "idx_incident_cases_status",
+    "idx_incident_evidence_case",
+    "idx_qc_gates_run",
+    "idx_qc_runs_item",
+    "idx_review_queue_item",
+    "idx_review_queue_status"
+  ],
+  "v14_migration_applied_at": "2026-12-17T19:52:53+00:00",
+  "v14_row_counts": {
+    "incident_actions": 0,
+    "incident_cases": 0,
+    "incident_evidence": 0,
+    "qc_gates": 0,
+    "qc_policies": 0,
+    "qc_runs": 0,
+    "qc_scores": 0,
+    "review_queue": 0
+  },
+  "v14_tables_missing": [],
+  "v14_tables_present": [
+    "incident_actions",
+    "incident_cases",
+    "incident_evidence",
+    "qc_gates",
+    "qc_policies",
+    "qc_runs",
+    "qc_scores",
+    "review_queue"
+  ],
+  "v14_triggers_missing": [],
+  "v14_triggers_present": [
+    "trg_incident_evidence_no_delete",
+    "trg_incident_evidence_no_update"
+  ]
+}

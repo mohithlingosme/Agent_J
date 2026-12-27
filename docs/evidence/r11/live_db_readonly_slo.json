@@ -1,0 +1,171 @@
+{
+  "by_state": {
+    "at_risk": [],
+    "breached": [
+      "queue_backlog"
+    ],
+    "met": [
+      "backup_freshness",
+      "restore_drill",
+      "ai_budget"
+    ],
+    "unmeasured": [
+      "schedule_overdue",
+      "source_freshness",
+      "hosting_budget",
+      "offsite_copy"
+    ]
+  },
+  "counts": {
+    "at_risk": 0,
+    "breached": 1,
+    "met": 3,
+    "unmeasured": 4
+  },
+  "generated_at": "2026-12-18T16:52:56+00:00",
+  "items": [
+    {
+      "detail": "newest backup lexbrief-20261218T095252535158Z.db is 7.00 h old",
+      "id": "backup_freshness",
+      "measured": {
+        "age_hours": 7.0,
+        "modified_at": "2026-12-18T09:52:55+00:00",
+        "newest": "lexbrief-20261218T095252535158Z.db",
+        "size": 53256192
+      },
+      "source": "backup.last_backup (newest lexbrief-*.db in backups_root)",
+      "state": "met",
+      "target": "met within 26 h, at_risk within 48 h, breached beyond",
+      "title": "Newest database backup age"
+    },
+    {
+      "detail": "last drill ok, 6.15 day(s) ago",
+      "id": "restore_drill",
+      "measured": {
+        "age_days": 6.153,
+        "drilled_at": "2026-12-12T13:12:25+00:00",
+        "modified_at": "2026-12-12T13:12:27+00:00",
+        "schema_version": "5"
+      },
+      "source": "restore.last_drill (backups_root/last_drill.txt)",
+      "state": "met",
+      "target": "a successful drill within 35 days is met; within 42 days at_risk",
+      "title": "Last restore drill age and outcome"
+    },
+    {
+      "detail": "oldest open job is 165.60 h old",
+      "id": "queue_backlog",
+      "measured": {
+        "oldest_open_age_seconds": 596167,
+        "open": 50,
+        "stalled_leases": 0
+      },
+      "source": "jobs table via observability.health_snapshot",
+      "state": "breached",
+      "target": "no open job or oldest at most 24 h is met; 48 h at_risk; a stalled lease is at_risk",
+      "title": "Oldest open job and stalled leases"
+    },
+    {
+      "detail": "no schedules are registered; nothing is overdue and nothing is proven timely",
+      "id": "schedule_overdue",
+      "measured": {
+        "total": 0
+      },
+      "source": "schedules via observability.health_snapshot",
+      "state": "unmeasured",
+      "target": "0 due is met; 1-2 at_risk; 3 or more breached",
+      "title": "Enabled schedules past their next run time"
+    },
+    {
+      "detail": "no source health is recorded; an unobserved source is not healthy",
+      "id": "source_freshness",
+      "measured": {
+        "recorded": 0
+      },
+      "source": "source_health latest rows via observability.health_snapshot",
+      "state": "unmeasured",
+      "target": "at least 0.8 fresh is met; 0.6 at_risk",
+      "title": "Share of recorded sources in a healthy state"
+    },
+    {
+      "detail": "AI spend INR 0.0 in 2026-12 (state allow; warn 640.0, stop 800.0)",
+      "id": "ai_budget",
+      "measured": {
+        "automation_stop_inr": 800.0,
+        "calls": 0,
+        "inr": 0.0,
+        "month": "2026-12",
+        "state": "allow",
+        "warn_inr": 640.0
+      },
+      "source": "budget ledger via observability.health_snapshot",
+      "state": "met",
+      "target": "allow is met; warn (INR 640) is at_risk; refuse (INR 800 automation stop) is breached",
+      "title": "AI spend against the owner's envelope"
+    },
+    {
+      "detail": "no hosting spend is recorded; unrecorded is not free",
+      "id": "hosting_budget",
+      "measured": {
+        "budget_inr": 500.0,
+        "month": "2026-12",
+        "recorded": false
+      },
+      "source": "hosting_costs via observability.health_snapshot",
+      "state": "unmeasured",
+      "target": "recorded and within budget is met; over budget is breached; unrecorded is unmeasured",
+      "title": "Hosting spend against the INR 500 allocation"
+    },
+    {
+      "detail": "no off-disk copy target is configured",
+      "id": "offsite_copy",
+      "measured": {
+        "configured": false
+      },
+      "source": "offsite.offsite_status via observability.health_snapshot",
+      "state": "unmeasured",
+      "target": "a successful copy within 7 days is met; within 14 days at_risk",
+      "title": "Off-disk copy presence and age"
+    }
+  ],
+  "kind": "slo_report",
+  "model_calls": 0,
+  "network_calls": 0,
+  "note": "measured from stored observations only; an objective with no observation is unmeasured, not met; thresholds are achievable on an 8 GB laptop and a INR 500 hosting allocation (no 99.99% promise)",
+  "overall": "breached",
+  "snapshot_errors": [],
+  "specs": {
+    "ai_budget": {
+      "target": "allow is met; warn (INR 640) is at_risk; refuse (INR 800 automation stop) is breached",
+      "title": "AI spend against the owner's envelope"
+    },
+    "backup_freshness": {
+      "target": "met within 26 h, at_risk within 48 h, breached beyond",
+      "title": "Newest database backup age"
+    },
+    "hosting_budget": {
+      "target": "recorded and within budget is met; over budget is breached; unrecorded is unmeasured",
+      "title": "Hosting spend against the INR 500 allocation"
+    },
+    "offsite_copy": {
+      "target": "a successful copy within 7 days is met; within 14 days at_risk",
+      "title": "Off-disk copy presence and age"
+    },
+    "queue_backlog": {
+      "target": "no open job or oldest at most 24 h is met; 48 h at_risk; a stalled lease is at_risk",
+      "title": "Oldest open job and stalled leases"
+    },
+    "restore_drill": {
+      "target": "a successful drill within 35 days is met; within 42 days at_risk",
+      "title": "Last restore drill age and outcome"
+    },
+    "schedule_overdue": {
+      "target": "0 due is met; 1-2 at_risk; 3 or more breached",
+      "title": "Enabled schedules past their next run time"
+    },
+    "source_freshness": {
+      "target": "at least 0.8 fresh is met; 0.6 at_risk",
+      "title": "Share of recorded sources in a healthy state"
+    }
+  }
+}

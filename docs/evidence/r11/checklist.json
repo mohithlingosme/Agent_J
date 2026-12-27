@@ -1,0 +1,82 @@
+{
+  "checklist_digest": "bfe7c6bcd58d18e8061f9cffd13c4af6658460555206f7c3a3edbd3e6a4aa311",
+  "counts": {
+    "fail": 1,
+    "pass": 7,
+    "pending_owner": 1,
+    "unmeasured": 0
+  },
+  "engineering_ready": false,
+  "evidence": {
+    "directory": "C:\\LexBrief\\docs\\evidence\\r11",
+    "errors": [],
+    "files": {
+      "gate": "C:\\LexBrief\\docs\\evidence\\r11\\release_gate_evidence.json",
+      "hardening": "C:\\LexBrief\\docs\\evidence\\r11\\hardening_eval.json",
+      "restore_drill": "C:\\LexBrief\\docs\\evidence\\r11\\restore_drill.json"
+    }
+  },
+  "generated_at": "2026-12-18T17:33:40+00:00",
+  "items": [
+    {
+      "detail": "3557 collected, 3556 passed, 1 skipped, 0 failed; 9/9 gate checks; exit 0; generated 2026-12-18T17:02:00+00:00",
+      "id": "full_suite_gate",
+      "state": "pass",
+      "title": "Full release gate passed"
+    },
+    {
+      "detail": "tests/test_secret_scan.py is gate-critical; no critical failure or unexpected skip",
+      "id": "secret_scan_in_critical",
+      "state": "pass",
+      "title": "Secret scan is a gate-critical test"
+    },
+    {
+      "detail": "passed=True, failed_metrics=[], metrics=5, scenarios=5, model_calls=0, network_calls=0",
+      "id": "hardening_evaluation",
+      "state": "pass",
+      "title": "R11 hardening evaluation passed"
+    },
+    {
+      "detail": "restore drill evidence ok (generated 2026-12-18T16:40:59+00:00)",
+      "id": "restore_drill_proof",
+      "state": "pass",
+      "title": "Restore drill proof is on record"
+    },
+    {
+      "detail": "20/20 spec §25.5 items resolve to real test nodes",
+      "id": "failure_traceability",
+      "state": "pass",
+      "title": "All 20 mandatory failure tests are mapped and exist"
+    },
+    {
+      "detail": "29 stage(s) across scenarios A and B resolve to real test nodes",
+      "id": "end_to_end_traceability",
+      "state": "pass",
+      "title": "E2E scenarios A and B are mapped to real test nodes"
+    },
+    {
+      "detail": "overall breached: met=3, at_risk=0, breached=1, unmeasured=4",
+      "id": "slo_state",
+      "state": "fail",
+      "title": "No SLO is breached"
+    },
+    {
+      "detail": "posture warning: ok=10, warning=2, fail=0",
+      "id": "security_posture",
+      "state": "pass",
+      "title": "No security posture check fails"
+    },
+    {
+      "detail": "not signed; the owner records it with `python -m lexbrief.hardening signoff --signer <name> --statement <text> --i-am-the-owner` after reading the checklist",
+      "id": "owner_signoff",
+      "state": "pending_owner",
+      "title": "Owner has signed the release checklist"
+    }
+  ],
+  "kind": "release_checklist",
+  "model_calls": 0,
+  "network_calls": 0,
+  "note": "engineering items are measured; the owner sign-off is never fabricated by engineering and is pending until the owner records it",
+  "ready_for_owner_signoff": false,
+  "signed": false
+}

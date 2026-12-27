@@ -1,0 +1,72 @@
+{
+  "content_row_counts": {
+    "content_items": 69,
+    "content_versions": 76
+  },
+  "db_bytes": 53383168,
+  "migration_note": "Schema initialisation on connect applied v17 at the recorded applied_at, before this evidence run; v17 adds eight new tables, seven indexes and two append-only triggers and alters no existing table or row. This file records read-only verification after the fact.",
+  "migrations_applied": [
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17"
+  ],
+  "mode": "read_only_uri",
+  "prior_backup": {
+    "bytes": 53256192,
+    "exists": true,
+    "file": "lexbrief-20261218T095252535158Z.db",
+    "note": "Nearest backup taken before the v17 applied_at (2026-12-18T11:32:14+00:00); backup stamp 20261218T095252535158Z predates it. The backup itself is schema v16.",
+    "quick_check": "ok",
+    "schema_version": "16"
+  },
+  "quick_check": "ok",
+  "recorded_at": "2026-12-18T11:44:17+00:00",
+  "schema_version": "17",
+  "v17_indexes_missing": [],
+  "v17_indexes_present": [
+    "idx_analytics_events_type",
+    "idx_analytics_events_content",
+    "idx_content_features_content",
+    "idx_metric_definitions_name",
+    "idx_ml_predictions_model",
+    "idx_ai_visibility_kind",
+    "idx_analytics_recommendations_status"
+  ],
+  "v17_migration_applied_at": "2026-12-18T11:32:14+00:00",
+  "v17_row_counts": {
+    "ai_visibility_events": 0,
+    "analytics_events": 0,
+    "analytics_recommendations": 0,
+    "content_features": 0,
+    "metric_definitions": 0,
+    "ml_evaluations": 0,
+    "ml_models": 0,
+    "ml_predictions": 0
+  },
+  "v17_tables_missing": [],
+  "v17_tables_present": [
+    "analytics_events",
+    "content_features",
+    "metric_definitions",
+    "analytics_recommendations",
+    "ml_models",
+    "ml_evaluations",
+    "ml_predictions",
+    "ai_visibility_events"
+  ],
+  "v17_triggers_added": 2,
+  "v17_triggers_missing": [],
+  "v17_triggers_present": [
+    "trg_analytics_events_no_update",
+    "trg_analytics_events_no_delete"
+  ]
+}

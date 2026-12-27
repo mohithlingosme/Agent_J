@@ -1,0 +1,145 @@
+{
+  "check_details": [],
+  "checks": {
+    "agent.every_agent_is_refused_every_forbidden_legal_action": true,
+    "agent.no_agent_holds_an_incident_response_scope": true,
+    "agent.refusal_does_not_touch_preserved_evidence": true,
+    "agent.refused_agent_attempt_is_written_into_the_case_trail": true,
+    "evidence.database_refuses_to_rewrite_or_destroy_preserved_evidence": true,
+    "evidence.evidence_is_digested_and_idempotent": true,
+    "gates.clean_draft_passes_all_five_gates": true,
+    "gates.eight_independent_scores_all_stored": true,
+    "gates.rights_hard_failure_blocks_only_through_its_own_gate": true,
+    "gates.technical_failure_leaves_the_other_four_gates_passing": true,
+    "gates.unchanged_content_returns_the_stored_run": true,
+    "hard_fail.blocked_draft_is_refused_by_require_publishable": true,
+    "hard_fail.every_score_passes_yet_the_hard_failure_blocks": true,
+    "incident.case_is_idempotent_and_preserves_item_versions_publications_and_timestamp": true,
+    "incident.dossier_is_stored_as_incident_evidence": true,
+    "incident.escalation_counsel_routing_decision_and_resolution_are_recorded": true,
+    "incident.owner_is_notified_and_the_dossier_is_complete_and_preserved": true,
+    "incident.ten_categories_are_accepted_with_their_default_severity": true,
+    "incident.unknown_category_is_refused": true,
+    "pause.global_pause_stops_every_channel_and_resumes": true,
+    "pause.incident_pause_stops_only_the_affected_channel_and_locks_the_item": true,
+    "pause.per_channel_pause_stops_only_that_channel": true,
+    "policy.calibrated_threshold_changes_the_route_for_the_same_content": true,
+    "policy.registering_a_new_policy_deactivates_the_previous_one": true,
+    "policy.registration_requires_samples_basis_and_valid_thresholds": true,
+    "precheck.high_risk_run_marked_pass_is_still_refused": true,
+    "precheck.missing_item_missing_content_and_missing_qc_have_distinct_codes": true,
+    "precheck.unverified_allegation_blocks_the_draft_and_the_precheck": true,
+    "queue.approved_review_lets_the_high_risk_draft_publish": true,
+    "queue.double_claim_is_refused": true,
+    "queue.queue_is_ordered_by_priority_and_summarised": true,
+    "queue.rejection_needs_a_note_and_keeps_the_draft_refused": true,
+    "queue.waiting_entry_is_claimed_by_the_owner": true,
+    "risk.conflicting_claim_is_medium_and_goes_to_human_review": true,
+    "risk.low_risk_clean_draft_is_autopilot_eligible": true,
+    "risk.risk_flag_is_high_queued_at_priority_80_and_refused": true
+  },
+  "corpus": {
+    "incident_actions": 25,
+    "incident_cases": 11,
+    "incident_evidence": 5,
+    "qc_gates": 50,
+    "qc_policies": 4,
+    "qc_runs": 10,
+    "qc_scores": 80,
+    "review_queue": 8
+  },
+  "db_quick_check": "ok",
+  "evaluation": "qc_risk_incidents",
+  "failed_checks": [],
+  "failed_metrics": [],
+  "generated_at": "2026-12-17T20:40:00+00:00",
+  "metrics": {
+    "agent_guardrail_accuracy": 1.0,
+    "evidence_preservation_accuracy": 1.0,
+    "gate_independence_accuracy": 1.0,
+    "hard_fail_override_accuracy": 1.0,
+    "incident_process_accuracy": 1.0,
+    "pause_control_accuracy": 1.0,
+    "policy_calibration_accuracy": 1.0,
+    "publish_precheck_accuracy": 1.0,
+    "review_queue_accuracy": 1.0,
+    "risk_routing_accuracy": 1.0
+  },
+  "model_calls": 0,
+  "network_calls": 0,
+  "passed": true,
+  "scenarios": [
+    {
+      "checks": 5,
+      "failed_checks": [],
+      "id": "gates",
+      "passed": true
+    },
+    {
+      "checks": 2,
+      "failed_checks": [],
+      "id": "hard_fail",
+      "passed": true
+    },
+    {
+      "checks": 3,
+      "failed_checks": [],
+      "id": "risk",
+      "passed": true
+    },
+    {
+      "checks": 5,
+      "failed_checks": [],
+      "id": "queue",
+      "passed": true
+    },
+    {
+      "checks": 3,
+      "failed_checks": [],
+      "id": "precheck",
+      "passed": true
+    },
+    {
+      "checks": 3,
+      "failed_checks": [],
+      "id": "policy",
+      "passed": true
+    },
+    {
+      "checks": 6,
+      "failed_checks": [],
+      "id": "incident",
+      "passed": true
+    },
+    {
+      "checks": 2,
+      "failed_checks": [],
+      "id": "evidence",
+      "passed": true
+    },
+    {
+      "checks": 4,
+      "failed_checks": [],
+      "id": "agent",
+      "passed": true
+    },
+    {
+      "checks": 3,
+      "failed_checks": [],
+      "id": "pause",
+      "passed": true
+    }
+  ],
+  "thresholds": {
+    "agent_guardrail_accuracy": 1.0,
+    "evidence_preservation_accuracy": 1.0,
+    "gate_independence_accuracy": 1.0,
+    "hard_fail_override_accuracy": 1.0,
+    "incident_process_accuracy": 1.0,
+    "pause_control_accuracy": 1.0,
+    "policy_calibration_accuracy": 1.0,
+    "publish_precheck_accuracy": 1.0,
+    "review_queue_accuracy": 1.0,
+    "risk_routing_accuracy": 1.0
+  }
+}

@@ -1,0 +1,8 @@
+result: fail (6/9 checks) in 3601.45s
+counts: {}
+wrote C:\LexBrief\docs\evidence\r7\gate\release_gate_evidence.json
+wrote C:\LexBrief\docs\evidence\r7\gate\release_gate_evidence.md
+FAILED CHECK: the suite ran to completion (not timed out) -> 3601.45
+FAILED CHECK: pytest exited 0 -> -1
+FAILED CHECK: every collected test is accounted for in the summary -> {'collected': 3461, 'accounted': 0}
+gate_exit=1

@@ -1,0 +1,305 @@
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+.......................................................F...F............ [ 52%]
+...........F.FF......................................................... [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+.......................................F................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+...........................F............................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+.....................................................................s.. [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+.....................................                                    [100%]
+================================== FAILURES ===================================
+___ test_a_gate_block_leaves_the_provider_row_as_the_last_real_observation ____
+
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-666/test_a_gate_block_leaves_... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+conn = <sqlite3.Connection object at 0x000001D6DA24E6B0>
+
+    def test_a_gate_block_leaves_the_provider_row_as_the_last_real_observation(
+        settings, conn
+    ):
+        """The deadlock, in one test.
+    
+        The old code wrote ``last real attempt at <now>: deferred � �`` for a request that was
+        stopped in front of the socket, so the row that the next pass reads as "what the
+        provider last did" became a note about our own gate. Within an hour the detail was a
+        chain of echoes and the real fact � how much RAM was free at the last genuine try � was
+        gone. A block must therefore change nothing about the provider.
+        """
+        client = ScriptedClient()
+        gate = build_gateway(settings, conn, client)
+        stamp_state(conn, FREE_BUT_QUEUED, "last real attempt at X: deferred � only 241 MB free")
+        before = provider_row(conn)
+    
+        result = gate.generate(request())
+    
+        assert result.status == STATUS_DEFERRED
+        assert client.calls == [], "a blocked provider must not be asked"
+        assert result.reached is False
+        after = provider_row(conn)
+        assert after["state"] == before["state"]
+>       assert after["detail"] == before["detail"], "the gate overwrote the last real observation"
+E       AssertionError: the gate overwrote the last real observation
+E       assert '270 MB free,...eue keeps it.' == 'last real at...y 241 MB free'
+E         
+E         - last real attempt at X: deferred � only 241 MB free
+E         + 270 MB free, below the 1500 MB floor: the call is deferred rather than started. Nothing is lost; the queue keeps it.
+
+tests\test_failure_injection.py:294: AssertionError
+___________ test_a_fresh_queued_state_is_not_reprobed_on_every_call ___________
+
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-666/test_a_fresh_queued_state... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+conn = <sqlite3.Connection object at 0x000001D6DA24E110>
+
+    def test_a_fresh_queued_state_is_not_reprobed_on_every_call(settings, conn):
+        """The gate is on the hot path; a probe per call would be a socket per call."""
+        calls: list[int] = []
+    
+        def probe_queued():
+            calls.append(1)
+            return probe(FREE_BUT_QUEUED, "still short on RAM")
+    
+        client = ScriptedClient()
+        gate = build_gateway(settings, conn, client, state_probe=probe_queued)
+        stamp_state(conn, FREE_BUT_QUEUED, "genuine deferral", updated_at=NOW)
+    
+        for _ in range(3):
+            assert gate.generate(request()).status == STATUS_DEFERRED
+    
+>       assert calls == [], "the state was written seconds ago; nothing to re-learn"
+E       AssertionError: the state was written seconds ago; nothing to re-learn
+E       assert [1] == []
+E         
+E         Left contains one more item: 1
+E         Use -v to get more diff
+
+tests\test_failure_injection.py:406: AssertionError
+______ test_a_kill_between_the_first_byte_and_the_rename_leaves_no_card _______
+
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-666/test_a_kill_between_the_f... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D6D752E810>
+
+    def test_a_kill_between_the_first_byte_and_the_rename_leaves_no_card(
+        settings, monkeypatch
+    ):
+        """Half a PNG must not become an asset, and the retry has to finish it.
+    
+        The real death is *inside* :func:`render._atomic_write` � the ``.part`` file is open, the
+        bytes are half-written, the rename never happens. Injecting the failure there is the only
+        way to test what the operating system actually leaves behind.
+        """
+        from lexbrief.creative import library, render
+    
+        target = library.media_root(settings) / "cards" / "card.png"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        scratch = target.with_name(target.name + ".part")
+        real_write = render._atomic_write
+        writes = {"n": 0}
+    
+        def killed_mid_write(path, payload):
+            writes["n"] += 1
+            if writes["n"] == 1:
+                Path(str(path) + ".part").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
+                raise OSError("process killed mid-write")
+            real_write(path, payload)
+    
+        def shot(*args):
+            return png_bytes(40, 20)
+    
+        monkeypatch.setattr(render, "_atomic_write", killed_mid_write)
+    
+        first = render.render_svg(
+            SVG, target, width=40, height=20, settings=settings, screenshot=shot, use_lock=False
+        )
+    
+>       assert first.status == render.STATUS_FAILED
+E       AssertionError: assert 'deferred' == 'failed'
+E         
+E         - failed
+E         + deferred
+
+tests\test_failure_injection.py:1050: AssertionError
+__ test_a_png_that_is_not_what_was_asked_for_is_refused_before_it_is_written __
+
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-666/test_a_png_that_is_not_what_wa0')
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-666/test_a_png_that_is_not_wh... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+
+    def test_a_png_that_is_not_what_was_asked_for_is_refused_before_it_is_written(
+        tmp_path, settings
+    ):
+        """A size lie is the same class of failure: the file exists, the promise is false."""
+        from lexbrief.creative import render
+    
+        target = tmp_path / "out.png"
+        result = render.render_svg(
+            SVG, target, width=40, height=20, settings=settings,
+            screenshot=lambda *a: png_bytes(7, 7), use_lock=False,
+        )
+>       assert result.status == render.STATUS_FAILED
+E       AssertionError: assert 'deferred' == 'failed'
+E         
+E         - failed
+E         + deferred
+
+tests\test_failure_injection.py:1103: AssertionError
+______________ test_bytes_that_are_not_a_png_at_all_are_refused _______________
+
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-666/test_bytes_that_are_not_a_png_0')
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-666/test_bytes_that_are_not_a... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+
+    def test_bytes_that_are_not_a_png_at_all_are_refused(tmp_path, settings):
+        from lexbrief.creative import render
+    
+        target = tmp_path / "out.png"
+        result = render.render_svg(
+            SVG, target, width=40, height=20, settings=settings,
+            screenshot=lambda *a: b"GIF89a" + b"\x00" * 40, use_lock=False,
+        )
+>       assert result.status == render.STATUS_FAILED
+E       AssertionError: assert 'deferred' == 'failed'
+E         
+E         - failed
+E         + deferred
+
+tests\test_failure_injection.py:1116: AssertionError
+______________ test_initialize_schema_migrates_a_v1_briefs_table ______________
+
+    def test_initialize_schema_migrates_a_v1_briefs_table():
+        connection = sqlite3.connect(":memory:")
+        connection.executescript(
+            """
+            CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+            CREATE TABLE briefs (
+                brief_id TEXT PRIMARY KEY,
+                event_id TEXT NOT NULL UNIQUE,
+                model TEXT NOT NULL,
+                prompt_version TEXT NOT NULL,
+                status TEXT NOT NULL,
+                headline TEXT NOT NULL DEFAULT '',
+                lead TEXT NOT NULL DEFAULT '',
+                body TEXT NOT NULL DEFAULT '',
+                why_it_matters TEXT NOT NULL DEFAULT '',
+                key_points_json TEXT NOT NULL DEFAULT '[]',
+                caveats_json TEXT NOT NULL DEFAULT '[]',
+                word_count INTEGER NOT NULL DEFAULT 0,
+                context_json TEXT NOT NULL DEFAULT '{}',
+                raw_output TEXT NOT NULL DEFAULT '',
+                error TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            """
+        )
+        connection.execute("INSERT INTO meta VALUES('schema_version', '1')")
+        connection.execute(
+            """
+            INSERT INTO briefs (
+                brief_id, event_id, model, prompt_version, status, created_at, updated_at
+            ) VALUES ('brf_old', 'evt_old', 'deepseek-r1:latest', 'v1', 'ok', ?, ?)
+            """,
+            (NOW, NOW),
+        )
+    
+        initialize_schema(connection)
+    
+        columns = {
+            str(row[1]) for row in connection.execute("PRAGMA table_info(briefs)")
+        }
+        assert {
+            "what_happened",
+            "review_status",
+            "reviewed_at",
+            "source_count",
+            "publish_status",
+            "published_at",
+        } <= columns
+        indexes = {
+            str(item[1])
+            for item in connection.execute("PRAGMA index_list(briefs)").fetchall()
+        }
+        assert "idx_briefs_review" in indexes
+        assert "idx_briefs_publish" in indexes
+        version = connection.execute(
+            "SELECT value FROM meta WHERE key = 'schema_version'"
+        ).fetchone()[0]
+>       assert version == "9"
+E       AssertionError: assert '10' == '9'
+E         
+E         - 9
+E         + 10
+
+tests\test_review_export.py:143: AssertionError
+____________________ test_schema_is_created_and_versioned _____________________
+
+    def test_schema_is_created_and_versioned():
+        connection = connect(":memory:")
+        try:
+            tables = {
+                row[0]
+                for row in connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type = 'table'"
+                )
+            }
+            assert {"articles", "events", "event_sources", "briefs", "runs", "meta"} <= tables
+            # v5 is additive: the original tables are untouched and the new ones appear.
+            assert {
+                "content_items",
+                "content_versions",
+                "content_states",
+                "citations",
+                "evidence_claims",
+                "media_assets",
+                "video_projects",
+                "providers",
+                "provider_calls",
+                "jobs",
+                "agent_runs",
+            } <= tables
+            version = connection.execute(
+                "SELECT value FROM meta WHERE key = 'schema_version'"
+            ).fetchone()[0]
+>           assert version == "9"
+E           AssertionError: assert '10' == '9'
+E             
+E             - 9
+E             + 10
+
+tests\test_storage_repo.py:93: AssertionError
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_studio_secrets.py:191: the non-Windows refusal is what is under test here
+7 failed, 3269 passed, 1 skipped in 2964.11s (0:49:24)

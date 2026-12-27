@@ -1,0 +1,5 @@
+result: pass (9/9 checks) in 1574.12s
+counts: {'passed': 3416, 'skipped': 1}
+wrote C:\LexBrief\docs\evidence\r6\gate\release_gate_evidence.json
+wrote C:\LexBrief\docs\evidence\r6\gate\release_gate_evidence.md
+gate_exit=0

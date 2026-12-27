@@ -1,0 +1,50 @@
+{
+  "content_row_counts": {
+    "content_items": 67,
+    "content_versions": 73
+  },
+  "db_bytes": 53186560,
+  "migration_note": "Schema initialisation on connect applied v16 at the recorded applied_at, before this evidence run; v16 only adds two new tables and three indexes (no triggers) and alters no existing table or row. This file records read-only verification after the fact.",
+  "migrations_applied": [
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16"
+  ],
+  "mode": "read_only_uri",
+  "prior_backup": {
+    "bytes": 49463296,
+    "exists": true,
+    "file": "lexbrief-20261217T130254142092Z.db",
+    "note": "Nearest backup taken before the v16 applied_at (backup stamp 20261217T130254142092Z vs applied_at 2026-12-18T06:34:52+00:00); no backup was taken between that stamp and the automatic v16 migration. The backup itself is schema v11 (it predates the v12-v15 migrations).",
+    "quick_check": "ok",
+    "schema_version": "11"
+  },
+  "quick_check": "ok",
+  "recorded_at": "2026-12-18T08:54:11+00:00",
+  "schema_version": "16",
+  "v16_indexes_missing": [],
+  "v16_indexes_present": [
+    "idx_channel_connectors_active",
+    "idx_channel_connectors_channel",
+    "idx_connector_health_checks_connector"
+  ],
+  "v16_migration_applied_at": "2026-12-18T06:34:52+00:00",
+  "v16_row_counts": {
+    "channel_connectors": 0,
+    "connector_health_checks": 0
+  },
+  "v16_tables_missing": [],
+  "v16_tables_present": [
+    "channel_connectors",
+    "connector_health_checks"
+  ],
+  "v16_triggers_added": 0
+}

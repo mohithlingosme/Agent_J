@@ -1,0 +1,268 @@
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+...........F.FF......................................................... [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+.................................................F...................... [ 86%]
+.................................................................s...... [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+______ test_a_kill_between_the_first_byte_and_the_rename_leaves_no_card _______
+
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-703/test_a_kill_between_the_f... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000029ECD228BD0>
+
+    def test_a_kill_between_the_first_byte_and_the_rename_leaves_no_card(
+        settings, monkeypatch
+    ):
+        """Half a PNG must not become an asset, and the retry has to finish it.
+    
+        The real death is *inside* :func:`render._atomic_write` � the ``.part`` file is open, the
+        bytes are half-written, the rename never happens. Injecting the failure there is the only
+        way to test what the operating system actually leaves behind.
+        """
+        from lexbrief.creative import library, render
+    
+        target = library.media_root(settings) / "cards" / "card.png"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        scratch = target.with_name(target.name + ".part")
+        real_write = render._atomic_write
+        writes = {"n": 0}
+    
+        def killed_mid_write(path, payload):
+            writes["n"] += 1
+            if writes["n"] == 1:
+                Path(str(path) + ".part").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
+                raise OSError("process killed mid-write")
+            real_write(path, payload)
+    
+        def shot(*args):
+            return png_bytes(40, 20)
+    
+        monkeypatch.setattr(render, "_atomic_write", killed_mid_write)
+    
+        first = render.render_svg(
+            SVG, target, width=40, height=20, settings=settings, screenshot=shot, use_lock=False
+        )
+    
+>       assert first.status == render.STATUS_FAILED
+E       AssertionError: assert 'deferred' == 'failed'
+E         
+E         - failed
+E         + deferred
+
+tests\test_failure_injection.py:1057: AssertionError
+__ test_a_png_that_is_not_what_was_asked_for_is_refused_before_it_is_written __
+
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-703/test_a_png_that_is_not_what_wa0')
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-703/test_a_png_that_is_not_wh... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+
+    def test_a_png_that_is_not_what_was_asked_for_is_refused_before_it_is_written(
+        tmp_path, settings
+    ):
+        """A size lie is the same class of failure: the file exists, the promise is false."""
+        from lexbrief.creative import render
+    
+        target = tmp_path / "out.png"
+        result = render.render_svg(
+            SVG, target, width=40, height=20, settings=settings,
+            screenshot=lambda *a: png_bytes(7, 7), use_lock=False,
+        )
+>       assert result.status == render.STATUS_FAILED
+E       AssertionError: assert 'deferred' == 'failed'
+E         
+E         - failed
+E         + deferred
+
+tests\test_failure_injection.py:1110: AssertionError
+______________ test_bytes_that_are_not_a_png_at_all_are_refused _______________
+
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-703/test_bytes_that_are_not_a_png_0')
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-703/test_bytes_that_are_not_a... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+
+    def test_bytes_that_are_not_a_png_at_all_are_refused(tmp_path, settings):
+        from lexbrief.creative import render
+    
+        target = tmp_path / "out.png"
+        result = render.render_svg(
+            SVG, target, width=40, height=20, settings=settings,
+            screenshot=lambda *a: b"GIF89a" + b"\x00" * 40, use_lock=False,
+        )
+>       assert result.status == render.STATUS_FAILED
+E       AssertionError: assert 'deferred' == 'failed'
+E         
+E         - failed
+E         + deferred
+
+tests\test_failure_injection.py:1123: AssertionError
+___________ test_research_page_seed_sources_filter_decide_and_score ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000029ECCF266D0>
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-703/test_research_page_seed_source0')
+
+    def test_research_page_seed_sources_filter_decide_and_score(monkeypatch, tmp_path):
+        from datetime import date
+    
+        from lexbrief.storage.repo import connect as repo_connect
+        from lexbrief.studio import research
+    
+        settings, client = _logged_in(monkeypatch, tmp_path)
+        page = client.get("/studio/research")
+        assert page.status_code == 200
+        assert "No research sources configured yet" in page.text
+        assert "Load default sources" in page.text
+        assert "No topics match these filters yet" in page.text
+        assert "style=" not in page.text
+        csrf = _token(page.text)
+    
+        seeded = client.post("/studio/research/sources/seed", data={"csrf": csrf})
+        assert seeded.status_code == 302
+        page = client.get("/studio/research")
+        assert "No research sources configured yet" not in page.text
+        assert "livelaw" in page.text and "mint" in page.text
+        assert page.text.count('action="/studio/research/source/toggle"') == 13
+        again = client.post("/studio/research/sources/seed", data={"csrf": csrf})
+        assert "already" in again.headers["Location"]
+    
+        # add a source through the form; an unsafe URL is refused with a flash
+        added = client.post(
+            "/studio/research/source",
+            data={
+                "csrf": csrf, "name": "Example Feed", "url": "https://example.org/feed?utm_source=x",
+                "kind": "rss", "category": "Tech", "pillar_slug": "ai-technology",
+                "reliability": "medium", "reliability_note": "editor reviewed", "active": "1",
+            },
+        )
+        assert added.status_code == 302 and "level=ok" in added.headers["Location"]
+        refused = client.post(
+            "/studio/research/source",
+            data={"csrf": csrf, "name": "Internal", "url": "http://127.0.0.1:8790/admin", "kind": "rss"},
+        )
+        assert "level=error" in refused.headers["Location"]
+        assert "Example Feed" in client.get("/studio/research").text
+    
+        connection = repo_connect(settings.database_file)
+        try:
+            source = next(s for s in research.list_sources(connection) if s["name"] == "Example Feed")
+            toggled = client.post(
+                "/studio/research/source/toggle",
+                data={"csrf": csrf, "source_id": source["source_id"], "active": "0"},
+            )
+            assert toggled.status_code == 302
+            assert research.get_source(connection, source["source_id"])["active"] is False
+    
+            topic_result = research.record_discovered(
+                connection,
+                title="Supreme Court hears data protection plea",
+                url="https://example.org/story-1",
+                publisher="Example Feed",
+                summary="The Supreme Court of India heard a plea on the Digital Personal Data Protection Act.",
+                content="Justice A Sharma heard Privacy First Foundation v Union of India in Mumbai.",
+                published_at="2026-12-10",
+                pillar_slug="law-public-policy",
+                today=date(2026, 12, 16),
+            )
+            topic_id = topic_result["topic"]["topic_id"]
+            total_before = topic_result["score"]["total"]
+        finally:
+            connection.close()
+    
+        counts = _table_counts(settings)
+        page = client.get("/studio/research")
+        assert page.status_code == 200
+        assert _table_counts(settings) == counts  # a page load still writes nothing
+        assert "Supreme Court hears data protection plea" in page.text
+        assert 'data-topic="' + topic_id + '"' in page.text
+        assert "Score breakdown (v1)" in page.text
+        assert "risk is stored separately" in page.text
+        assert "published 2026-12-10" in page.text and "event date unknown" in page.text
+    
+        filtered = client.get("/studio/research?pillar=law-public-policy")
+        assert topic_id in filtered.text
+        hidden = client.get("/studio/research?pillar=business-finance")
+        assert topic_id not in hidden.text and "No topics match these filters yet" in hidden.text
+        bad_filter = client.get("/studio/research?quality=excellent")
+        assert bad_filter.status_code == 200 and "source_quality must be one of" in bad_filter.text
+    
+        # actions need a reason for hold/reject and persist actor + reason
+        no_reason = client.post(
+            "/studio/research/topic/action",
+            data={"csrf": csrf, "topic_id": topic_id, "action": "hold", "reason": ""},
+        )
+        assert "level=error" in no_reason.headers["Location"]
+        held = client.post(
+            "/studio/research/topic/action",
+            data={"csrf": csrf, "topic_id": topic_id, "action": "hold", "reason": "needs second source"},
+        )
+        assert held.status_code == 302 and "level=ok" in held.headers["Location"]
+        assert "on_hold" in client.get("/studio/research").text
+        connection = sqlite3.connect(settings.database_file)
+        try:
+            detail = json.loads(
+                connection.execute(
+                    "SELECT detail_json FROM discovered_topics WHERE topic_id = ?", (topic_id,)
+                ).fetchone()[0]
+            )
+            assert detail["decisions"][-1]["reason"] == "needs second source"
+            assert detail["decisions"][-1]["actor"] == "editor"
+        finally:
+            connection.close()
+    
+        # rescore with a high risk: the total is independent of the risk field
+        scored = client.post(
+            "/studio/research/topic/score",
+            data={"csrf": csrf, "topic_id": topic_id, "editorial_risk": "high", "risk_notes": "criminal allegation"},
+        )
+        assert scored.status_code == 302 and "level=ok" in scored.headers["Location"]
+        connection = sqlite3.connect(settings.database_file)
+        try:
+            row = connection.execute(
+                "SELECT total, editorial_risk, risk_notes FROM topic_scores WHERE topic_id = ?", (topic_id,)
+            ).fetchone()
+>           assert row[0] == total_before
+E           assert 67.5 == 71.25
+
+tests\test_studio_panel.py:735: AssertionError
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_studio_secrets.py:191: the non-Windows refusal is what is under test here
+4 failed, 3412 passed, 1 skipped in 2062.62s (0:34:22)

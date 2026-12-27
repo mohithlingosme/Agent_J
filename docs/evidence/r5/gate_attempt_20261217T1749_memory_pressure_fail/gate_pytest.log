@@ -1,0 +1,383 @@
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+...FFFFFF...FF..F..FF................................................... [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+...........F.FF......................................................... [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+..........................s............................................. [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..................................................................       [100%]
+================================== FAILURES ===================================
+__________________ test_the_plan_reports_the_selection_state __________________
+
+conn = <sqlite3.Connection object at 0x0000023F2ADA45E0>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_the_plan_reports_t.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_the_plan_reports_the_sele0/logs'), min_free_ram_mb=900)
+
+    def test_the_plan_reports_the_selection_state(conn, settings):
+        seed(conn)
+        made = studio.make_cards(
+            conn, item_id="itm_c", template_names=["square"], settings=settings, apply=True,
+            screenshot=browser_seam(),
+        )
+        plan = studio.plan_cards(conn, item_id="itm_c", template_names=["square"], settings=settings)
+>       assert plan["cards"][0]["status"] == "already_rendered"
+E       AssertionError: assert 'ready' == 'already_rendered'
+E         
+E         - already_rendered
+E         + ready
+
+tests\test_creative_studio.py:393: AssertionError
+____________ test_making_cards_writes_files_and_registers_each_one ____________
+
+conn = <sqlite3.Connection object at 0x0000023F2ADA44F0>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_making_cards_write.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_making_cards_writes_files0/logs'), min_free_ram_mb=900)
+
+    def test_making_cards_writes_files_and_registers_each_one(conn, settings):
+        seed(conn)
+        seam = browser_seam()
+        out = studio.make_cards(conn, item_id="itm_c", settings=settings, apply=True, screenshot=seam)
+>       assert out["applied"] is True and out["ready"] == 3 and out["failed"] == 0
+E       assert (True is True and 0 == 3)
+
+tests\test_creative_studio.py:406: AssertionError
+_______ test_a_failed_render_is_filed_as_a_failure_and_not_as_a_picture _______
+
+conn = <sqlite3.Connection object at 0x0000023F26981C60>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_failed_render_is.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_failed_render_is_filed_0/logs'), min_free_ram_mb=900)
+
+    def test_a_failed_render_is_filed_as_a_failure_and_not_as_a_picture(conn, settings):
+        """�28: the failure is on the record, and no card is chosen that does not exist."""
+        seed(conn)
+        out = studio.make_cards(
+            conn,
+            item_id="itm_c",
+            template_names=["square"],
+            settings=settings,
+            apply=True,
+            screenshot=browser_seam(error=RuntimeError("GPU process crashed")),
+        )
+        card = out["cards"][0]
+>       assert out["failed"] == 1 and card["status"] == "failed"
+E       assert (0 == 1)
+
+tests\test_creative_studio.py:434: AssertionError
+______ test_a_renderer_that_returns_a_jpeg_is_not_kept_under_a_png_name _______
+
+conn = <sqlite3.Connection object at 0x0000023F2ADA44F0>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_renderer_that_re.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_renderer_that_returns_a0/logs'), min_free_ram_mb=900)
+
+    def test_a_renderer_that_returns_a_jpeg_is_not_kept_under_a_png_name(conn, settings):
+        seed(conn)
+        out = studio.make_cards(
+            conn,
+            item_id="itm_c",
+            template_names=["square"],
+            settings=settings,
+            apply=True,
+            screenshot=browser_seam(payload_for=lambda w, h: b"\xff\xd8\xff\xe0jpeg-not-a-png"),
+        )
+>       assert out["cards"][0]["status"] == "failed"
+E       AssertionError: assert 'deferred' == 'failed'
+E         
+E         - failed
+E         + deferred
+
+tests\test_creative_studio.py:451: AssertionError
+_____ test_making_cards_twice_updates_the_same_rows_and_keeps_the_choice ______
+
+conn = <sqlite3.Connection object at 0x0000023F2ADA5030>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_making_cards_twice.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_making_cards_twice_update0/logs'), min_free_ram_mb=900)
+
+    def test_making_cards_twice_updates_the_same_rows_and_keeps_the_choice(conn, settings):
+        seed(conn)
+        studio.make_cards(conn, item_id="itm_c", settings=settings, apply=True, screenshot=browser_seam())
+        before = {row["asset_id"]: row for row in library.list_assets(conn, item_id="itm_c")}
+        picked = sorted(before)[0]
+>       library.select_asset(conn, picked, now=NOW, reason="owner prefers this one")
+
+tests\test_creative_studio.py:461: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x0000023F2ADA5030>
+asset_id = 'ast_25aece57237ae4a6'
+
+    def select_asset(
+        conn: sqlite3.Connection, asset_id: str, *, now: str = "", reason: str = ""
+    ) -> dict[str, Any]:
+        """Make one asset *the* one for its (item, role), and say what it replaced.
+    
+        Refuses a row that is not ``ready`` or whose file has disappeared: a selection is the thing a
+        pack or an export reads, so choosing a broken asset would put a broken promise on the site.
+        """
+        asset = require_asset(conn, asset_id)
+        if asset["status"] != STATUS_READY:
+            reason = _text(asset["error"], 300) or "no reason recorded"
+>           raise LibraryError(
+                f"{asset_id} is {asset['status']}, not ready: {reason}."
+                " Fix the asset or choose another one."
+            )
+E           lexbrief.creative.library.LibraryError: ast_25aece57237ae4a6 is deferred, not ready: 337 MB free, below the 900 MB floor set for a browser launch. Nothing was started and no file was written; re-run when memory is freer.. Fix the asset or choose another one.
+
+lexbrief\creative\library.py:670: LibraryError
+____________ test_a_new_card_never_steals_a_slot_the_owner_filled _____________
+
+conn = <sqlite3.Connection object at 0x0000023F275B4A90>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_new_card_never_s.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_new_card_never_steals_a0/logs'), min_free_ram_mb=900)
+
+    def test_a_new_card_never_steals_a_slot_the_owner_filled(conn, settings):
+        seed(conn)
+        studio.make_cards(
+            conn, item_id="itm_c", template_names=["square"], settings=settings, apply=True,
+            screenshot=browser_seam(),
+        )
+>       first = library.selected_for(conn, "itm_c", "square")["asset_id"]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests\test_creative_studio.py:484: TypeError
+_______ test_pack_images_copy_the_cards_so_the_folder_is_self_contained _______
+
+conn = <sqlite3.Connection object at 0x0000023F275B5210>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_pack_images_copy_t.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_pack_images_copy_the_card0/logs'), min_free_ram_mb=900)
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_pack_images_copy_the_card0')
+
+    def test_pack_images_copy_the_cards_so_the_folder_is_self_contained(conn, settings, tmp_path):
+        seed(conn, context={"numbers": ["The award was 4.2 crore"], "quotes": [{"text": "we waited", "speaker": "Menon"}]})
+        out_dir = tmp_path / "pack"
+        out = studio.pack_images(
+            conn, item_id="itm_c", out_dir=out_dir, count=5, settings=settings,
+            screenshot=browser_seam(),
+        )
+>       assert [image["name"] for image in out["images"]] == [
+            "01.png", "02.png", "03.png", "04.png", "05.png"
+        ]
+E       AssertionError: assert [] == ['01.png', '0...ng', '05.png']
+E         
+E         Right contains 5 more items, first extra item: '01.png'
+E         Use -v to get more diff
+
+tests\test_creative_studio.py:549: AssertionError
+______________ test_the_pack_count_is_a_ceiling_and_not_a_target ______________
+
+conn = <sqlite3.Connection object at 0x0000023F275B65C0>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_the_pack_count_is_.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_the_pack_count_is_a_ceili0/logs'), min_free_ram_mb=900)
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_the_pack_count_is_a_ceili0')
+
+    def test_the_pack_count_is_a_ceiling_and_not_a_target(conn, settings, tmp_path):
+        """Four tiles were always offered; a piece with two drawable cards gets two, not four."""
+        seed(conn, context={"numbers": ["Exports rose 4.2 per cent"], "quotes": []})
+        out = studio.pack_images(
+            conn, item_id="itm_c", out_dir=tmp_path / "p2", count=2, settings=settings,
+            screenshot=browser_seam(),
+        )
+>       assert len(out["images"]) == 2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+tests\test_creative_studio.py:574: AssertionError
+____________ test_an_adopted_photo_the_owner_chose_leads_the_pack _____________
+
+conn = <sqlite3.Connection object at 0x0000023F275B56C0>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_an_adopted_photo_t.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_an_adopted_photo_the_owne0/logs'), min_free_ram_mb=900)
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_an_adopted_photo_the_owne0')
+
+    def test_an_adopted_photo_the_owner_chose_leads_the_pack(conn, settings, tmp_path):
+        """�15's manual route has to end somewhere: a chosen file outranks a card the engine draws."""
+        seed(conn)
+        asset_id = adopt(conn, settings)
+        library.select_asset(conn, asset_id, reason="the photograph the owner took")
+        out = studio.pack_images(
+            conn, item_id="itm_c", out_dir=tmp_path / "pack", count=4, settings=settings,
+            screenshot=browser_seam(),
+        )
+        lead = out["images"][0]
+        assert lead["asset_id"] == asset_id and lead["name"] == "01.png"
+        assert (lead["width"], lead["height"]) == (1200, 800)
+        assert lead["source"] == "manual" and lead["template"] == "" and lead["expected"] == []
+        assert Path(lead["path"]).is_file() and Path(lead["path"]).parent == tmp_path / "pack"
+        # The square card is still drawn and still on the ledger, but the slot it belongs to is taken, so it
+        # is not shipped as a second picture for the same place.
+        assert sum(1 for image in out["images"] if image["asset_id"] == asset_id) == 1
+>       assert [image["template"] for image in out["images"]] == ["", "wide", "story", "quote"]
+E       AssertionError: assert [''] == ['', 'wide', 'story', 'quote']
+E         
+E         Right contains 3 more items, first extra item: 'wide'
+E         Use -v to get more diff
+
+tests\test_creative_studio.py:647: AssertionError
+____ test_a_selected_card_is_not_copied_twice_because_it_is_already_a_card ____
+
+conn = <sqlite3.Connection object at 0x0000023F275B5990>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_selected_card_is.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_selected_card_is_not_co0/logs'), min_free_ram_mb=900)
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_selected_card_is_not_co0')
+
+    def test_a_selected_card_is_not_copied_twice_because_it_is_already_a_card(conn, settings, tmp_path):
+        """``make_cards`` selects its own first ready card; that is not an owner's separate picture."""
+        seed(conn)
+        out = studio.pack_images(
+            conn, item_id="itm_c", out_dir=tmp_path / "cards", count=4, settings=settings,
+            screenshot=browser_seam(),
+        )
+        names = [image["name"] for image in out["images"]]
+>       assert names == ["01.png", "02.png", "03.png", "04.png"]
+E       AssertionError: assert [] == ['01.png', '0...ng', '04.png']
+E         
+E         Right contains 4 more items, first extra item: '01.png'
+E         Use -v to get more diff
+
+tests\test_creative_studio.py:702: AssertionError
+______ test_a_selected_file_that_is_not_a_picture_is_not_shipped_as_one _______
+
+conn = <sqlite3.Connection object at 0x0000023F275B5D50>
+settings = namespace(media_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_selected_file_th.../Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_selected_file_that_is_n0/logs'), min_free_ram_mb=900)
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_selected_file_that_is_n0')
+
+    def test_a_selected_file_that_is_not_a_picture_is_not_shipped_as_one(
+        conn, settings, tmp_path
+    ):
+        """A pack lists images. A row whose file is a clip has to be refused by name, not relabelled."""
+        seed(conn)
+        asset_id = adopt(conn, settings, role="thumbnail")
+        conn.execute("UPDATE media_assets SET kind = 'mp4' WHERE asset_id = ?", (asset_id,))
+        conn.commit()
+        library.select_asset(conn, asset_id)
+        out = studio.pack_images(
+            conn, item_id="itm_c", out_dir=tmp_path / "clip", count=4, settings=settings,
+            screenshot=browser_seam(),
+        )
+        assert asset_id not in {image["asset_id"] for image in out["images"]}
+        assert any("not a picture a pack can carry" in note for note in out["notes"])
+>       assert len(out["images"]) == 4 and all(image["template"] for image in out["images"])
+E       assert (0 == 4)
+E        +  where 0 = len([])
+
+tests\test_creative_studio.py:722: AssertionError
+______ test_a_kill_between_the_first_byte_and_the_rename_leaves_no_card _______
+
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_kill_between_the_f... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023F2719B190>
+
+    def test_a_kill_between_the_first_byte_and_the_rename_leaves_no_card(
+        settings, monkeypatch
+    ):
+        """Half a PNG must not become an asset, and the retry has to finish it.
+    
+        The real death is *inside* :func:`render._atomic_write` � the ``.part`` file is open, the
+        bytes are half-written, the rename never happens. Injecting the failure there is the only
+        way to test what the operating system actually leaves behind.
+        """
+        from lexbrief.creative import library, render
+    
+        target = library.media_root(settings) / "cards" / "card.png"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        scratch = target.with_name(target.name + ".part")
+        real_write = render._atomic_write
+        writes = {"n": 0}
+    
+        def killed_mid_write(path, payload):
+            writes["n"] += 1
+            if writes["n"] == 1:
+                Path(str(path) + ".part").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
+                raise OSError("process killed mid-write")
+            real_write(path, payload)
+    
+        def shot(*args):
+            return png_bytes(40, 20)
+    
+        monkeypatch.setattr(render, "_atomic_write", killed_mid_write)
+    
+        first = render.render_svg(
+            SVG, target, width=40, height=20, settings=settings, screenshot=shot, use_lock=False
+        )
+    
+>       assert first.status == render.STATUS_FAILED
+E       AssertionError: assert 'deferred' == 'failed'
+E         
+E         - failed
+E         + deferred
+
+tests\test_failure_injection.py:1050: AssertionError
+__ test_a_png_that_is_not_what_was_asked_for_is_refused_before_it_is_written __
+
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_png_that_is_not_what_wa0')
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_a_png_that_is_not_wh... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+
+    def test_a_png_that_is_not_what_was_asked_for_is_refused_before_it_is_written(
+        tmp_path, settings
+    ):
+        """A size lie is the same class of failure: the file exists, the promise is false."""
+        from lexbrief.creative import render
+    
+        target = tmp_path / "out.png"
+        result = render.render_svg(
+            SVG, target, width=40, height=20, settings=settings,
+            screenshot=lambda *a: png_bytes(7, 7), use_lock=False,
+        )
+>       assert result.status == render.STATUS_FAILED
+E       AssertionError: assert 'deferred' == 'failed'
+E         
+E         - failed
+E         + deferred
+
+tests\test_failure_injection.py:1103: AssertionError
+______________ test_bytes_that_are_not_a_png_at_all_are_refused _______________
+
+tmp_path = WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_bytes_that_are_not_a_png_0')
+settings = Settings(data_root=WindowsPath('C:/Users/mohit/AppData/Local/Temp/pytest-of-mohit/pytest-693/test_bytes_that_are_not_a... cloud_max_retries=2, cloud_max_retry_wait_seconds=30.0, secret_backend='local', cloud_secrets_dir='', offsite_root='')
+
+    def test_bytes_that_are_not_a_png_at_all_are_refused(tmp_path, settings):
+        from lexbrief.creative import render
+    
+        target = tmp_path / "out.png"
+        result = render.render_svg(
+            SVG, target, width=40, height=20, settings=settings,
+            screenshot=lambda *a: b"GIF89a" + b"\x00" * 40, use_lock=False,
+        )
+>       assert result.status == render.STATUS_FAILED
+E       AssertionError: assert 'deferred' == 'failed'
+E         
+E         - failed
+E         + deferred
+
+tests\test_failure_injection.py:1116: AssertionError
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_studio_secrets.py:191: the non-Windows refusal is what is under test here
+14 failed, 3363 passed, 1 skipped in 2547.00s (0:42:27)

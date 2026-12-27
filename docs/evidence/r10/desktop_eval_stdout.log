@@ -1,0 +1,15 @@
+[r10-eval] Native desktop control centre: navigation, control room, actions,
+            view states, architecture separation and offscreen Qt Widgets
+  action_audit_accuracy            1.0000 (floor 1.0) ok
+  architecture_accuracy            1.0000 (floor 1.0) ok
+  control_room_accuracy            1.0000 (floor 1.0) ok
+  navigation_accuracy              1.0000 (floor 1.0) ok
+  ui_accuracy                      1.0000 (floor 1.0) ok
+  view_state_accuracy              1.0000 (floor 1.0) ok
+  scenario navigation       8 checks ok
+  scenario control_room    24 checks ok
+  scenario actions         20 checks ok
+  scenario view            13 checks ok
+  scenario architecture     8 checks ok
+  scenario ui              13 checks ok
+  passed=True failed_metrics=[]

@@ -1,0 +1,66 @@
+{
+  "content_row_counts": {
+    "content_items": 62,
+    "content_versions": 68
+  },
+  "db_bytes": 51634176,
+  "migration_note": "Schema initialisation on connect applied v15 at the recorded applied_at, before this evidence run; v15 only adds eight new tables and nine indexes (no triggers) and alters no existing table or row. This file records read-only verification after the fact.",
+  "migrations_applied": [
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15"
+  ],
+  "mode": "read_only_uri",
+  "prior_backup": {
+    "bytes": 49463296,
+    "exists": true,
+    "file": "lexbrief-20261217T130254142092Z.db",
+    "note": "Nearest backup taken before the v15 applied_at (backup stamp 20261217T130254142092Z vs applied_at 2026-12-18T02:33:11+00:00); no backup was taken between that stamp and the automatic v15 migration.",
+    "quick_check": "ok"
+  },
+  "quick_check": "ok",
+  "recorded_at": "2026-12-18T03:29:43+00:00",
+  "schema_version": "15",
+  "v15_indexes_missing": [],
+  "v15_indexes_present": [
+    "idx_dns_change_requests_status",
+    "idx_dns_zone_backups_zone",
+    "idx_newsletter_events_subscriber",
+    "idx_newsletter_subscribers_status",
+    "idx_site_deploys_env",
+    "idx_site_page_revisions_page",
+    "idx_site_pages_status",
+    "idx_site_pages_type",
+    "idx_site_redirects_active"
+  ],
+  "v15_migration_applied_at": "2026-12-18T02:33:11+00:00",
+  "v15_row_counts": {
+    "dns_change_requests": 0,
+    "dns_zone_backups": 0,
+    "newsletter_events": 0,
+    "newsletter_subscribers": 0,
+    "site_deploys": 0,
+    "site_page_revisions": 0,
+    "site_pages": 0,
+    "site_redirects": 0
+  },
+  "v15_tables_missing": [],
+  "v15_tables_present": [
+    "dns_change_requests",
+    "dns_zone_backups",
+    "newsletter_events",
+    "newsletter_subscribers",
+    "site_deploys",
+    "site_page_revisions",
+    "site_pages",
+    "site_redirects"
+  ],
+  "v15_triggers_added": 0
+}

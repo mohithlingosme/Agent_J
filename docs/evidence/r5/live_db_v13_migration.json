@@ -1,0 +1,54 @@
+{
+  "content_row_counts": {
+    "content_items": 56,
+    "content_versions": 62
+  },
+  "migration_note": "Schema initialisation on connect applied v13 at the recorded applied_at, before this evidence run; v13 only adds five new tables and seven indexes and alters no existing table or row. This file records read-only verification after the fact.",
+  "migrations_applied": [
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13"
+  ],
+  "mode": "read_only_uri",
+  "prior_backup": {
+    "bytes": 49463296,
+    "exists": true,
+    "file": "lexbrief-20261217T130254142092Z.db",
+    "note": "Nearest backup taken before the v13 applied_at (backup stamp 2026-12-17T13:02:54Z vs applied_at 15:32:12Z); no backup was taken between 13:02 and the automatic v13 migration.",
+    "quick_check": "ok"
+  },
+  "quick_check": "ok",
+  "recorded_at": "2026-12-17T17:01:58+00:00",
+  "schema_version": "13",
+  "v13_indexes_missing": [],
+  "v13_indexes_present": [
+    "idx_editorial_adaptations_brief",
+    "idx_editorial_adaptations_item",
+    "idx_editorial_briefs_dossier",
+    "idx_expert_conflicts_dossier",
+    "idx_expert_profiles_active",
+    "idx_expert_reports_dossier",
+    "idx_expert_reports_profile"
+  ],
+  "v13_migration_applied_at": "2026-12-17T15:32:12+00:00",
+  "v13_row_counts": {
+    "editorial_adaptations": 0,
+    "editorial_briefs": 0,
+    "expert_conflicts": 0,
+    "expert_profiles": 0,
+    "expert_reports": 0
+  },
+  "v13_tables_missing": [],
+  "v13_tables_present": [
+    "editorial_adaptations",
+    "editorial_briefs",
+    "expert_conflicts",
+    "expert_profiles",
+    "expert_reports"
+  ]
+}

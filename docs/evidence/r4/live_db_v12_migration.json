@@ -1,0 +1,48 @@
+{
+  "migrations_applied": [
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12"
+  ],
+  "mode": "read_only_uri",
+  "pre_migration_backup": {
+    "bytes": 49463296,
+    "exists": true,
+    "file": "lexbrief-20261217T130254142092Z.db"
+  },
+  "quick_check": "ok",
+  "recorded_at": "2026-12-17T14:45:35+00:00",
+  "schema_version": "12",
+  "v12_indexes_missing": [],
+  "v12_indexes_present": [
+    "idx_judgment_extractions_instrument",
+    "idx_legal_alerts_instrument",
+    "idx_legal_alerts_watchlist",
+    "idx_legal_briefs_instrument",
+    "idx_legal_dates_instrument",
+    "idx_legal_instruments_type",
+    "idx_legal_lifecycle_instrument",
+    "idx_legal_provisions_version",
+    "idx_legal_versions_instrument",
+    "idx_precedent_treatments_instrument",
+    "idx_section_diffs_instrument"
+  ],
+  "v12_tables_missing": [],
+  "v12_tables_present": [
+    "judgment_extractions",
+    "legal_alerts",
+    "legal_briefs",
+    "legal_dates",
+    "legal_instrument_versions",
+    "legal_instruments",
+    "legal_lifecycle_events",
+    "legal_provisions",
+    "precedent_treatments",
+    "section_diffs",
+    "watchlists"
+  ]
+}

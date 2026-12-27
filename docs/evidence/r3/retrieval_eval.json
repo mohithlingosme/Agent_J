@@ -1,0 +1,320 @@
+{
+  "answer_policy": "Answer only from the evidence passages below. Cite every material claim with the passage_id it came from. If the passages do not support an answer, say plainly that the evidence is insufficient; do not fill the gap from memory.",
+  "cases": [
+    {
+      "abstain": false,
+      "expected_docs": [
+        "doc_3062497650b59881"
+      ],
+      "filters": {
+        "jurisdiction": null,
+        "min_tier": null,
+        "requested_date": null
+      },
+      "id": "statute_phrase",
+      "query": "procedure established by law",
+      "relevant_groups": 1,
+      "result_count": 1,
+      "returned_docs": [
+        "doc_3062497650b59881"
+      ],
+      "trace_id": "rtv_954652f3bf0d4efd"
+    },
+    {
+      "abstain": false,
+      "expected_docs": [
+        "doc_126cf5aa80f71e49",
+        "doc_3e1fdbe87a0717e6",
+        "doc_93fc2c80b5ab762b",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "filters": {
+        "jurisdiction": null,
+        "min_tier": null,
+        "requested_date": null
+      },
+      "id": "topic_all_sources",
+      "query": "informational privacy",
+      "relevant_groups": 4,
+      "result_count": 4,
+      "returned_docs": [
+        "doc_3e1fdbe87a0717e6",
+        "doc_93fc2c80b5ab762b",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "trace_id": "rtv_2c001c90dde1460b"
+    },
+    {
+      "abstain": false,
+      "expected_docs": [
+        "doc_3e1fdbe87a0717e6",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "filters": {
+        "jurisdiction": "IN",
+        "min_tier": null,
+        "requested_date": null
+      },
+      "id": "jurisdiction_filter",
+      "query": "informational privacy",
+      "relevant_groups": 3,
+      "result_count": 4,
+      "returned_docs": [
+        "doc_3062497650b59881",
+        "doc_3e1fdbe87a0717e6",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "trace_id": "rtv_dd15b9debe36453a"
+    },
+    {
+      "abstain": false,
+      "expected_docs": [
+        "doc_93fc2c80b5ab762b",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "filters": {
+        "jurisdiction": null,
+        "min_tier": "A",
+        "requested_date": null
+      },
+      "id": "tier_a_only",
+      "query": "informational privacy",
+      "relevant_groups": 2,
+      "result_count": 4,
+      "returned_docs": [
+        "doc_3062497650b59881",
+        "doc_93fc2c80b5ab762b",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "trace_id": "rtv_93512d8157774874"
+    },
+    {
+      "abstain": false,
+      "expected_docs": [
+        "doc_3e1fdbe87a0717e6",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "filters": {
+        "jurisdiction": "IN",
+        "min_tier": "B",
+        "requested_date": null
+      },
+      "id": "tier_b_and_jurisdiction",
+      "query": "informational privacy",
+      "relevant_groups": 3,
+      "result_count": 4,
+      "returned_docs": [
+        "doc_3062497650b59881",
+        "doc_3e1fdbe87a0717e6",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "trace_id": "rtv_5d586691d0aa46c6"
+    },
+    {
+      "abstain": false,
+      "expected_docs": [
+        "doc_3062497650b59881"
+      ],
+      "filters": {
+        "jurisdiction": null,
+        "min_tier": null,
+        "requested_date": "2024-06-01"
+      },
+      "id": "point_in_time_before_amendment",
+      "query": "communications",
+      "relevant_groups": 2,
+      "result_count": 2,
+      "returned_docs": [
+        "doc_3062497650b59881"
+      ],
+      "trace_id": "rtv_c3a38cf229fb4e65"
+    },
+    {
+      "abstain": false,
+      "expected_docs": [
+        "doc_3062497650b59881"
+      ],
+      "filters": {
+        "jurisdiction": null,
+        "min_tier": null,
+        "requested_date": "2026-06-01"
+      },
+      "id": "point_in_time_after_amendment",
+      "query": "communications",
+      "relevant_groups": 3,
+      "result_count": 3,
+      "returned_docs": [
+        "doc_3062497650b59881"
+      ],
+      "trace_id": "rtv_bd49d7bd7a494567"
+    },
+    {
+      "abstain": true,
+      "expected_docs": [],
+      "filters": {
+        "jurisdiction": null,
+        "min_tier": null,
+        "requested_date": "2024-06-01"
+      },
+      "id": "future_text_not_in_force",
+      "query": "fiduciaries",
+      "relevant_groups": 0,
+      "result_count": 0,
+      "returned_docs": [],
+      "trace_id": "rtv_1cd385f495cc4224"
+    },
+    {
+      "abstain": false,
+      "expected_docs": [
+        "doc_3062497650b59881"
+      ],
+      "filters": {
+        "jurisdiction": null,
+        "min_tier": null,
+        "requested_date": "2026-06-01"
+      },
+      "id": "amended_text_in_force",
+      "query": "fiduciaries",
+      "relevant_groups": 1,
+      "result_count": 1,
+      "returned_docs": [
+        "doc_3062497650b59881"
+      ],
+      "trace_id": "rtv_72dcbb12b2634453"
+    },
+    {
+      "abstain": false,
+      "expected_docs": [
+        "doc_3e1fdbe87a0717e6",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "filters": {
+        "jurisdiction": null,
+        "min_tier": null,
+        "requested_date": null
+      },
+      "id": "judgment_by_name",
+      "query": "Kaveri",
+      "relevant_groups": 4,
+      "result_count": 4,
+      "returned_docs": [
+        "doc_3e1fdbe87a0717e6",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "trace_id": "rtv_ba6d354c2dd74758"
+    },
+    {
+      "abstain": false,
+      "expected_docs": [
+        "doc_3e1fdbe87a0717e6",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "filters": {
+        "jurisdiction": null,
+        "min_tier": null,
+        "requested_date": null
+      },
+      "id": "proportionality",
+      "query": "proportionality",
+      "relevant_groups": 2,
+      "result_count": 2,
+      "returned_docs": [
+        "doc_3e1fdbe87a0717e6",
+        "doc_f1c4cc6e0d999f4e"
+      ],
+      "trace_id": "rtv_e3b0385940dd4ac6"
+    },
+    {
+      "abstain": true,
+      "expected_docs": [],
+      "filters": {
+        "jurisdiction": null,
+        "min_tier": null,
+        "requested_date": null
+      },
+      "id": "no_evidence",
+      "query": "quantum entanglement patent royalty",
+      "relevant_groups": 0,
+      "result_count": 0,
+      "returned_docs": [],
+      "trace_id": "rtv_694179817dcf43cf"
+    }
+  ],
+  "checks": {
+    "abstain_sets_policy": true,
+    "dedup_preserved_sources": true,
+    "statute_two_versions": true,
+    "trace_per_search": true,
+    "trace_roundtrip": true,
+    "unchanged_no_model_calls": true
+  },
+  "claim_validation": {
+    "checked": 4,
+    "supported": 1,
+    "unsupported": [
+      {
+        "claim": "Fabricated quote attributed to the top passage",
+        "reasons": [
+          "quote not found verbatim in passage psg_6ae27f186a61992f"
+        ]
+      },
+      {
+        "claim": "Claim with no passage reference",
+        "reasons": [
+          "no passage referenced"
+        ]
+      },
+      {
+        "claim": "Unknown passage id",
+        "reasons": [
+          "unknown passage psg_does_not_exist"
+        ]
+      }
+    ],
+    "unsupported_rate": 0.75
+  },
+  "corpus": {
+    "audit_document_events": 6,
+    "documents": 5,
+    "fetcher_calls": 8,
+    "model_calls": 0,
+    "passages": 25,
+    "sources": 19,
+    "traces": 13,
+    "unchanged_events": 2,
+    "versions": 6
+  },
+  "evaluation": "retrieval_and_provenance",
+  "failed_metrics": [],
+  "generated_at": "2026-12-17T09:00:00+00:00",
+  "k": 4,
+  "metrics": {
+    "answer_coverage": 1.0,
+    "citation_exactness": 1.0,
+    "claim_validation_accuracy": 1.0,
+    "jurisdiction_correctness": 1.0,
+    "mrr": 1.0,
+    "ndcg_at_k": 1.0,
+    "no_source_abstain_rate": 1.0,
+    "precision_at_k": 0.9,
+    "recall_at_k": 0.975,
+    "temporal_correctness": 1.0,
+    "tier_compliance": 1.0
+  },
+  "model_calls": 0,
+  "network_calls": 0,
+  "passed": true,
+  "thresholds": {
+    "answer_coverage": 1.0,
+    "citation_exactness": 1.0,
+    "claim_validation_accuracy": 1.0,
+    "jurisdiction_correctness": 1.0,
+    "mrr": 0.95,
+    "ndcg_at_k": 0.95,
+    "no_source_abstain_rate": 1.0,
+    "precision_at_k": 0.85,
+    "recall_at_k": 0.95,
+    "temporal_correctness": 1.0,
+    "tier_compliance": 1.0
+  }
+}

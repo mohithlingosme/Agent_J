@@ -1,0 +1,166 @@
+{
+  "audit_rows_after": 0,
+  "audit_rows_before": 0,
+  "database": "C:\\LexBrief\\data\\lexbrief.db",
+  "database_file_unchanged": true,
+  "database_mtime_after": 1797595272.0051827,
+  "database_mtime_before": 1797595272.0051827,
+  "destination_count": 17,
+  "destinations": {
+    "analytics": {
+      "error_sections": [],
+      "items": 0,
+      "sections": 5,
+      "state": "empty",
+      "state_label": "Empty",
+      "title": "Analytics and ML Studio"
+    },
+    "autopilot": {
+      "error_sections": [],
+      "items": 130,
+      "sections": 14,
+      "state": "warning",
+      "state_label": "Warning",
+      "title": "Autopilot Control Room"
+    },
+    "brand": {
+      "error_sections": [],
+      "items": 0,
+      "sections": 1,
+      "state": "empty",
+      "state_label": "Empty",
+      "title": "Brand Studio"
+    },
+    "calendar": {
+      "error_sections": [],
+      "items": 0,
+      "sections": 3,
+      "state": "empty",
+      "state_label": "Empty",
+      "title": "Publishing Calendar and Queue"
+    },
+    "editorial": {
+      "error_sections": [],
+      "items": 0,
+      "sections": 3,
+      "state": "empty",
+      "state_label": "Empty",
+      "title": "Editorial Studio"
+    },
+    "facebook": {
+      "error_sections": [],
+      "items": 1,
+      "sections": 4,
+      "state": "ok",
+      "state_label": "OK",
+      "title": "Facebook Studio"
+    },
+    "instagram": {
+      "error_sections": [],
+      "items": 1,
+      "sections": 4,
+      "state": "ok",
+      "state_label": "OK",
+      "title": "Instagram Studio"
+    },
+    "knowledge": {
+      "error_sections": [],
+      "items": 10,
+      "sections": 2,
+      "state": "ok",
+      "state_label": "OK",
+      "title": "Expert Knowledge / RAG"
+    },
+    "legal": {
+      "error_sections": [],
+      "items": 0,
+      "sections": 3,
+      "state": "empty",
+      "state_label": "Empty",
+      "title": "Legal Intelligence"
+    },
+    "linkedin": {
+      "error_sections": [],
+      "items": 1,
+      "sections": 4,
+      "state": "ok",
+      "state_label": "OK",
+      "title": "LinkedIn Studio"
+    },
+    "news": {
+      "error_sections": [],
+      "items": 0,
+      "sections": 2,
+      "state": "empty",
+      "state_label": "Empty",
+      "title": "News and Trend Intelligence"
+    },
+    "research": {
+      "error_sections": [],
+      "items": 1031,
+      "sections": 2,
+      "state": "ok",
+      "state_label": "OK",
+      "title": "Research and Evidence"
+    },
+    "seo": {
+      "error_sections": [],
+      "items": 70,
+      "sections": 2,
+      "state": "ok",
+      "state_label": "OK",
+      "title": "SEO and Search Console"
+    },
+    "system": {
+      "error_sections": [],
+      "items": 37,
+      "sections": 7,
+      "state": "warning",
+      "state_label": "Warning",
+      "title": "API, Cost, Security and System Health"
+    },
+    "website": {
+      "error_sections": [],
+      "items": 0,
+      "sections": 2,
+      "state": "empty",
+      "state_label": "Empty",
+      "title": "Website Management"
+    },
+    "xthreads": {
+      "error_sections": [],
+      "items": 2,
+      "sections": 4,
+      "state": "ok",
+      "state_label": "OK",
+      "title": "X and Threads Studio"
+    },
+    "youtube": {
+      "error_sections": [],
+      "items": 1,
+      "sections": 5,
+      "state": "ok",
+      "state_label": "OK",
+      "title": "YouTube and Video Studio"
+    }
+  },
+  "error_section_total": 0,
+  "generated_at": "2026-12-18T14:10:22+00:00",
+  "journal_mode": "wal",
+  "model_calls": 0,
+  "network_calls": 0,
+  "opened_mode": "ro (URI mode=ro, PRAGMA query_only=ON)",
+  "quick_check": "ok",
+  "schema_version": 17,
+  "table_counts_read": {
+    "audit_logs": 0,
+    "jobs": 64,
+    "legal_alerts": 0,
+    "legal_instruments": 0,
+    "publication_records": 0,
+    "workflow_runs": 0
+  },
+  "total_changes_after_reads": 0,
+  "total_changes_before_reads": 0,
+  "writes_performed": 0
+}

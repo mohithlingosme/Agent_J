@@ -1,0 +1,135 @@
+{
+  "check_details": [],
+  "checks": {
+    "cms.archive_requires_owner_and_confirmation_and_restore_returns_a_draft": true,
+    "cms.article_draft_created_with_revision_and_sources": true,
+    "cms.canonical_paths_follow_the_page_type": true,
+    "cms.duplicate_identity_and_unsafe_slug_are_refused": true,
+    "cms.editing_a_published_page_drafts_revision_two_while_revision_one_stays_live": true,
+    "cms.editor_submits_and_premature_or_non_owner_approval_is_refused": true,
+    "cms.featured_media_requires_alt_text_before_approval": true,
+    "cms.owner_approval_then_publication_records_revisions_and_dates": true,
+    "cms.second_revision_republished_after_reapproval_keeps_first_published_date": true,
+    "cms.unpublish_takes_the_page_off_the_site_and_republish_restores_it": true,
+    "deploy.a_build_is_recorded_once_with_its_manifest_digest": true,
+    "deploy.a_failing_verifier_marks_the_release_failed_and_it_cannot_be_a_rollback_target": true,
+    "deploy.a_newer_production_release_supersedes_the_previous_verified_one": true,
+    "deploy.a_second_staging_release_with_changed_content_is_verified": true,
+    "deploy.approved_production_release_is_published_and_verified": true,
+    "deploy.production_publication_is_blocked_without_owner_approval_reference": true,
+    "deploy.production_rollback_needs_approval_and_restores_the_older_release": true,
+    "deploy.rollback_republishes_the_earlier_build_and_records_restored_from": true,
+    "deploy.staging_release_publishes_verifies_and_records_the_audit_result": true,
+    "deploy.with_no_publisher_nothing_is_sent_and_the_release_stays_staged": true,
+    "dns.a_dns_change_starts_blocked_and_reports_its_blockers": true,
+    "dns.a_zone_backup_is_content_addressed_and_idempotent": true,
+    "dns.approval_without_backup_and_invalid_requests_are_refused": true,
+    "dns.dns_gate_actions_are_audited": true,
+    "dns.mail_record_changes_are_flagged_and_only_applied_after_approval": true,
+    "dns.owner_approval_with_a_recorded_backup_unblocks_the_change": true,
+    "newsletter.counts_and_audit_trail_cover_the_whole_lifecycle": true,
+    "newsletter.deleting_a_subscriber_keeps_a_tombstone_and_scrubs_the_email": true,
+    "newsletter.double_opt_in_confirms_and_issues_a_separate_unsubscribe_token": true,
+    "newsletter.subscription_starts_pending_and_stores_only_a_token_hash": true,
+    "newsletter.unsubscribe_by_token_stops_delivery_and_is_idempotent_by_email": true,
+    "newsletter.wrong_used_and_repeat_confirmation_are_refused_without_duplication": true,
+    "pages.production_build_emits_every_page_and_generated_file": true,
+    "pages.production_robots_allows_crawling_and_names_the_sitemap": true,
+    "pages.production_site_audit_passes_every_check": true,
+    "pages.required_page_set_is_created_and_published": true,
+    "pages.sitemap_lists_every_route_once_as_an_absolute_url": true,
+    "revisions.earlier_revisions_are_kept_unchanged_with_editor_and_change_note": true,
+    "revisions.published_revision_keeps_serving_while_an_edit_is_drafted": true,
+    "revisions.revision_numbers_are_monotonic_and_autosaves_are_flagged": true,
+    "revisions.workflow_actions_are_written_to_the_audit_log": true,
+    "seo.article_page_carries_sources_author_dates_correction_and_article_jsonld": true,
+    "seo.deactivated_redirects_stop_resolving_but_stay_in_the_record": true,
+    "seo.feed_lists_published_articles_with_absolute_links": true,
+    "seo.internal_link_suggestions_rank_live_pages_by_word_overlap": true,
+    "seo.preview_build_is_noindex_and_disallowed_from_crawling": true,
+    "seo.production_build_with_article_and_redirect_audits_clean": true,
+    "seo.redirects_are_added_resolved_and_unsafe_sources_refused": true,
+    "seo.site_audit_detects_missing_meta_broken_links_and_sitemap_gaps": true,
+    "seo.tag_and_category_landing_pages_list_their_articles": true
+  },
+  "corpus": {
+    "dns_change_requests": 2,
+    "dns_zone_backups": 1,
+    "newsletter_events": 7,
+    "newsletter_subscribers": 2,
+    "site_deploys": 7,
+    "site_page_revisions": 26,
+    "site_pages": 19,
+    "site_redirects": 2
+  },
+  "db_quick_check": "ok",
+  "evaluation": "website_cms",
+  "failed_checks": [],
+  "failed_metrics": [],
+  "generated_at": "2026-12-18T02:30:00+00:00",
+  "metrics": {
+    "cms_lifecycle_accuracy": 1.0,
+    "deploy_rollback_accuracy": 1.0,
+    "dns_gate_accuracy": 1.0,
+    "newsletter_lifecycle_accuracy": 1.0,
+    "public_page_set_accuracy": 1.0,
+    "revision_history_accuracy": 1.0,
+    "seo_audit_accuracy": 1.0
+  },
+  "model_calls": 0,
+  "network_calls": 0,
+  "passed": true,
+  "scenarios": [
+    {
+      "checks": 5,
+      "failed_checks": [],
+      "id": "pages",
+      "passed": true
+    },
+    {
+      "checks": 10,
+      "failed_checks": [],
+      "id": "cms",
+      "passed": true
+    },
+    {
+      "checks": 4,
+      "failed_checks": [],
+      "id": "revisions",
+      "passed": true
+    },
+    {
+      "checks": 9,
+      "failed_checks": [],
+      "id": "seo",
+      "passed": true
+    },
+    {
+      "checks": 6,
+      "failed_checks": [],
+      "id": "newsletter",
+      "passed": true
+    },
+    {
+      "checks": 10,
+      "failed_checks": [],
+      "id": "deploy",
+      "passed": true
+    },
+    {
+      "checks": 6,
+      "failed_checks": [],
+      "id": "dns",
+      "passed": true
+    }
+  ],
+  "thresholds": {
+    "cms_lifecycle_accuracy": 1.0,
+    "deploy_rollback_accuracy": 1.0,
+    "dns_gate_accuracy": 1.0,
+    "newsletter_lifecycle_accuracy": 1.0,
+    "public_page_set_accuracy": 1.0,
+    "revision_history_accuracy": 1.0,
+    "seo_audit_accuracy": 1.0
+  }
+}

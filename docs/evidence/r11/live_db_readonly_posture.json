@@ -1,0 +1,102 @@
+{
+  "by_id": {
+    "audit_chain": "ok",
+    "backup_and_drill": "ok",
+    "connectors_live_verified": "warning",
+    "db_integrity": "ok",
+    "deploy_mode": "ok",
+    "offsite_backup": "warning",
+    "panel_auth": "ok",
+    "policy_flags_locked": "ok",
+    "publish_controls": "ok",
+    "schema_version": "ok",
+    "secrets": "ok",
+    "single_tenant": "ok"
+  },
+  "checked_at": "2026-12-18T16:52:55+00:00",
+  "checks": [
+    {
+      "detail": "11 spending flags false, flags_editable=False, AI_BUDGET_INR=1000.0",
+      "id": "policy_flags_locked",
+      "state": "ok",
+      "title": "Spending flags are locked false"
+    },
+    {
+      "detail": "master pause is off; nothing is sent without the owner; held platforms: website",
+      "id": "publish_controls",
+      "state": "ok",
+      "title": "Publish controls state is readable"
+    },
+    {
+      "detail": "local backend; 0 registered, 0 active, 0 unresolved",
+      "id": "secrets",
+      "state": "ok",
+      "title": "Secret references resolve (names only)"
+    },
+    {
+      "detail": "admin Mohith configured; TOTP on",
+      "id": "panel_auth",
+      "state": "ok",
+      "title": "Panel credentials are usable"
+    },
+    {
+      "detail": "audit chain verified over 0 entry(ies)",
+      "id": "audit_chain",
+      "state": "ok",
+      "title": "Audit hash chain verifies"
+    },
+    {
+      "detail": "114 table(s), none tenant-scoped; single-tenant by design, so another tenant's records are unreachable; multi-tenant requires an ADR and owner gate",
+      "id": "single_tenant",
+      "state": "ok",
+      "title": "No tenant-scoped columns exist"
+    },
+    {
+      "detail": "no channel connector is live-verified; publishing stays manual/ready-package",
+      "id": "connectors_live_verified",
+      "state": "warning",
+      "title": "Channel connectors verified live"
+    },
+    {
+      "detail": "no off-disk copy target is configured",
+      "id": "offsite_backup",
+      "state": "warning",
+      "title": "Off-disk copy is configured and successful"
+    },
+    {
+      "detail": "newest backup lexbrief-20261218T095252535158Z.db; last drill ok (2026-12-12T13:12:25+00:00)",
+      "id": "backup_and_drill",
+      "state": "ok",
+      "title": "Backup exists and last drill succeeded"
+    },
+    {
+      "detail": "PRAGMA quick_check: ok",
+      "id": "db_integrity",
+      "state": "ok",
+      "title": "Database integrity check passes"
+    },
+    {
+      "detail": "schema_version 17",
+      "id": "schema_version",
+      "state": "ok",
+      "title": "Schema version is recorded"
+    },
+    {
+      "detail": "deploy_mode none",
+      "id": "deploy_mode",
+      "state": "ok",
+      "title": "Deploy mode is reported"
+    }
+  ],
+  "counts": {
+    "fail": 0,
+    "ok": 10,
+    "warning": 2
+  },
+  "kind": "security_posture",
+  "model_calls": 0,
+  "network_calls": 0,
+  "note": "read-only: opens no socket, writes nothing, returns no secret value",
+  "secret_values_included": false,
+  "state": "warning"
+}

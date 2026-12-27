@@ -1,0 +1,110 @@
+{
+  "check_details": [],
+  "checks": {
+    "contract.mock_connectors_implement_every_contract_method": true,
+    "contract.prepare_and_validate_payload_follow_the_channel_limits": true,
+    "contract.publish_outcomes_and_status_lookup_drive_reconciliation": true,
+    "contract.unsupported_capabilities_return_an_explicit_unsupported_status_never_a_fake_success": true,
+    "matrix.capability_and_permission_matrix_lists_all_seven_channels_from_the_catalog": true,
+    "matrix.connected_needs_an_active_secret_full_official_scopes_and_a_working_probe": true,
+    "matrix.missing_scopes_unofficial_scopes_and_unknown_credentials_are_refused": true,
+    "matrix.registration_without_credentials_is_never_connected": true,
+    "outcomes.a_lost_timeout_is_recorded_failed_without_a_retry": true,
+    "outcomes.a_rejected_publish_is_failed_with_the_platform_reason_and_no_retry_attempt": true,
+    "outcomes.a_timed_out_send_is_reconciled_by_the_status_lookup_without_a_second_send": true,
+    "outcomes.accepted_publish_through_the_connector_is_recorded_with_external_id_and_url": true,
+    "preserve.connector_layer_makes_no_network_or_scraping_call": true,
+    "preserve.existing_instagram_and_youtube_adapters_are_preserved_and_connected_to_the_catalog": true,
+    "preserve.studio_defaults_are_unchanged_no_real_platform_adapter_is_installed_by_default": true,
+    "preserve.the_legacy_studio_capability_evaluation_still_reports_real_platforms_unavailable": true,
+    "publisher.a_second_active_publisher_is_rejected_by_the_api_and_the_database": true,
+    "publisher.disabling_the_publisher_leaves_no_active_publisher_and_the_gate_refuses_dispatch": true,
+    "publisher.enabling_one_provider_makes_it_the_single_active_publisher": true,
+    "publisher.registering_two_providers_on_one_channel_stores_both_with_no_active_publisher": true,
+    "publisher.switching_the_publisher_disables_one_and_enables_the_other_in_an_audited_call": true,
+    "rate_limit.a_429_response_holds_the_connector_and_parks_the_publication_until_retry_after": true,
+    "rate_limit.a_scheduled_publication_is_moved_to_the_connector_retry_after_time_not_before": true,
+    "rate_limit.after_retry_after_the_gate_reopens_and_the_held_publication_publishes": true,
+    "rate_limit.the_dispatch_gate_refuses_any_resend_before_the_retry_after_time": true,
+    "revocation.a_401_response_revokes_the_active_connector_and_fails_the_publication": true,
+    "revocation.a_live_verification_requires_an_owner_approval_reference": true,
+    "revocation.the_dispatch_gate_refuses_a_revoked_connector_until_it_is_reconnected": true
+  },
+  "corpus": {
+    "audit_logs": 203,
+    "channel_connectors": 5,
+    "connector_health_checks": 14,
+    "publication_records": 9,
+    "social_accounts": 4
+  },
+  "db_quick_check": "ok",
+  "evaluation": "distribution_connectors",
+  "failed_checks": [],
+  "failed_metrics": [],
+  "generated_at": "2026-12-18T02:30:00+00:00",
+  "metrics": {
+    "capability_matrix_accuracy": 1.0,
+    "connector_contract_accuracy": 1.0,
+    "outcome_handling_accuracy": 1.0,
+    "preservation_accuracy": 1.0,
+    "rate_limit_accuracy": 1.0,
+    "revocation_accuracy": 1.0,
+    "single_publisher_accuracy": 1.0
+  },
+  "model_calls": 0,
+  "network_calls": 0,
+  "passed": true,
+  "scenarios": [
+    {
+      "checks": 4,
+      "failed_checks": [],
+      "id": "matrix",
+      "passed": true
+    },
+    {
+      "checks": 5,
+      "failed_checks": [],
+      "id": "publisher",
+      "passed": true
+    },
+    {
+      "checks": 4,
+      "failed_checks": [],
+      "id": "contract",
+      "passed": true
+    },
+    {
+      "checks": 4,
+      "failed_checks": [],
+      "id": "outcomes",
+      "passed": true
+    },
+    {
+      "checks": 4,
+      "failed_checks": [],
+      "id": "rate_limit",
+      "passed": true
+    },
+    {
+      "checks": 3,
+      "failed_checks": [],
+      "id": "revocation",
+      "passed": true
+    },
+    {
+      "checks": 4,
+      "failed_checks": [],
+      "id": "preserve",
+      "passed": true
+    }
+  ],
+  "thresholds": {
+    "capability_matrix_accuracy": 1.0,
+    "connector_contract_accuracy": 1.0,
+    "outcome_handling_accuracy": 1.0,
+    "preservation_accuracy": 1.0,
+    "rate_limit_accuracy": 1.0,
+    "revocation_accuracy": 1.0,
+    "single_publisher_accuracy": 1.0
+  }
+}

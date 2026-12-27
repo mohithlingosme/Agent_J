@@ -1,0 +1,203 @@
+{
+  "schema": "mohithbrief-release-gate-v1",
+  "mb": "MB9-05",
+  "generated_at": "2026-12-17T23:46:21+00:00",
+  "result": "fail",
+  "checks_passed": 7,
+  "checks_total": 9,
+  "duration_seconds": 2068.76,
+  "host": {
+    "platform": "Windows-10-10.0.22631-SP0",
+    "python": "3.11.9",
+    "cpu_count": 4,
+    "memory_before": {
+      "available": true,
+      "total_mb": 8073.1,
+      "available_mb": 3733.9,
+      "load_percent": 53
+    },
+    "memory_after": {
+      "available": true,
+      "total_mb": 8073.1,
+      "available_mb": 4170.6,
+      "load_percent": 48
+    }
+  },
+  "repo": {
+    "before": {
+      "head": "6ba7850 P1-01/P1-02 evidence: baseline tag and the clean-clone run",
+      "modified_or_deleted": 35,
+      "untracked": 113,
+      "dirty_entries": 148
+    },
+    "after": {
+      "head": "6ba7850 P1-01/P1-02 evidence: baseline tag and the clean-clone run",
+      "modified_or_deleted": 35,
+      "untracked": 113,
+      "dirty_entries": 148
+    }
+  },
+  "command": [
+    "C:\\LexBrief\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-o",
+    "addopts=",
+    "-q",
+    "-rs",
+    "--no-header"
+  ],
+  "exit_code": 1,
+  "collected": 3417,
+  "counts": {
+    "failed": 4,
+    "passed": 3412,
+    "skipped": 1
+  },
+  "summary_line": "4 failed, 3412 passed, 1 skipped in 2062.62s (0:34:22)",
+  "skipped": [
+    "SKIPPED [1] tests\\test_studio_secrets.py:191: the non-Windows refusal is what is under test here"
+  ],
+  "failed": [],
+  "critical_files": [
+    "tests/test_admin_auth.py",
+    "tests/test_admin_panel.py",
+    "tests/test_admin_studio.py",
+    "tests/test_budget.py",
+    "tests/test_evaluation.py",
+    "tests/test_migrations_v10.py",
+    "tests/test_migrations_v11.py",
+    "tests/test_migrations_v12.py",
+    "tests/test_migrations_v13.py",
+    "tests/test_migrations_v14.py",
+    "tests/test_migrations_v7.py",
+    "tests/test_migrations_v8.py",
+    "tests/test_migrations_v9.py",
+    "tests/test_orchestrator.py",
+    "tests/test_phase9_no_secrets_in_logs.py",
+    "tests/test_phase9_restore_drill.py",
+    "tests/test_policy.py",
+    "tests/test_r2_hosting_costs.py",
+    "tests/test_r2_observability.py",
+    "tests/test_r2_offsite.py",
+    "tests/test_r2_secret_backends.py",
+    "tests/test_r2_worker_and_leases.py",
+    "tests/test_r3_ingest.py",
+    "tests/test_r3_passages.py",
+    "tests/test_r3_retrieval.py",
+    "tests/test_r3_retrieval_eval.py",
+    "tests/test_r3_source_registry.py",
+    "tests/test_r3_terms.py",
+    "tests/test_r4_legal.py",
+    "tests/test_r4_legal_brief.py",
+    "tests/test_r4_legal_eval.py",
+    "tests/test_r4_watchlists.py",
+    "tests/test_r5_eic.py",
+    "tests/test_r5_expert_eval.py",
+    "tests/test_r5_experts.py",
+    "tests/test_r6_incidents.py",
+    "tests/test_r6_qc.py",
+    "tests/test_r6_qc_eval.py",
+    "tests/test_restore.py",
+    "tests/test_restore_cli.py",
+    "tests/test_secret_scan.py",
+    "tests/test_studio_agents.py",
+    "tests/test_studio_audit.py",
+    "tests/test_studio_brand.py",
+    "tests/test_studio_editorial.py",
+    "tests/test_studio_envsettings.py",
+    "tests/test_studio_goals.py",
+    "tests/test_studio_knowledge.py",
+    "tests/test_studio_media.py",
+    "tests/test_studio_netguard.py",
+    "tests/test_studio_newsroom.py",
+    "tests/test_studio_panel.py",
+    "tests/test_studio_phase7_ui.py",
+    "tests/test_studio_phase8_api.py",
+    "tests/test_studio_phase8_ui.py",
+    "tests/test_studio_publishing.py",
+    "tests/test_studio_research.py",
+    "tests/test_studio_schedules.py",
+    "tests/test_studio_scripts.py",
+    "tests/test_studio_secrets.py",
+    "tests/test_studio_workflow.py"
+  ],
+  "critical_skipped": [
+    "SKIPPED [1] tests\\test_studio_secrets.py:191: the non-Windows refusal is what is under test here"
+  ],
+  "critical_skipped_unexpected": [],
+  "critical_skip_allowlist": [
+    {
+      "file": "tests/test_studio_secrets.py",
+      "reason": "the non-Windows refusal is what is under test here",
+      "why": "the test asserts that the vault refuses on non-Windows; the Windows path (DPAPI read/write, rotation, revocation) runs and passes in the same file"
+    }
+  ],
+  "critical_failed": [],
+  "checks": [
+    {
+      "name": "the suite ran to completion (not timed out)",
+      "ok": true,
+      "detail": 2068.76
+    },
+    {
+      "name": "pytest exited 0",
+      "ok": false,
+      "detail": 1
+    },
+    {
+      "name": "no test failed or errored",
+      "ok": false,
+      "detail": {
+        "failed": 4,
+        "error": 0
+      }
+    },
+    {
+      "name": "the number of collected tests is greater than zero",
+      "ok": true,
+      "detail": 3417
+    },
+    {
+      "name": "every collected test is accounted for in the summary",
+      "ok": true,
+      "detail": {
+        "collected": 3417,
+        "accounted": 3417
+      }
+    },
+    {
+      "name": "no gate-critical test was skipped without a documented platform exception",
+      "ok": true,
+      "detail": {
+        "skipped": [
+          "SKIPPED [1] tests\\test_studio_secrets.py:191: the non-Windows refusal is what is under test here"
+        ],
+        "unexpected": [],
+        "allowlist": [
+          "tests/test_studio_secrets.py"
+        ]
+      }
+    },
+    {
+      "name": "no gate-critical test failed",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "the gate-critical file list was found",
+      "ok": true,
+      "detail": 61
+    },
+    {
+      "name": "the rollback path is documented in docs/RUNBOOK.md",
+      "ok": true,
+      "detail": {
+        "section_5_17": true,
+        "rollback_paragraph": true
+      }
+    }
+  ],
+  "pytest_log": "C:\\LexBrief\\docs\\evidence\\r6\\gate\\gate_pytest.log",
+  "pytest_log_bytes": 15040
+}
