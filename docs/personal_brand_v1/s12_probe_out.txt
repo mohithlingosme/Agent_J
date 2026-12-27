@@ -1,0 +1,180 @@
+PROBE lexbrief_s12_probe.py  READ-ONLY
+NOW 2026-12-22T01:48:46 +0530
+PYTHON 3.11.9
+REGISTER C:\LexBrief\docs\personal_brand_v1\SOURCE_RECONCILIATION_REGISTER.md
+
+== A. register identity ==
+BYTES 199266
+NEWLINES s.count(0a) 1651
+SPLITLINES 1651
+SHA256 b0272a45a65759e051783706935e4edd52b174ff274b2b2832463fcdec1f28d7
+SHA256_PREFIX16 b0272a45a65759e0
+MTIME 2026-12-21T14:36:57
+ENDSWITH_NEWLINE True
+LAST16_BYTES b' as **OI-38**.\n\n'
+CRLF_PAIRS 0
+HTML_COMMENT_PAIRS 4
+
+== B. sentinel occurrences and locators ==
+APPEND-HERE : literal_comment_occurrences 4  lines_containing [1415, 1417]  bare_string_occurrences 6
+POST-APPEND-MEASURE-HERE : literal_comment_occurrences 0  lines_containing []  bare_string_occurrences 1
+LAST_NONEMPTY_LINE 1650
+L1405| | `REGISTRY_BYTES` | 162,838 |
+L1406| | `SHA256_PREFIX` | `5144a84ae825c225` |
+L1407| | `REGISTRY_LINES` | 1,380 |
+L1408| | `MARKERS` | 1 |
+L1409| | `SENTINEL_LINE` | `[1380]` |
+L1410| | `MTIME` | 2026-12-21T01:40:55 |
+L1411| | `NOW` | 2026-12-21T06:09:07 |
+L1412| 
+L1413| **Line-count definition.** `REGISTRY_LINES` is produced by `splitlines()` on the decoded text, so it is 1,380; a file viewer showing a 1,381st line is counting the empty trailing line after the final newline. The earlier
+L1414| 
+L1415| **Marker definition.** `MARKERS` counts the literal string `<!-- APPEND-HERE -->`; the sentinel was required to sit alone on the last line, and `SENTINEL_LINE [1380]` plus `LAST '<!-- APPEND-HERE -->'` together establish
+L1416| 
+L1417| **Thirty-five confirming re-checks.** The same identity probe was re-run before every write attempt in this session. All thirty-five returned byte-identical results: 162,838 B, digest prefix `5144a84ae825c225`, 1,380 lin
+L1418| 
+L1419| **Encoding.** Under the Windows console codepage the `§` character renders as mojibake in probe output. That is a stdout rendering artefact. The file decodes cleanly as UTF-8 — the probes decode it and match on `§`-beari
+L1420| 
+L1421| ### 10.3 Structural boundaries
+L1422| 
+L1423| `=== SECTION_BOUNDARIES (H2) ===`, matched on `^## \d`:
+L1424| 
+
+== C. open-issue / conflict / retraction identifiers ==
+OI_DISTINCT 38  MAX 38  RANGE [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38]
+OI_OCCURRENCES 65
+STRING 'OI-38' OCCURRENCES 3
+STRING 'OI-39' OCCURRENCES 0
+STRING 'OI-40' OCCURRENCES 0
+STRING 'RT-03' OCCURRENCES 4
+STRING 'RT-04' OCCURRENCES 6
+STRING '## 11' OCCURRENCES 0
+STRING '### 11.' OCCURRENCES 0
+STRING '284' OCCURRENCES 30
+STRING '909' OCCURRENCES 2
+STRING '729' OCCURRENCES 2
+STRING 's12_' OCCURRENCES 0
+STRING '2026-12-22' OCCURRENCES 0
+
+== D. heading map ==
+H2_COUNT 11  H3_COUNT 69
+H2 L22| ## 0. Purpose and status
+H2 L55| ## 1. How to read this register
+H2 L107| ## 2. Source authority map (mandate §1 order, applied)
+H2 L149| ## 3. Source inventory (mandate §1.1)
+H2 L281| ## 4. Structural validation of the task registers (mandate §1.2 and §1.4)
+H2 L403| ## 5. Re-measurement of the historical baseline (mandate §7)
+H2 L520| ## 6. Conflict records (mandate §1.2)
+H2 L1001| ## 7. Superseded figures — dated re-measurement, 2026-12-20
+H2 L1181| ## 8. Retractions — claims this register made and withdraws
+H2 L1284| ## 9. Open items — what this register does not yet know
+H2 L1380| ## 10. Verification block — this register measured, not claimed
+
+H3 L57| ### 1.1 Evidence paths
+H3 L82| ### 1.2 Conflict-record anatomy
+H3 L98| ### 1.3 Markers
+H3 L122| ### 2.1 How the order was applied
+H3 L142| ### 2.2 What level 1 does not yet contain
+H3 L155| ### 3.1 `[PKG]` — the master final build package (authority level 2)
+H3 L181| ### 3.1.1 Two corrections to this section's first draft
+H3 L188| ### 3.1.2 The register ships under two base names
+H3 L199| ### 3.1.3 The ZIP and the attachment list
+H3 L213| ### 3.2 `[DL]` — loose copies, duplicates and unrelated assets
+H3 L233| ### 3.3 `[REPO]` — the governance set, and the `source_inputs\` question
+H3 L254| ### 3.4 `[AUDIT]` — the working evidence directory
+H3 L266| ### 3.5 Classification summary
+H3 L289| ### 4.1 Header row versus mandate §1.4
+H3 L295| ### 4.2 Row count, unique IDs and ID format
+H3 L318| ### 4.3 The in-repo legacy register — `TASK_TRACEABILITY_MATRIX.csv`
+H3 L328| ### 4.4 The prose companion — `TASK_TRACEABILITY_MATRIX.md`
+H3 L336| ### 4.5 Column censuses: phase, priority, baseline status, workstream, owner gate
+H3 L369| ### 4.6 The legacy crosswalk — the column is not what its name says
+H3 L377| ### 4.7 Dependency graph (package register) and cycles
+H3 L385| ### 4.8 Acceptance and deliverable fields — the §11.5 evidence-path inventory
+H3 L391| ### 4.9 Method notes carried forward
+H3 L409| ### 5.1 The schema-version mechanism is three things, not one
+H3 L434| ### 5.2 Database state
+H3 L442| ### 5.3 Row counts on the fresh copy
+H3 L462| ### 5.4 Three state ledgers, not one (17 / 7 / 9)
+H3 L472| ### 5.5 What the publication ledger actually holds
+H3 L478| ### 5.6 Test baseline
+H3 L495| ### 5.7 Environment, dependencies and posture
+H3 L503| ### 5.8 Proof that this re-measurement changed nothing (§7.2)
+H3 L516| ### 5.9 What §5 does not establish
+H3 L522| ### 6.1 How these IDs were allocated
+H3 L530| ### 6.2 Records already pinned by §1–§5
+H3 L652| ### 6.3 Records newly opened in this section
+H3 L968| ### 6.4 What §6 changes for P0
+H3 L987| ### 6.5 Records deliberately not opened (→ §8)
+H3 L1012| ### 7.1 How to read the tables in this section
+H3 L1026| ### 7.2 The register's own growth series
+H3 L1047| ### 7.3 The database — three objects, and one wrong path label
+H3 L1070| ### 7.4 `data/` — §5.8's non-mutation digest is window-specific
+H3 L1105| ### 7.5 `[AUDIT]` scratch inventory — superseding CR-36, twice
+H3 L1127| ### 7.6 Test baseline
+H3 L1141| ### 7.7 Package, archive and Downloads figures
+H3 L1160| ### 7.8 What this section deliberately does **not** re-measure
+H3 L1170| ### 7.9 What §7 does not supersede
+H3 L1193| ### 8.1 Retracted claims
+H3 L1221| ### 8.2 RT-05 in full — the copy-directory label
+H3 L1235| ### 8.3 §7.5 re-derived from the artefact
+H3 L1262| ### 8.4 Claims that were never printed
+H3 L1274| ### 8.5 What §8 does not change
+H3 L1280| ### 8.6 Why this section carries no self-measurement
+H3 L1292| ### 9.1 The three unmet §1.2 obligations, first
+H3 L1304| ### 9.2 Package sources not read in full
+H3 L1317| ### 9.3 Repository sources not read
+H3 L1334| ### 9.4 Claims carried UNVERIFIED
+H3 L1351| ### 9.5 Figures needing a definition or a fresh measurement before reuse
+H3 L1366| ### 9.6 Owner actions requested
+H3 L1372| ### 9.7 What this section does not claim
+H3 L1388| ### 10.1 The runs this section transcribes
+H3 L1399| ### 10.2 Register identity, as measured before this append
+H3 L1421| ### 10.3 Structural boundaries
+H3 L1440| ### 10.4 Pointers into §9, and §9 measured
+H3 L1489| ### 10.5 Pointers into §10, as a pre-append figure
+H3 L1513| ### 10.6 The P0 gate position, stated explicitly
+H3 L1521| ### 10.7 One anomaly, closed by re-measurement rather than by argument
+H3 L1527| ### 10.8 Environment snapshot, counted by the same run
+H3 L1544| ### 10.9 Task-register validation, per mandate §11.5
+H3 L1608| ### 10.10 Supersession and retraction checks
+H3 L1618| ### 10.11 Post-append re-measurement — observed
+
+== E. live data state (size and mtime only) ==
+lexbrief.db PRESENT bytes 61882368 mtime 2026-12-22T01:29:16
+lexbrief.db-wal PRESENT bytes 4124152 mtime 2026-12-22T01:29:16
+lexbrief.db-shm PRESENT bytes 32768 mtime 2026-12-22T01:22:53
+lexbrief.db-journal ABSENT
+BACKUP_ENTRIES 33
+BACKUP_NEWEST_5 ['manual-20261212T012315-before-evidence-schema.db', 'phase5-verify.db', 'pre-v6-20261215T213224.db', 'pre-v6-20261215T213224.db-shm', 'pre-v6-20261215T213224.db-wal']
+  pre-v6-20261215T213224.db bytes 41971712 mtime 2026-12-15T21:32:27
+  pre-v6-20261215T213224.db-shm bytes 32768 mtime 2026-12-15T21:32:27
+  pre-v6-20261215T213224.db-wal bytes 0 mtime 2026-12-15T21:32:27
+DISK_C total 255032553472 used 94085918720 free 160946634752 pct_used 37
+
+== F. git state (no optional locks, read-only) ==
+GIT_STATUS_RC 0  DIRTY_PATHS 185
+BY_XY {' M': 36, ' D': 1, '??': 148}
+HEAD ['6ba7850dbc2b5a599232371ecef7dd84b0b78f37 2026-12-13 23:42:54 +0530 P1-01/P1-02 evidence: baseline tag and the clean-clone run'] rc 0
+BRANCH ['main'] rc 0
+TRACKED_DIFF_FILES 37 INSERTIONS 4406 DELETIONS 252 rc 0
+LS_FILES_EOL_ROWS 364 rc 0
+EOL_LF_WOULD_BE_CRLF 43
+EOL_MIXED 2 ['i/lf    w/mixed attr/                 ', 'i/lf    w/mixed attr/                 ']
+EOL_SAMPLE ['i/lf    w/crlf  attr/                 \tCHANGELOG.md', 'i/lf    w/crlf  attr/                 \tTODO.md', 'i/lf    w/crlf  attr/                 \tdocs/benchmarks/bench_Latitude_20261212T171811Z.json', 'i/lf    w/crlf  attr/                 \tdocs/benchmarks/bench_Latitude_20261212T172638Z.json', 'i/lf    w/crlf  attr/                 \tdocs/benchmarks/boot_Latitude_20261212T170829Z_before_the_panel_fix.json', 'i/lf    w/crlf  attr/                 \tdocs/benchmarks/boot_Latitude_20261212T172001Z.json']
+
+== G. register directory inventory ==
+REGDIR_ENTRIES 13
+  .qoder-office-csv-locks DIR bytes 
+  AS_BUILT_BASELINE.md FILE bytes 29565
+  BASELINE_TEST_REPORT.md FILE bytes 14593
+  EXECUTIVE_STATUS_REPORT.md FILE bytes 16443
+  GAP_AND_RISK_REGISTER.md FILE bytes 25280
+  GOAL_DEPENDENCY_GRAPH.md FILE bytes 21994
+  OWNER_DECISIONS_REGISTER.md FILE bytes 40823
+  SOURCE_RECONCILIATION_REGISTER.md FILE bytes 199266
+  TASK_TRACEABILITY_MATRIX.csv FILE bytes 133052
+  TASK_TRACEABILITY_MATRIX.md FILE bytes 191846
+  V1_IMPLEMENTATION_ROADMAP.md FILE bytes 24074
+  s11_measure_err.txt FILE bytes 0
+  s11_measure_out.txt FILE bytes 4084

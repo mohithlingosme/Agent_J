@@ -1,0 +1,107 @@
+=== S11 MEASUREMENT RUN — SOURCE_RECONCILIATION_REGISTER.md SECTION 10.11 ===
+subject C:/LexBrief/docs/personal_brand_v1\SOURCE_RECONCILIATION_REGISTER.md
+instrument C:\Users\mohit\AppData\Local\Temp\lexbrief_s11_append.py
+python 3.11.9
+started 2026-12-21T14:36:56
+finished 2026-12-21T14:36:57
+command cd "C:/LexBrief/docs/personal_brand_v1" && PYTHONIOENCODING=utf-8 python "C:/Users/mohit/AppData/Local/Temp/lexbrief_s11_append.py" > "C:/Users/mohit/AppData/Local/Temp/lexbrief_s11_run_out.txt" 2> "C:/LexBrief/docs/personal_brand_v1\s11_measure_err.txt"
+
+=== CONVENTIONS ===
+Lines are newline characters (s.count('\n')); the split-field reading is reported alongside it.
+This file was written by the script through its own handle, open(path,'w',encoding='utf-8',newline='\n'),
+not by a shell redirect, because stdout redirection under the Windows legacy codepage is not reliably
+UTF-8 for the characters this register uses. The shell redirect of stdout goes to the scratch file named
+in the command line above; s11_measure_err.txt is the run's real stderr capture, empty for a clean run.
+Conventions per SOURCE_RECONCILIATION_REGISTER.md section 10.1: counts are never trimmed, only quotations;
+probes write to files rather than piping.
+The register cannot contain its own post-edit digest, so the after SHA-256 appears only in this file.
+
+=== BEFORE (register, measured in the writing process immediately before the byte-level replace) ===
+bytes 192583
+lines_newline_delimited 1620
+lines_split_fields 1621
+sha256 88142b09cf4a0abe53e83b8799abd814d9d7ff6aca2d2f92b8b02e4b5800c97d
+crlf_pairs 0
+lone_lf 1620
+html_comments 5
+append_here_occurrences 4
+h2_count 11
+h3_count 69
+trailing_char_is_newline True
+mtime 2026-12-21 14:36:57
+mtime_before_recorded_from_backup 2026-12-21 14:36:57
+placeholder_occurrences 1
+placeholder_bytes 33
+placeholder_is_ascii_only True
+placeholder_line_number 1620
+
+=== OI-38 PROBES (this run, before the write) ===
+exists s10_measure_out.txt False
+exists s10_measure_err.txt False
+exists p0_list_out.txt False
+exists p0_list_err.txt False
+walk_scope C:/LexBrief to depth 5, no exclusions, includes .venv and .git
+walk_directories_visited 680
+walk_files_examined 4576
+walk_name_matches_for *_out.txt *_err.txt measure_s10.py p0_list.py s10_measure_out.txt p0_list_out.txt 0
+heading_scan_matches 2
+  heading ## Retraction
+  heading ### retraction
+highest_open_issue_before OI-37 (string OI-38 absent before this section: True)
+
+=== FIXED POINT AND PREDICTION ===
+predicted_after_bytes 199266
+predicted_after_lines 1651
+body_bytes 6716
+body_newlines 31
+body_literal_comment_syntax False
+body_heading_lines False
+
+=== AFTER (register re-read from disk after the write) ===
+bytes 199266
+lines_newline_delimited 1651
+lines_split_fields 1652
+sha256 b0272a45a65759e051783706935e4edd52b174ff274b2b2832463fcdec1f28d7
+crlf_pairs 0
+lone_lf 1651
+html_comments 4
+append_here_occurrences 4
+h2_count 11
+h3_count 69
+trailing_char_is_newline True
+mtime 2026-12-21 14:36:57
+placeholder_occurrences 0
+
+=== SELF-CHECKS ===
+bytes_predicted_eq_observed True
+lines_predicted_eq_observed True
+comments_5_to_4 True
+headings_invariant True
+placeholder_consumed True
+still_lf_only True
+valid_utf8 True
+all_passed True (a mismatch reverts the register from the in-memory original bytes and exits 1)
+
+=== DIRECTORY INVENTORY ===
+entry_count_before 12
+entry_count_after 12
+  .qoder-office-csv-locks <dir>
+  AS_BUILT_BASELINE.md 29565
+  BASELINE_TEST_REPORT.md 14593
+  EXECUTIVE_STATUS_REPORT.md 16443
+  GAP_AND_RISK_REGISTER.md 25280
+  GOAL_DEPENDENCY_GRAPH.md 21994
+  OWNER_DECISIONS_REGISTER.md 40823
+  SOURCE_RECONCILIATION_REGISTER.md 199266
+  TASK_TRACEABILITY_MATRIX.csv 133052
+  TASK_TRACEABILITY_MATRIX.md 191846
+  V1_IMPLEMENTATION_ROADMAP.md 24074
+  s11_measure_err.txt 0
+
+=== GUARD FILES ===
+backup C:/Users/mohit/AppData/Local/Temp/lexbrief_s11_backup_orig.md 192583
+backup_digest 88142b09cf4a0abe53e83b8799abd814d9d7ff6aca2d2f92b8b02e4b5800c97d
+stdout_redirect C:/Users/mohit/AppData/Local/Temp/lexbrief_s11_run_out.txt 742
+stderr_capture_size_at_write_time 0
+
+=== END ===
