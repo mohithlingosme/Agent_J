@@ -1,0 +1,27 @@
+HEAD 5215b72 tracked 724 py 414
+LEXBRIEF_FILES 246
+CORPUS loaded: lexbrief 246 files, tests 159 files
+ENTRY_POINTS executables=67 qapplication_in=['lexbrief/desktop/app.py', 'lexbrief/desktop_eval.py']
+ROUTES 218 across 3 modules
+BLUEPRINTS defined=2 register_sites=2
+BLUEPRINTS_NEVER_REGISTERED none
+ROUTE_PATHS 207 sample ['/', '/agents', '/agents/<agent>/toggle', '/agents/register', '/backup', '/brand', '/brand/pillars', '/brand/profile', '/brand/seed', '/cms']
+DESTINATIONS module=lexbrief/desktop/controllers.py entries=19
+CATALOGUE engines=34 workspaces=17
+PRIOR_ENGINE_MATRIX rows=34
+DB tables=114 rows=20503
+CARRIER_TABLES {"agents": 0, "expert_profiles": 0, "brand_profiles": 0, "editorial_profiles": 0, "profile_proposals": 0, "skills": "no table", "prompts": "no table", "tools": "no table", "tool_registry": "no table", "knowledge_entries": 0, "source_registry": 0}
+ENGINE_ROWS 34 state={'present_tested_with_live_rows': 12, 'present_tested_zero_live_rows': 21, 'no_module_claimed': 1} drift_vs_p0=0
+DEST_ROUTE_JOIN destinations=19 with_own_route_paths=7
+WORKSPACE_JOIN_CONFIDENCE {'UNRELIABLE generic-token match': 8, 'weak-name-heuristic': 6, 'title': 3}
+WORKSPACES ids=17 destination_ids=19 id_join=0 title_join=3 with_routes=12
+STUB_MODULES 0 TODO_ONLY_MODULES 44
+DUPLICATE_FILE_NAMES {'__init__.py': 18, '__main__.py': 2, 'jobs.py': 2, 'events.py': 2, 'review.py': 2, 'store.py': 2, 'profiles.py': 2, 'studio.py': 3, 'http.py': 2, 'instagram.py': 2, 'website.py': 2, 'youtube.py': 2, 'text.py': 2, 'worker.py': 2, 'audit.py': 3, 'registry.py': 2, 'publishing.py': 2}
+SQLITE_CONNECT_OUTSIDE_STORAGE [{'module': 'lexbrief/admin/panel.py', 'count': 1}, {'module': 'lexbrief/analytics_cli.py', 'count': 1}, {'module': 'lexbrief/analytics_eval.py', 'count': 1}, {'module': 'lexbrief/backup.py', 'count': 3}, {'module': 'lexbrief/connector_eval.py', 'count': 1}, {'module': 'lexbrief/console_guard.py', 'count': 1}, {'module': 'lexbrief/desktop_eval.py', 'count': 1}, {'module': 'lexbrief/expert_eval.py', 'count': 1}, {'module': 'lexbrief/hardening.py', 'count': 1}, {'module': 'lexbrief/hardening_eval.py', 'count': 1}, {'module': 'lexbrief/legal_eval.py', 'count': 1}, {'module': 'lexbrief/qc_eval.py', 'count': 1}, {'module': 'lexbrief/restore.py', 'count': 5}, {'module': 'lexbrief/retrieval_eval.py', 'count': 1}, {'module': 'lexbrief/startup.py', 'count': 4}, {'module': 'lexbrief/website_eval.py', 'count': 1}]
+MIGRATION_MODULES 7 -> ['migrations.py', 'migrations_v12.py', 'migrations_v13.py', 'migrations_v14.py', 'migrations_v15.py', 'migrations_v16.py', 'migrations_v17.py']
+SCRAPER_SOURCE_ADAPTERS 14 DISTRIBUTE_ADAPTERS 11
+TREE published_archive_114e9d5 probe_rc=0 files_theirs=50 files_ours=246
+TREE_IDENTITY {"published_archive_114e9d5": {"their_files": 50, "our_files": 246, "common": 50, "identical_blobs": 38, "differing_blobs": 12, "only_in_head": 196, "only_in_theirs": 0, "only_in_theirs_sample": []}}
+PENDING none
+WROTE WORKSPACE_AND_API_INVENTORY.csv (17 rows) ENGINE_TO_MODULE_TRACEABILITY.csv (34 rows)
+files: ['_fb01_measurements.json', '_fb01_run2_log.txt', '_fb01_test_isolation_matrix.json', '_fb03_measurements.json', '_fb03_run2_log.txt', '_generate_prior_reconciliation.py', '_generate_prior_reconciliation_log.txt', '_measure_fb01_baseline.py', '_measure_fb03_surface.py', '_regenerate_fb00_log.txt', 'ENGINE_TO_MODULE_TRACEABILITY.csv', 'FB00_ARTEFACT_LEDGER.md', 'OPEN_GAPS_AND_BLOCKERS.md', 'PRIOR_EXECUTION_RECONCILIATION.md', 'PRIOR_TASK_STATUS_MATRIX.csv', 'SAFE_EXECUTION_BASELINE.md', 'TEST_ISOLATION_PROOF.md', 'WORKSPACE_AND_API_INVENTORY.csv']

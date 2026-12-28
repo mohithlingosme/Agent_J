@@ -1,0 +1,1592 @@
+[
+{
+"f": "tests/conftest.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_admin_auth.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_admin_cli.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_admin_distribute.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_admin_panel.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_admin_providers.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_admin_studio.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_ai_gateway.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_ai_generator.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_ai_prompts_client.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": true,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_analytics_cli.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_analytics_learning.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_analytics_reports.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_analytics_searchconsole.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_analytics_sources.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_analytics_store.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_bench.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": true,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_budget.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_cli.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_config.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_console_guard.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_content_cli.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_content_feedback.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_content_lifecycle.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_content_sync.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_creative_library.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_creative_render.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_creative_studio.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_deploy.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_desktop.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_distribute_carousel.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_distribute_cli.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_distribute_credentials.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_distribute_http.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_distribute_instagram.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_distribute_packages.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_distribute_pieces.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_distribute_ship.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_distribute_store.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_distribute_website.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_distribute_youtube.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_evaluation.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": true,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_evidence_cli.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_evidence_gate.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_evidence_identifiers.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_evidence_ledger.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_evidence_report.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_evidence_text.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_failure_injection.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_feed.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_jobs.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_locks.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_maintenance.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v10.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v11.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v12.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v13.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v14.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v15.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v16.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v17.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v5.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v6.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v7.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v8.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_migrations_v9.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_notifications.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_orchestrator.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_phase9_no_secrets_in_logs.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_phase9_restore_drill.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_pipeline_cli.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_policy.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": true,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_power.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_privatefile.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_processing_events.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_processing_tags.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_processing_text.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_providers.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_providers_flux.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_publishing.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r10_desktop.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r11_hardening.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r1_cloud_model.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r2_hosting_costs.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r2_observability.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r2_offsite.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r2_secret_backends.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r2_worker_and_leases.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r3_ingest.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r3_passages.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_r3_retrieval.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r3_retrieval_eval.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_r3_source_registry.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r3_terms.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_r4_legal.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r4_legal_brief.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r4_legal_eval.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_r4_watchlists.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r5_eic.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r5_expert_eval.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_r5_experts.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r6_incidents.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r6_qc.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r6_qc_eval.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_r7_newsletter_dns.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r7_website.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r7_website_eval.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_r8_connectors.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r8_connectors_eval.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_r9_analytics.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_r9_analytics_eval.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_resources.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_restore.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_restore_cli.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_review_export.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_scraper_controller.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_scraper_dates.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_scraper_extract.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_scraper_http.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_scraper_raw_store.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_scraper_sources.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_secret_scan.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_seo_audit.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_seo_cli.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_seo_export.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_seo_onpage.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_seo_structured.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_seo_studio.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_social.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_startup.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_storage_repo.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_agents.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_audit.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_brand.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_editorial.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_envsettings.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_studio_goals.py",
+"mem": true,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_knowledge.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_media.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_netguard.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_studio_newsroom.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_panel.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_phase7_ui.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_phase8_api.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_phase8_ui.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_publishing.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_research.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_schedules.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_scripts.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_secrets.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_studio_workflow.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": true,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_sysinfo.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_video_assembly.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_video_frames.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_video_storyboard.py",
+"mem": false,
+"tmp": false,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": false
+},
+{
+"f": "tests/test_video_studio.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": true,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_video_tools.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+},
+{
+"f": "tests/test_viewer.py",
+"mem": false,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": false,
+"iso": true
+},
+{
+"f": "tests/test_workqueue.py",
+"mem": true,
+"tmp": true,
+"tmpf": false,
+"root": false,
+"settings": false,
+"storage": true,
+"iso": true
+}
+]

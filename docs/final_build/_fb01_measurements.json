@@ -1,0 +1,491 @@
+{
+ "measured_at": "2026-12-28T06:45:25+00:00",
+ "head": "5215b721109a005af70cbe49972242054041450a",
+ "branch": "main",
+ "commits": "11",
+ "porcelain": [
+  " M docs/final_build/FB00_ARTEFACT_LEDGER.md",
+  " M docs/final_build/OPEN_GAPS_AND_BLOCKERS.md",
+  " M docs/final_build/PRIOR_EXECUTION_RECONCILIATION.md",
+  " M docs/final_build/PRIOR_TASK_STATUS_MATRIX.csv",
+  " M docs/final_build/_generate_prior_reconciliation_log.txt",
+  " D todo.md.txt",
+  "?? docs/final_build/ENGINE_TO_MODULE_TRACEABILITY.csv",
+  "?? docs/final_build/WORKSPACE_AND_API_INVENTORY.csv",
+  "?? docs/final_build/_fb01_measurements.json",
+  "?? docs/final_build/_fb01_run2_log.txt",
+  "?? docs/final_build/_fb01_test_isolation_matrix.json",
+  "?? docs/final_build/_fb03_measurements.json",
+  "?? docs/final_build/_measure_fb01_baseline.py",
+  "?? docs/final_build/_measure_fb03_surface.py",
+  "?? docs/final_build/_regenerate_fb00_log.txt"
+ ],
+ "tracked": 724,
+ "lexbrief_modules": 214,
+ "test_modules": 159,
+ "data_files": {
+  "lexbrief.db": {
+   "bytes": 69361664,
+   "mtime": "2026-12-28T06:32:12+00:00"
+  },
+  "lexbrief.db-wal": {
+   "bytes": 0,
+   "mtime": "2026-12-28T06:38:39+00:00"
+  },
+  "lexbrief.db-shm": {
+   "bytes": 32768,
+   "mtime": "2026-12-28T06:44:32+00:00"
+  },
+  "raw": {
+   "files": 0,
+   "bytes": 0,
+   "newest": "empty"
+  },
+  "reports": {
+   "files": 2,
+   "bytes": 40351,
+   "newest": "2026-12-11T23:39:29+00:00"
+  },
+  "logs": {
+   "files": 7,
+   "bytes": 128104,
+   "newest": "2026-12-28T06:16:34+00:00"
+  },
+  "exports": {
+   "files": 0,
+   "bytes": 0,
+   "newest": "empty"
+  },
+  "social": {
+   "files": 0,
+   "bytes": 0,
+   "newest": "empty"
+  },
+  "media": {
+   "files": 0,
+   "bytes": 0,
+   "newest": "empty"
+  },
+  "admin": {
+   "files": 2,
+   "bytes": 357,
+   "newest": "2026-12-28T06:14:15+00:00"
+  },
+  "backups": {
+   "files": 39,
+   "bytes": 858964672,
+   "newest": "2026-12-27T09:52:54+00:00"
+  }
+ },
+ "db": {
+  "write_attempt": "refused (attempt to write a readonly database)",
+  "tables": 114,
+  "row_counts": {
+   "agent_runs": 338,
+   "agents": 0,
+   "ai_visibility_events": 0,
+   "analytics_events": 0,
+   "analytics_observations": 0,
+   "analytics_recommendations": 0,
+   "analytics_reports": 0,
+   "analytics_snapshots": 0,
+   "articles": 5139,
+   "audience_segments": 0,
+   "audit_logs": 0,
+   "brand_pillars": 0,
+   "brand_profiles": 0,
+   "brand_templates": 0,
+   "briefs": 109,
+   "budget_ledger": 0,
+   "campaign_approvals": 0,
+   "campaigns": 0,
+   "channel_connectors": 0,
+   "citations": 272,
+   "connector_health_checks": 0,
+   "content_features": 0,
+   "content_items": 109,
+   "content_states": 159,
+   "content_versions": 132,
+   "discovered_topics": 0,
+   "dns_change_requests": 0,
+   "dns_zone_backups": 0,
+   "document_versions": 0,
+   "documents": 0,
+   "dossiers": 0,
+   "editorial_adaptations": 0,
+   "editorial_briefs": 0,
+   "editorial_feedback": 0,
+   "editorial_profiles": 0,
+   "editorial_rules": 0,
+   "editorial_series": 0,
+   "event_sources": 5139,
+   "events": 4605,
+   "evidence_claims": 1764,
+   "evidence_links": 1992,
+   "experiments": 0,
+   "expert_conflicts": 0,
+   "expert_profiles": 0,
+   "expert_reports": 0,
+   "fetch_state": 0,
+   "goal_measurements": 0,
+   "goals": 0,
+   "hosting_costs": 0,
+   "ideas": 0,
+   "incident_actions": 0,
+   "incident_cases": 0,
+   "incident_evidence": 0,
+   "jobs": 72,
+   "judgment_extractions": 0,
+   "knowledge_entries": 0,
+   "knowledge_fts": 0,
+   "knowledge_fts_config": 1,
+   "knowledge_fts_content": 0,
+   "knowledge_fts_data": 2,
+   "knowledge_fts_docsize": 0,
+   "knowledge_fts_idx": 0,
+   "legal_alerts": 0,
+   "legal_briefs": 0,
+   "legal_dates": 0,
+   "legal_instrument_versions": 0,
+   "legal_instruments": 0,
+   "legal_lifecycle_events": 0,
+   "legal_provisions": 0,
+   "media_assets": 15,
+   "meta": 1,
+   "metric_definitions": 0,
+   "ml_evaluations": 0,
+   "ml_models": 0,
+   "ml_predictions": 0,
+   "model_prices": 3,
+   "newsletter_events": 0,
+   "newsletter_subscribers": 0,
+   "passages": 0,
+   "precedent_treatments": 0,
+   "profile_proposals": 0,
+   "provider_calls": 312,
+   "providers": 19,
+   "publication_records": 0,
+   "publications": 5,
+   "publish_controls": 6,
+   "qc_gates": 0,
+   "qc_policies": 0,
+   "qc_runs": 0,
+   "qc_scores": 0,
+   "research_sources": 0,
+   "retrieval_traces": 0,
+   "review_queue": 0,
+   "runs": 256,
+   "schema_migrations": 12,
+   "secret_refs": 0,
+   "section_diffs": 0,
+   "seo_records": 36,
+   "site_deploys": 0,
+   "site_page_revisions": 0,
+   "site_pages": 0,
+   "site_redirects": 0,
+   "social_accounts": 0,
+   "source_health": 0,
+   "source_registry": 0,
+   "topic_entities": 0,
+   "topic_scores": 0,
+   "verification_reports": 5,
+   "video_projects": 0,
+   "video_scenes": 0,
+   "watchlists": 0,
+   "workers": 0,
+   "workflow_runs": 0,
+   "workflow_stages": 0
+  },
+  "count_failed": [],
+  "rows_total": 20503,
+  "nonzero_tables": 25,
+  "empty_tables": 89,
+  "schema_migrations": [
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "user_version": 0,
+  "jobs": [
+   [
+    "deferred",
+    54
+   ],
+   [
+    "error",
+    5
+   ],
+   [
+    "ok",
+    11
+   ],
+   [
+    "queued",
+    1
+   ],
+   [
+    "running",
+    1
+   ]
+  ],
+  "agent_rows": [],
+  "fingerprint": "799dadcfc946f763"
+ },
+ "oldest_open_job_h": 395.47,
+ "resolved_paths": {
+  "DEFAULT_DATA_ROOT": "C:\\LexBrief\\data",
+  "data_root": "C:\\LexBrief\\data",
+  "raw_root": "C:\\LexBrief\\data\\raw",
+  "database_file": "C:\\LexBrief\\data\\lexbrief.db",
+  "logs_root": "C:\\LexBrief\\data\\logs",
+  "backups_root": "C:\\LexBrief\\data\\backups"
+ },
+ "isolation": {
+  "files": 159,
+  "mem": 63,
+  "tmp": 105,
+  "tmpf": 0,
+  "root": 81,
+  "settings": 69,
+  "storage": 113,
+  "iso": 137,
+  "storage_no_isolation": 0,
+  "storage_no_isolation_list": [],
+  "settings_no_isolation": 3,
+  "settings_no_isolation_list": [
+   "tests/test_ai_prompts_client.py",
+   "tests/test_evaluation.py",
+   "tests/test_policy.py"
+  ]
+ },
+ "credentials": {
+  "modules": [
+   "lexbrief/studio/secret_backends.py",
+   "lexbrief/studio/secrets.py"
+  ],
+  "vault_dir": "absent",
+  "secret_refs": 0,
+  "providers": 19,
+  "model_prices": 3,
+  "budget_ledger": 0,
+  "secret_names": [],
+  "dotenv_present": false,
+  "example_names": [
+   "LEXBRIEF_ADMIN_PORT",
+   "LEXBRIEF_DATA_ROOT",
+   "LEXBRIEF_DEPLOY_MODE",
+   "LEXBRIEF_FEED_URL",
+   "LEXBRIEF_HTTP_TIMEOUT",
+   "LEXBRIEF_MAX_ITEMS_PER_SOURCE",
+   "LEXBRIEF_MIN_FREE_RAM_MB",
+   "LEXBRIEF_POLITE_DELAY",
+   "OLLAMA_BASE_URL",
+   "OLLAMA_KEEP_ALIVE",
+   "OLLAMA_MAX_CTX",
+   "OLLAMA_MAX_PREDICT_BRIEF",
+   "OLLAMA_MAX_PREDICT_EXTRACTION",
+   "OLLAMA_MAX_RETRIES",
+   "OLLAMA_RETRY_DELAY",
+   "OLLAMA_TEMPERATURE",
+   "OLLAMA_TIMEOUT"
+  ]
+ },
+ "conftest": {
+  "autouse": true,
+  "strips": [
+   "LEXBRIEF_",
+   "OLLAMA_"
+  ],
+  "ini_setenv": false
+ },
+ "scheduled": [
+  "LexBrief Journalist|Ready|12/28/2026 01:22:52|12/28/2026 13:22:52|1",
+  "LexBrief Work Selector|Ready|12/28/2026 12:02:32|12/28/2026 13:02:32|0"
+ ],
+ "egress": {
+  "sites": 19,
+  "modules": [
+   "lexbrief/ai/client.py",
+   "lexbrief/bench.py",
+   "lexbrief/connector_eval.py",
+   "lexbrief/distribute/http.py",
+   "lexbrief/power/audit.py",
+   "lexbrief/providers/checks.py",
+   "lexbrief/providers/flux.py",
+   "lexbrief/startup.py",
+   "lexbrief/studio/envsettings.py",
+   "lexbrief/studio/netguard.py"
+  ],
+  "hosts": [
+   "oauth2.googleapis.com"
+  ]
+ },
+ "secret_scan": {
+  "scanned": 718,
+  "skipped": 6,
+  "hits": 21,
+  "self_labelled": 17
+ },
+ "secret_hits": [
+  {
+   "rule": "generic_assignment",
+   "path": "docs/manifest_v1/_generate_queue_diagnosis_log.txt",
+   "line": 45,
+   "length": 23
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "docs/manifest_v1/_generate_queue_diagnosis_log.txt",
+   "line": 46,
+   "length": 49
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "docs/manifest_v1/_generate_queue_diagnosis_log.txt",
+   "line": 51,
+   "length": 24
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "docs/manifest_v1/_generate_queue_diagnosis_log.txt",
+   "line": 52,
+   "length": 21
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_analytics_searchconsole.py",
+   "line": 47,
+   "length": 44
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_distribute_credentials.py",
+   "line": 38,
+   "length": 52
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_distribute_credentials.py",
+   "line": 40,
+   "length": 46
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_distribute_credentials.py",
+   "line": 41,
+   "length": 47
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_distribute_instagram.py",
+   "line": 41,
+   "length": 51
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_distribute_website.py",
+   "line": 38,
+   "length": 52
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_distribute_website.py",
+   "line": 675,
+   "length": 37
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_distribute_youtube.py",
+   "line": 40,
+   "length": 44
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_providers_flux.py",
+   "line": 52,
+   "length": 49
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_r1_cloud_model.py",
+   "line": 316,
+   "length": 24
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_r1_cloud_model.py",
+   "line": 339,
+   "length": 23
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_r1_cloud_model.py",
+   "line": 386,
+   "length": 25
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_r2_secret_backends.py",
+   "line": 22,
+   "length": 47
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_restore.py",
+   "line": 608,
+   "length": 42
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_restore_cli.py",
+   "line": 54,
+   "length": 46
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_studio_panel.py",
+   "line": 19,
+   "length": 42
+  },
+  {
+   "rule": "generic_assignment",
+   "path": "tests/test_studio_secrets.py",
+   "line": 23,
+   "length": 47
+  }
+ ],
+ "guards": {
+  "LEXBRIEF_TEST_ROOT": "absent",
+  "require_test_root": "absent",
+  "assert_not_production": "absent"
+ },
+ "post_run": {
+  "fingerprint": "799dadcfc946f763",
+  "match": true,
+  "moved": {},
+  "db_stat": {
+   "bytes": 69361664,
+   "mtime": "2026-12-28T06:32:12+00:00"
+  },
+  "wal_stat": {
+   "bytes": 0,
+   "mtime": "2026-12-28T06:38:39+00:00"
+  }
+ },
+ "git_identity": {
+  "local": "(unset)",
+  "global": "(unset)"
+ },
+ "remotes": "origin\thttps://github.com/mohithlingosme/Agent_J.git (fetch)\norigin\thttps://github.com/mohithlingosme/Agent_J.git (push)",
+ "remote_refs": "114e9d52c982fb24b7fb3e45c1fd17b4b5e346d1\trefs/heads/archive/agent-j-main-20261228\n5215b721109a005af70cbe49972242054041450a\trefs/heads/main",
+ "last_commit": "5215b72|Mohith|2026-12-28|Add the FB-00 reconciliation pack, the manifest audit pack and the onboarding guide"
+}

@@ -1,13 +1,13 @@
 # FB-00 artefact ledger
 
-Generated 2026-12-28T05:37:25+00:00 at commit `0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c`.
+Generated 2026-12-28T06:50:47+00:00 at commit `5215b721109a005af70cbe49972242054041450a`.
 
 | file | bytes | sha256 |
 | --- | --- | --- |
-| `PRIOR_EXECUTION_RECONCILIATION.md` | 19399 | `fe48c9097055f07d5cf3462c58b5320dd121f1e972bbe55aa636f3484261e8f3` |
-| `PRIOR_TASK_STATUS_MATRIX.csv` | 86958 | `371a079207e8dbe7fe05d53545698fcf550ca7579a48ac038e467b3757fa6ec6` |
-| `OPEN_GAPS_AND_BLOCKERS.md` | 6499 | `fe56097df667b479b7c9add83f4bf0f68ce0797ef9da7579913f02883663567f` |
-| `_generate_prior_reconciliation_log.txt` | 3782 | `51ecdd803c56e6b0709f20858c25b16ed39d1dd352368d014c310c8af1c9359b` |
+| `PRIOR_EXECUTION_RECONCILIATION.md` | 19400 | `5e895c865b107d978386651891edfb4594c0c2157425581e751739ba852a6b76` |
+| `PRIOR_TASK_STATUS_MATRIX.csv` | 86958 | `47ba84b55fe26c577bbfa93720e9c05ef4a080e98cc1faad9d5a396ce3de7e8f` |
+| `OPEN_GAPS_AND_BLOCKERS.md` | 6989 | `10e78d77c33dbb1766197ddd747e1f2db16a18da1da154a986e166470a67382c` |
+| `_generate_prior_reconciliation_log.txt` | 4547 | `c89642bc7e6a57a9b0d1f2b45fbc858e662a6cbb51fbfff3ae8e50e039fe2da1` |
 
 Prior status tally: {'verified': 13, 'implemented': 47, 'not_started': 3, 'blocked_by_owner': 4, 'partial': 34, 'implemented_not_verified': 2, 'missing': 91, 'pending': 17, 'blocked': 7}.
 New vocabulary tally: {'working_with_limitations': 85, 'not_implemented': 18, 'deferred': 11, 'partially_implemented': 6, 'verified_working': 5, 'proposed': 67, 'unknown': 26}.

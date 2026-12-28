@@ -1,0 +1,44 @@
+HEAD 5215b72 branch main commits 11
+TRACKING ## main...origin/main
+PORCELAIN [' M docs/final_build/FB00_ARTEFACT_LEDGER.md', ' M docs/final_build/OPEN_GAPS_AND_BLOCKERS.md', ' M docs/final_build/PRIOR_EXECUTION_RECONCILIATION.md', ' M docs/final_build/PRIOR_TASK_STATUS_MATRIX.csv', ' M docs/final_build/_generate_prior_reconciliation_log.txt', ' D todo.md.txt', '?? docs/final_build/ENGINE_TO_MODULE_TRACEABILITY.csv', '?? docs/final_build/WORKSPACE_AND_API_INVENTORY.csv', '?? docs/final_build/_fb01_measurements.json', '?? docs/final_build/_fb01_run2_log.txt', '?? docs/final_build/_fb01_test_isolation_matrix.json', '?? docs/final_build/_fb03_measurements.json', '?? docs/final_build/_measure_fb01_baseline.py', '?? docs/final_build/_measure_fb03_surface.py', '?? docs/final_build/_regenerate_fb00_log.txt']
+UNSTAGED ['docs/final_build/FB00_ARTEFACT_LEDGER.md', 'docs/final_build/OPEN_GAPS_AND_BLOCKERS.md', 'docs/final_build/PRIOR_EXECUTION_RECONCILIATION.md', 'docs/final_build/PRIOR_TASK_STATUS_MATRIX.csv', 'docs/final_build/_generate_prior_reconciliation_log.txt', 'todo.md.txt']
+STASH_COUNT 0
+TRACKED_PATHS 724
+LEXBRIEF_PY_MODULES 214
+TEST_MODULES 159
+HOOKS_ACTIVE none
+GIT_IDENTITY local=(unset) global=(unset)
+REMOTE_HEADS 114e9d52c982fb24b7fb3e45c1fd17b4b5e346d1	refs/heads/archive/agent-j-main-20261228 | 5215b721109a005af70cbe49972242054041450a	refs/heads/main
+PROD_DB {'lexbrief.db': {'bytes': 69361664, 'mtime': '2026-12-28T06:32:12+00:00'}, 'lexbrief.db-wal': {'bytes': 0, 'mtime': '2026-12-28T06:38:39+00:00'}, 'lexbrief.db-shm': {'bytes': 32768, 'mtime': '2026-12-28T06:44:32+00:00'}}
+DIR raw files=0 bytes=0 newest=empty
+DIR reports files=2 bytes=40351 newest=2026-12-11T23:39:29+00:00
+DIR logs files=7 bytes=128104 newest=2026-12-28T06:16:34+00:00
+DIR exports files=0 bytes=0 newest=empty
+DIR social files=0 bytes=0 newest=empty
+DIR media files=0 bytes=0 newest=empty
+DIR admin files=2 bytes=357 newest=2026-12-28T06:14:15+00:00
+DIR backups files=39 bytes=858964672 newest=2026-12-27T09:52:54+00:00
+DB_TABLES 114 ROWS 20503 NONZERO 25 EMPTY 89 NOTE refused (attempt to write a readonly database)
+DB_FINGERPRINT 799dadcfc946f763
+SCHEMA_MIGRATIONS ['10', '11', '12', '13', '14', '15', '16', '17', '6', '7', '8', '9'] user_version 0
+JOBS [['deferred', 54], ['error', 5], ['ok', 11], ['queued', 1], ['running', 1]]
+OLDEST_OPEN_JOB 395.47 h (created 2026-12-11T19:16:49+00:00)
+RESOLVED_WITH_ENV_STRIPPED {'DEFAULT_DATA_ROOT': 'C:\\LexBrief\\data', 'data_root': 'C:\\LexBrief\\data', 'raw_root': 'C:\\LexBrief\\data\\raw', 'database_file': 'C:\\LexBrief\\data\\lexbrief.db', 'logs_root': 'C:\\LexBrief\\data\\logs', 'backups_root': 'C:\\LexBrief\\data\\backups'}
+ISOLATION_CENSUS {'files': 159, 'mem': 63, 'tmp': 105, 'tmpf': 0, 'root': 81, 'settings': 69, 'storage': 113, 'iso': 137, 'storage_no_isolation': 0, 'settings_no_isolation': 3}
+ISOLATION_STORAGE_UNGUARDED none
+ISOLATION_SETTINGS_UNGUARDED ['tests/test_ai_prompts_client.py', 'tests/test_evaluation.py', 'tests/test_policy.py']
+CONFTEST_AUTOUSE True STRIPS ['LEXBRIEF_', 'OLLAMA_'] INI_SETENV False INI_ENVLINES []
+CREDENTIALS {'modules': ['lexbrief/studio/secret_backends.py', 'lexbrief/studio/secrets.py'], 'vault_dir': 'absent', 'secret_refs': 0, 'providers': 19, 'model_prices': 3, 'budget_ledger': 0, 'secret_names': [], 'dotenv_present': False}
+ENV_EXAMPLE_NAMES(17) ['LEXBRIEF_ADMIN_PORT', 'LEXBRIEF_DATA_ROOT', 'LEXBRIEF_DEPLOY_MODE', 'LEXBRIEF_FEED_URL', 'LEXBRIEF_HTTP_TIMEOUT', 'LEXBRIEF_MAX_ITEMS_PER_SOURCE', 'LEXBRIEF_MIN_FREE_RAM_MB', 'LEXBRIEF_POLITE_DELAY', 'OLLAMA_BASE_URL', 'OLLAMA_KEEP_ALIVE', 'OLLAMA_MAX_CTX', 'OLLAMA_MAX_PREDICT_BRIEF', 'OLLAMA_MAX_PREDICT_EXTRACTION', 'OLLAMA_MAX_RETRIES', 'OLLAMA_RETRY_DELAY', 'OLLAMA_TEMPERATURE', 'OLLAMA_TIMEOUT']
+SECRET_REF_NAMES []
+SCHEDULED ['LexBrief Journalist|Ready|12/28/2026 01:22:52|12/28/2026 13:22:52|1', 'LexBrief Work Selector|Ready|12/28/2026 12:02:32|12/28/2026 13:02:32|0']
+EGRESS_SITES 19 in 10 modules
+POLICY_HOSTS ['oauth2.googleapis.com']
+SECRET_SCAN {'scanned': 718, 'skipped': 6, 'hits': 21, 'self_labelled': 17} (values never recorded, rule+line+length only)
+FAIL_CLOSED_GUARDS {'LEXBRIEF_TEST_ROOT': 'absent', 'require_test_root': 'absent', 'assert_not_production': 'absent'}
+POST_RUN_DB_FINGERPRINT match_before=True after=799dadcfc946f763
+POST_RUN_MOVED_TABLES {}
+POST_RUN_DB_STAT {'bytes': 69361664, 'mtime': '2026-12-28T06:32:12+00:00'} wal {'bytes': 0, 'mtime': '2026-12-28T06:38:39+00:00'}
+WROTE _fb01_measurements.json
+PENDING ['job age']
+files: ['_fb01_measurements.json', '_fb01_run2_log.txt', '_fb01_test_isolation_matrix.json', '_fb03_measurements.json', '_generate_prior_reconciliation.py', '_generate_prior_reconciliation_log.txt', '_measure_fb01_baseline.py', '_measure_fb03_surface.py', '_regenerate_fb00_log.txt', 'ENGINE_TO_MODULE_TRACEABILITY.csv', 'FB00_ARTEFACT_LEDGER.md', 'OPEN_GAPS_AND_BLOCKERS.md', 'PRIOR_EXECUTION_RECONCILIATION.md', 'PRIOR_TASK_STATUS_MATRIX.csv', 'WORKSPACE_AND_API_INVENTORY.csv']

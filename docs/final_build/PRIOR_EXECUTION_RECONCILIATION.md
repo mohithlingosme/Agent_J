@@ -2,7 +2,7 @@
 
 Programme: LexBrief Final Build, Agent Certification and Whole-Application Validation
 
-MEASURED_AT_COMMIT `0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c` · branch `main` · `git rev-list --count HEAD` = 10 · measured 2026-12-28T05:37:25+00:00.
+MEASURED_AT_COMMIT `5215b721109a005af70cbe49972242054041450a` · branch `main` · `git rev-list --count HEAD` = 11 · measured 2026-12-28T06:50:47+00:00.
 
 Manifest reconciled against: `LexBrief_Final_Build_and_Validation_Plan.json` · sha256 `c241264a5d8aae6b` · 74803 bytes · schema `1.0.0` · created `2026-12-28` · `supersedes: None` · `continues_from: tasks.json (previously executed in Qoder; completion status must be reconciled a`.
 
@@ -109,7 +109,7 @@ Test modes do not upgrade cleanly either. **No row anywhere in this reconciliati
 
 150 of 218 rows carry **no test reference at all**, which makes `FB-05` (the validation harness) the pivot of the programme rather than a preliminary: every certification task downstream of it needs a place to put evidence that does not exist yet.
 
-Full per-row detail is `PRIOR_TASK_STATUS_MATRIX.csv` (218 rows, 15 columns, sha256 `371a079207e8dbe7`).
+Full per-row detail is `PRIOR_TASK_STATUS_MATRIX.csv` (218 rows, 15 columns, sha256 `47ba84b55fe26c57`).
 
 ## 5. The API/LLM surface, carried forward
 
@@ -169,14 +169,14 @@ Neither document is wrong, but this sits against `FB-00`'s own acceptance clause
 
 | item | state now |
 | --- | --- |
-| open job rows | 54 `deferred` · 1 `queued` |
-| oldest open job | 394.34 h |
+| open job rows | 54 `deferred` · 1 `queued` · 1 `running` |
+| oldest open job | 395.57 h |
 | last job completed `ok` | 2026-12-19T02:07:23+00:00 |
 | owner decisions still open | 7 of 8 (`OD-02`…`OD-08`) |
-| the two `Agent_J` trees | `C:\LexBrief` at `0d68f3b`, `Agent_j` at `114e9d5`, zero shared objects |
-| publish state | no commit, no push; the audit pack itself is still `?? docs/manifest_v1/` |
+| the two `Agent_J` trees | `C:\LexBrief` at `5215b72`, `Agent_j` at `114e9d5`, zero shared objects |
+| publish state | `origin/main` = 5215b72 (matches local HEAD) · `docs/manifest_v1` tracked 19 · `docs/final_build` tracked 6 · uncommitted in those dirs 19 |
 
-`FB-02` requires a fresh test baseline "on the exact current HEAD". Record the consequence of the last row above before that runs: HEAD `0d68f3b` does **not** contain `docs/manifest_v1/` or the two authorised documentation edits, so a baseline taken against it is not reproducible from committed state. Left uncommitted deliberately, per the git-safety clause; noted as a limitation rather than resolved.
+`FB-02` requires a fresh test baseline "on the exact current HEAD". Measured here: HEAD `5215b72` tracks 19 file(s) under `docs/manifest_v1/` and 6 under `docs/final_build/`, with 19 path(s) in those directories still uncommitted — i.e. the pack is reproducible from committed state apart from files this very run wrote.
 
 ## 8. The next executable Goal, from verified dependencies
 
@@ -200,7 +200,7 @@ Recommended next Goal: **`FB-01` and `FB-03`**, both `inspect`-class, both safe 
 
 - `PENDING_ROWS 0` — every `pending` above is a probe that did not return, not an estimate.
 - No status in the CSV was carried over unchanged from the audit without a rule; the rules are §4 and the per-row basis is `status_basis`.
-- The audit pack was **not** re-verified in this run. Its own harness (`EVIDENCE_INDEX.md`) reported `FAILS 0` at HEAD `0d68f3b`; if that tree has moved, re-run it before trusting these rows.
+- The audit pack was **not** re-verified in this run. Its own harness (`EVIDENCE_INDEX.md`) reported `FAILS 0` at HEAD `5215b72`; if that tree has moved, re-run it before trusting these rows.
 - `carrier_in_source` for catalogue rows is a `git grep` of the literal ID. An implementation that exists but uses a different internal name would read `no`; that is a naming question `FB-04` should settle, not a claim that the capability is absent.
 - The CSV is **not byte-stable across runs**: 67 `evidence_ref` cells stamp the run time of their `git grep`, so `FB00_ARTEFACT_LEDGER.md` sha values change on every regeneration while the row count and both tallies do not. Compare tallies, not digests, when checking whether the tree moved.
 

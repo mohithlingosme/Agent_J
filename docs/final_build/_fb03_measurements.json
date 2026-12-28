@@ -1,0 +1,2814 @@
+{
+ "measured_at": "2026-12-28T06:48:28+00:00",
+ "head": "5215b721109a005af70cbe49972242054041450a\n",
+ "tracked": 724,
+ "lexbrief_files": 246,
+ "python_modules_tracked": 414,
+ "entry": {
+  "executable_modules": 67,
+  "sample_executables": [
+   "docs/manifest_v1/_generate_manifest_matrix.py",
+   "docs/reconciliation/_secret_scan.py",
+   "lexbrief/admin/desktop.py",
+   "lexbrief/admin_cli.py",
+   "lexbrief/analytics_cli.py",
+   "lexbrief/analytics_eval.py",
+   "lexbrief/bench.py",
+   "lexbrief/cli.py",
+   "lexbrief/connector_eval.py",
+   "lexbrief/console_guard.py",
+   "lexbrief/desktop/__main__.py",
+   "lexbrief/desktop/app.py"
+  ],
+  "desktop_files": [
+   "docs/DESKTOP_MIGRATION.md",
+   "docs/DESKTOP_MIGRATION_BACKLOG.md",
+   "docs/DESKTOP_MIGRATION_LOG.md",
+   "docs/LexBrief-User-Guide.pdf",
+   "docs/desktop-app-report.txt",
+   "docs/desktop-launcher-preview.png",
+   "docs/desktop/DESKTOP_CONTROL_CENTRE_SPEC.md",
+   "docs/evidence/r10/desktop_eval.json",
+   "docs/evidence/r10/desktop_eval_stdout.log",
+   "lexbrief/admin/desktop.py"
+  ],
+  "qapplication_sites": [
+   "lexbrief/desktop/app.py",
+   "lexbrief/desktop_eval.py"
+  ],
+  "destinations_module": "lexbrief/desktop/controllers.py",
+  "destination_count": 19,
+  "destination_ids": [
+   "autopilot",
+   "brand",
+   "news",
+   "legal",
+   "research",
+   "knowledge",
+   "editorial",
+   "website",
+   "seo",
+   "linkedin",
+   "instagram",
+   "facebook",
+   "youtube",
+   "xthreads",
+   "calendar",
+   "analytics",
+   "system",
+   "global",
+   "notifications:pending"
+  ],
+  "carrier_tables": {
+   "agents": {
+    "rows": 0,
+    "cols": [
+     "agent_id",
+     "name",
+     "role",
+     "description",
+     "enabled",
+     "provider",
+     "model",
+     "prompt_version",
+     "tools_json",
+     "permissions_json",
+     "evaluation_json",
+     "created_at"
+    ]
+   },
+   "expert_profiles": {
+    "rows": 0,
+    "cols": [
+     "profile_id",
+     "profile_key",
+     "version",
+     "status",
+     "display_name",
+     "domain",
+     "subdomains_json",
+     "keywords_json",
+     "purpose",
+     "scope",
+     "scope_exclusions",
+     "system_instruction_version"
+    ]
+   },
+   "brand_profiles": {
+    "rows": 0,
+    "cols": [
+     "profile_id",
+     "name",
+     "tagline",
+     "positioning",
+     "mission",
+     "voice_json",
+     "visual_json",
+     "is_default",
+     "status",
+     "created_at",
+     "updated_at"
+    ]
+   },
+   "editorial_profiles": {
+    "rows": 0,
+    "cols": [
+     "profile_id",
+     "name",
+     "voice_json",
+     "status",
+     "created_at",
+     "updated_at",
+     "approved_at"
+    ]
+   },
+   "profile_proposals": {
+    "rows": 0,
+    "cols": [
+     "proposal_id",
+     "profile_id",
+     "batch",
+     "field",
+     "from_value",
+     "to_value",
+     "reason",
+     "evidence_json",
+     "sample_size",
+     "minimum_n",
+     "status",
+     "actor"
+    ]
+   },
+   "skills": "no table",
+   "prompts": "no table",
+   "tools": "no table",
+   "tool_registry": "no table",
+   "knowledge_entries": {
+    "rows": 0,
+    "cols": [
+     "entry_id",
+     "kind",
+     "title",
+     "body",
+     "campaign_id",
+     "topic_id",
+     "source_ref",
+     "evidence_ref",
+     "tags_json",
+     "classification",
+     "created_at",
+     "updated_at"
+    ]
+   },
+   "source_registry": {
+    "rows": 0,
+    "cols": [
+     "source_id",
+     "name",
+     "publisher",
+     "category",
+     "base_url",
+     "feed_url",
+     "streams",
+     "authority_tier",
+     "retrieval_method",
+     "primary_evidence",
+     "rights_status",
+     "robots_status"
+    ]
+   }
+  },
+  "scheduler_tables": {
+   "jobs": 72,
+   "schedules": null,
+   "incidents": null,
+   "audit_log": null,
+   "budget_ledger": 0
+  }
+ },
+ "routes": [
+  {
+   "path": "/healthz",
+   "method": "ANY",
+   "module": "lexbrief/admin/panel.py",
+   "line": 353
+  },
+  {
+   "path": "/login",
+   "method": "ANY",
+   "module": "lexbrief/admin/panel.py",
+   "line": 381
+  },
+  {
+   "path": "/logout",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 504
+  },
+  {
+   "path": "/",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 539
+  },
+  {
+   "path": "/backup",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 579
+  },
+  {
+   "path": "/cms",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 591
+  },
+  {
+   "path": "/cms/<brief_id>/approve",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 602
+  },
+  {
+   "path": "/cms/<brief_id>/verify",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 647
+  },
+  {
+   "path": "/cms/<brief_id>/report.md",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 677
+  },
+  {
+   "path": "/cms/<brief_id>/reject",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 692
+  },
+  {
+   "path": "/instagram",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 717
+  },
+  {
+   "path": "/instagram/generate",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 731
+  },
+  {
+   "path": "/instagram/<brief_id>/<pack_stamp>",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 751
+  },
+  {
+   "path": "/instagram/<brief_id>/<pack_stamp>/choose",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 763
+  },
+  {
+   "path": "/instagram/<brief_id>/<pack_stamp>/regenerate",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 794
+  },
+  {
+   "path": "/instagram/<brief_id>/<pack_stamp>/review",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 810
+  },
+  {
+   "path": "/instagram/<brief_id>/<pack_stamp>/delete",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 823
+  },
+  {
+   "path": "/instagram/<brief_id>/<pack_stamp>/ready",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 834
+  },
+  {
+   "path": "/instagram/<brief_id>/<pack_stamp>/posted",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 853
+  },
+  {
+   "path": "/instagram/<brief_id>/<pack_stamp>/open-folder",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 877
+  },
+  {
+   "path": "/youtube",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 895
+  },
+  {
+   "path": "/youtube/generate",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 906
+  },
+  {
+   "path": "/youtube/<pack_name>",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 925
+  },
+  {
+   "path": "/youtube/<pack_name>/download",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 934
+  },
+  {
+   "path": "/youtube/<pack_name>/delete",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 944
+  },
+  {
+   "path": "/youtube/<pack_name>/ready",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 953
+  },
+  {
+   "path": "/youtube/<pack_name>/open-folder",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 966
+  },
+  {
+   "path": "/distribute",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1020
+  },
+  {
+   "path": "/distribute/pause",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1050
+  },
+  {
+   "path": "/distribute/resume",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1076
+  },
+  {
+   "path": "/distribute/auto",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1101
+  },
+  {
+   "path": "/distribute/packages",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1155
+  },
+  {
+   "path": "/distribute/ship",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1204
+  },
+  {
+   "path": "/distribute/<platform>/<brief_id>/mark-posted",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1246
+  },
+  {
+   "path": "/distribute/<platform>/<brief_id>/open-folder",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1294
+  },
+  {
+   "path": "/studio",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1386
+  },
+  {
+   "path": "/studio/move",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1394
+  },
+  {
+   "path": "/studio/evidence",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1469
+  },
+  {
+   "path": "/studio/evidence/verify",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1477
+  },
+  {
+   "path": "/studio/evidence/claim",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1531
+  },
+  {
+   "path": "/studio/seo",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1612
+  },
+  {
+   "path": "/studio/seo/build",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1620
+  },
+  {
+   "path": "/studio/seo/ready",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1703
+  },
+  {
+   "path": "/studio/media",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1786
+  },
+  {
+   "path": "/studio/media/select",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1794
+  },
+  {
+   "path": "/studio/media/licence",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1868
+  },
+  {
+   "path": "/studio/media/verify",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 1951
+  },
+  {
+   "path": "/studio/video/open",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2032
+  },
+  {
+   "path": "/studio/video/storyboard",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2113
+  },
+  {
+   "path": "/studio/video/run",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2194
+  },
+  {
+   "path": "/studio/video",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2347
+  },
+  {
+   "path": "/studio/analytics",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2355
+  },
+  {
+   "path": "/studio/analytics/approve",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2524
+  },
+  {
+   "path": "/studio/analytics/reject",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2529
+  },
+  {
+   "path": "/studio/analytics/reverse",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2534
+  },
+  {
+   "path": "/restore/drill",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2566
+  },
+  {
+   "path": "/restore/ensure",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2632
+  },
+  {
+   "path": "/studio/media/file/<asset_id>",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2709
+  },
+  {
+   "path": "/studio/media/open-folder",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2736
+  },
+  {
+   "path": "/providers",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2764
+  },
+  {
+   "path": "/providers/sync",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2772
+  },
+  {
+   "path": "/providers/check",
+   "method": "POST",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2813
+  },
+  {
+   "path": "/policy",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2879
+  },
+  {
+   "path": "/jobs/<job_id>",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2889
+  },
+  {
+   "path": "/log",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2900
+  },
+  {
+   "path": "/media/instagram/<path:filename>",
+   "method": "GET",
+   "module": "lexbrief/admin/panel.py",
+   "line": 2908
+  },
+  {
+   "path": "/health",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 182
+  },
+  {
+   "path": "/metrics",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 187
+  },
+  {
+   "path": "/dashboard",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 202
+  },
+  {
+   "path": "/newsroom/run",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 213
+  },
+  {
+   "path": "/brand",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 230
+  },
+  {
+   "path": "/brand/seed",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 242
+  },
+  {
+   "path": "/brand/profile",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 252
+  },
+  {
+   "path": "/brand/pillars",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 274
+  },
+  {
+   "path": "/secrets",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 298
+  },
+  {
+   "path": "/secrets",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 309
+  },
+  {
+   "path": "/secrets/<name>/rotate",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 334
+  },
+  {
+   "path": "/secrets/<name>/revoke",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 353
+  },
+  {
+   "path": "/settings",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 369
+  },
+  {
+   "path": "/settings",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 389
+  },
+  {
+   "path": "/research/sources",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 437
+  },
+  {
+   "path": "/research/sources/seed",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 448
+  },
+  {
+   "path": "/research/sources",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 458
+  },
+  {
+   "path": "/research/sources/<source_id>/toggle",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 484
+  },
+  {
+   "path": "/research/topics",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 500
+  },
+  {
+   "path": "/research/topics/<topic_id>/decision",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 532
+  },
+  {
+   "path": "/research/topics/<topic_id>/score",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 554
+  },
+  {
+   "path": "/research/sources/<source_id>/fetch",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 577
+  },
+  {
+   "path": "/scripts/briefs",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 630
+  },
+  {
+   "path": "/scripts",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 640
+  },
+  {
+   "path": "/scripts/generate",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 658
+  },
+  {
+   "path": "/scripts/<item_id>/edit",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 681
+  },
+  {
+   "path": "/scripts/<item_id>",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 701
+  },
+  {
+   "path": "/scripts/<item_id>/diff",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 714
+  },
+  {
+   "path": "/scripts/<item_id>/coverage",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 736
+  },
+  {
+   "path": "/media/tts/providers",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 798
+  },
+  {
+   "path": "/media/assets",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 805
+  },
+  {
+   "path": "/media/provenance",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 841
+  },
+  {
+   "path": "/media/assets/<asset_id>",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 853
+  },
+  {
+   "path": "/media/assets/<asset_id>/provenance",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 868
+  },
+  {
+   "path": "/media/assets/<asset_id>/campaign",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 900
+  },
+  {
+   "path": "/media/export-profiles",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 918
+  },
+  {
+   "path": "/media/render-jobs",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 926
+  },
+  {
+   "path": "/media/render-jobs",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 944
+  },
+  {
+   "path": "/media/render-jobs/<job_id>",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 970
+  },
+  {
+   "path": "/media/qc",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 986
+  },
+  {
+   "path": "/media/ffmpeg",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1002
+  },
+  {
+   "path": "/media/remotion",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1009
+  },
+  {
+   "path": "/publishing/capabilities",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1135
+  },
+  {
+   "path": "/publishing/capabilities/refresh",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1145
+  },
+  {
+   "path": "/publishing/accounts",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1165
+  },
+  {
+   "path": "/publishing/accounts",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1180
+  },
+  {
+   "path": "/publishing/accounts/<account_id>/disable",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1203
+  },
+  {
+   "path": "/publishing/accounts/<account_id>/enable",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1222
+  },
+  {
+   "path": "/publishing/controls",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1238
+  },
+  {
+   "path": "/publishing/controls/pause",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1248
+  },
+  {
+   "path": "/publishing/controls/resume",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1267
+  },
+  {
+   "path": "/publishing/controls/automatic",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1286
+  },
+  {
+   "path": "/publishing/publications",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1307
+  },
+  {
+   "path": "/publishing/publications",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1325
+  },
+  {
+   "path": "/publishing/publications/<publication_id>",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1351
+  },
+  {
+   "path": "/publishing/publications/<publication_id>/validate",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1363
+  },
+  {
+   "path": "/publishing/publications/<publication_id>/schedule",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1379
+  },
+  {
+   "path": "/publishing/publications/<publication_id>/cancel",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1399
+  },
+  {
+   "path": "/publishing/publications/<publication_id>/enqueue",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1415
+  },
+  {
+   "path": "/publishing/publications/<publication_id>/dispatch",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1435
+  },
+  {
+   "path": "/publishing/publications/<publication_id>/verify",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1451
+  },
+  {
+   "path": "/publishing/publications/<publication_id>/mark-posted",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1467
+  },
+  {
+   "path": "/publishing/publications/<publication_id>/manual-package",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1489
+  },
+  {
+   "path": "/publishing/scheduler/run",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1502
+  },
+  {
+   "path": "/publishing/queue/run",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1522
+  },
+  {
+   "path": "/publishing/upcoming",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1542
+  },
+  {
+   "path": "/publishing/counts",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1555
+  },
+  {
+   "path": "/goals",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1714
+  },
+  {
+   "path": "/goals",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1734
+  },
+  {
+   "path": "/goals/<goal_id>",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1763
+  },
+  {
+   "path": "/goals/<goal_id>/update",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1776
+  },
+  {
+   "path": "/goals/<goal_id>/delete",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1793
+  },
+  {
+   "path": "/goals/<goal_id>/measurements",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1807
+  },
+  {
+   "path": "/goals/<goal_id>/measurements",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1822
+  },
+  {
+   "path": "/goals/<goal_id>/measurements/from-analytics",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1848
+  },
+  {
+   "path": "/experiments",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1871
+  },
+  {
+   "path": "/experiments",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1890
+  },
+  {
+   "path": "/experiments/<experiment_id>",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1906
+  },
+  {
+   "path": "/experiments/<experiment_id>/update",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1918
+  },
+  {
+   "path": "/experiments/<experiment_id>/delete",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 1935
+  },
+  {
+   "path": "/performance/compare",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1951
+  },
+  {
+   "path": "/performance/overview",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 1976
+  },
+  {
+   "path": "/newsroom/execute",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 2139
+  },
+  {
+   "path": "/newsroom/runs",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 2161
+  },
+  {
+   "path": "/newsroom/runs/<run_id>",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 2172
+  },
+  {
+   "path": "/newsroom/runs/<run_id>/retry",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 2184
+  },
+  {
+   "path": "/agents",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 2205
+  },
+  {
+   "path": "/agents/register",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 2226
+  },
+  {
+   "path": "/agents/<agent>/toggle",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 2248
+  },
+  {
+   "path": "/knowledge/stats",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 2268
+  },
+  {
+   "path": "/knowledge/search",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 2288
+  },
+  {
+   "path": "/knowledge/entries",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 2309
+  },
+  {
+   "path": "/knowledge/rebuild",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 2329
+  },
+  {
+   "path": "/knowledge/entries",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 2343
+  },
+  {
+   "path": "/schedules",
+   "method": "GET",
+   "module": "lexbrief/studio/api.py",
+   "line": 2368
+  },
+  {
+   "path": "/schedules",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 2388
+  },
+  {
+   "path": "/schedules/<schedule_id>/toggle",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 2414
+  },
+  {
+   "path": "/schedules/due",
+   "method": "POST",
+   "module": "lexbrief/studio/api.py",
+   "line": 2435
+  },
+  {
+   "path": "/studio/newsroom",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 305
+  },
+  {
+   "path": "/studio/newsroom/run",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 319
+  },
+  {
+   "path": "/studio/brand",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 339
+  },
+  {
+   "path": "/studio/brand/seed",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 352
+  },
+  {
+   "path": "/studio/brand/profile",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 365
+  },
+  {
+   "path": "/studio/brand/pillar",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 397
+  },
+  {
+   "path": "/studio/brand/rule",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 431
+  },
+  {
+   "path": "/studio/brand/rule/toggle",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 460
+  },
+  {
+   "path": "/studio/brand/audience",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 476
+  },
+  {
+   "path": "/studio/brand/audience/toggle",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 510
+  },
+  {
+   "path": "/studio/settings",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 531
+  },
+  {
+   "path": "/studio/settings/env",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 552
+  },
+  {
+   "path": "/studio/settings/secret",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 578
+  },
+  {
+   "path": "/studio/settings/secret/revoke",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 601
+  },
+  {
+   "path": "/studio/research",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 631
+  },
+  {
+   "path": "/studio/research/sources/seed",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 689
+  },
+  {
+   "path": "/studio/research/source",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 702
+  },
+  {
+   "path": "/studio/research/source/toggle",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 727
+  },
+  {
+   "path": "/studio/research/topic/action",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 744
+  },
+  {
+   "path": "/studio/research/topic/score",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 770
+  },
+  {
+   "path": "/studio/research/topic/dossier",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 797
+  },
+  {
+   "path": "/studio/research/source/fetch",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 839
+  },
+  {
+   "path": "/studio/scripts",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 863
+  },
+  {
+   "path": "/studio/scripts/generate",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 946
+  },
+  {
+   "path": "/studio/scripts/edit",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 985
+  },
+  {
+   "path": "/studio/publishing",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 1017
+  },
+  {
+   "path": "/studio/publishing/publications/<publication_id>/package",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 1056
+  },
+  {
+   "path": "/studio/publishing/controls/pause",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1073
+  },
+  {
+   "path": "/studio/publishing/controls/resume",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1092
+  },
+  {
+   "path": "/studio/publishing/controls/automatic",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1111
+  },
+  {
+   "path": "/studio/publishing/publications/<publication_id>/mark-posted",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1140
+  },
+  {
+   "path": "/studio/publishing/publications/<publication_id>/cancel",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1173
+  },
+  {
+   "path": "/studio/publishing/publications/<publication_id>/verify",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1197
+  },
+  {
+   "path": "/studio/goals",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 1257
+  },
+  {
+   "path": "/studio/performance",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 1312
+  },
+  {
+   "path": "/studio/goals/create",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1369
+  },
+  {
+   "path": "/studio/goals/<goal_id>/update",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1404
+  },
+  {
+   "path": "/studio/goals/<goal_id>/delete",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1422
+  },
+  {
+   "path": "/studio/goals/<goal_id>/measurements",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1440
+  },
+  {
+   "path": "/studio/goals/<goal_id>/measurements/from-analytics",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1476
+  },
+  {
+   "path": "/studio/experiments/create",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1516
+  },
+  {
+   "path": "/studio/experiments/<experiment_id>/update",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1552
+  },
+  {
+   "path": "/studio/experiments/<experiment_id>/delete",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1570
+  },
+  {
+   "path": "/studio/operations",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 1625
+  },
+  {
+   "path": "/studio/newsroom/execute",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1659
+  },
+  {
+   "path": "/studio/newsroom/runs/<run_id>/retry",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1687
+  },
+  {
+   "path": "/studio/agents/register",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1716
+  },
+  {
+   "path": "/studio/agents/<agent>/toggle",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1743
+  },
+  {
+   "path": "/studio/knowledge",
+   "method": "GET",
+   "module": "lexbrief/studio/web.py",
+   "line": 1768
+  },
+  {
+   "path": "/studio/knowledge/notes",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1819
+  },
+  {
+   "path": "/studio/knowledge/rebuild",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1847
+  },
+  {
+   "path": "/studio/schedules/create",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1867
+  },
+  {
+   "path": "/studio/schedules/<schedule_id>/toggle",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1899
+  },
+  {
+   "path": "/studio/schedules/due",
+   "method": "POST",
+   "module": "lexbrief/studio/web.py",
+   "line": 1929
+  }
+ ],
+ "route_count": 218,
+ "routes_by_module": {
+  "lexbrief/studio/api.py": 98,
+  "lexbrief/admin/panel.py": 66,
+  "lexbrief/studio/web.py": 54
+ },
+ "blueprints": {
+  "studio_api": [
+   "studio_api_bp@lexbrief/studio/api.py"
+  ],
+  "studio_panel": [
+   "studio_bp@lexbrief/studio/web.py"
+  ]
+ },
+ "dest_route_join": {
+  "autopilot": {
+   "by_module": {},
+   "paths": []
+  },
+  "brand": {
+   "by_module": {
+    "lexbrief/studio/api.py": 4,
+    "lexbrief/studio/web.py": 8
+   },
+   "paths": [
+    "/brand",
+    "/brand/pillars",
+    "/brand/profile",
+    "/brand/seed",
+    "/studio/brand",
+    "/studio/brand/audience",
+    "/studio/brand/audience/toggle",
+    "/studio/brand/pillar",
+    "/studio/brand/profile",
+    "/studio/brand/rule",
+    "/studio/brand/rule/toggle",
+    "/studio/brand/seed"
+   ]
+  },
+  "news": {
+   "by_module": {},
+   "paths": []
+  },
+  "legal": {
+   "by_module": {},
+   "paths": []
+  },
+  "research": {
+   "by_module": {
+    "lexbrief/studio/api.py": 8,
+    "lexbrief/studio/web.py": 8
+   },
+   "paths": [
+    "/research/sources",
+    "/research/sources/<source_id>/fetch",
+    "/research/sources/<source_id>/toggle",
+    "/research/sources/seed",
+    "/research/topics",
+    "/research/topics/<topic_id>/decision",
+    "/research/topics/<topic_id>/score",
+    "/studio/research",
+    "/studio/research/source",
+    "/studio/research/source/fetch",
+    "/studio/research/source/toggle",
+    "/studio/research/sources/seed",
+    "/studio/research/topic/action",
+    "/studio/research/topic/dossier",
+    "/studio/research/topic/score"
+   ]
+  },
+  "knowledge": {
+   "by_module": {
+    "lexbrief/studio/api.py": 5,
+    "lexbrief/studio/web.py": 3
+   },
+   "paths": [
+    "/knowledge/entries",
+    "/knowledge/rebuild",
+    "/knowledge/search",
+    "/knowledge/stats",
+    "/studio/knowledge",
+    "/studio/knowledge/notes",
+    "/studio/knowledge/rebuild"
+   ]
+  },
+  "editorial": {
+   "by_module": {},
+   "paths": []
+  },
+  "website": {
+   "by_module": {},
+   "paths": []
+  },
+  "seo": {
+   "by_module": {
+    "lexbrief/admin/panel.py": 3
+   },
+   "paths": [
+    "/studio/seo",
+    "/studio/seo/build",
+    "/studio/seo/ready"
+   ]
+  },
+  "linkedin": {
+   "by_module": {},
+   "paths": []
+  },
+  "instagram": {
+   "by_module": {
+    "lexbrief/admin/panel.py": 11
+   },
+   "paths": [
+    "/instagram",
+    "/instagram/<brief_id>/<pack_stamp>",
+    "/instagram/<brief_id>/<pack_stamp>/choose",
+    "/instagram/<brief_id>/<pack_stamp>/delete",
+    "/instagram/<brief_id>/<pack_stamp>/open-folder",
+    "/instagram/<brief_id>/<pack_stamp>/posted",
+    "/instagram/<brief_id>/<pack_stamp>/ready",
+    "/instagram/<brief_id>/<pack_stamp>/regenerate",
+    "/instagram/<brief_id>/<pack_stamp>/review",
+    "/instagram/generate",
+    "/media/instagram/<path:filename>"
+   ]
+  },
+  "facebook": {
+   "by_module": {},
+   "paths": []
+  },
+  "youtube": {
+   "by_module": {
+    "lexbrief/admin/panel.py": 7
+   },
+   "paths": [
+    "/youtube",
+    "/youtube/<pack_name>",
+    "/youtube/<pack_name>/delete",
+    "/youtube/<pack_name>/download",
+    "/youtube/<pack_name>/open-folder",
+    "/youtube/<pack_name>/ready",
+    "/youtube/generate"
+   ]
+  },
+  "xthreads": {
+   "by_module": {},
+   "paths": []
+  },
+  "calendar": {
+   "by_module": {},
+   "paths": []
+  },
+  "analytics": {
+   "by_module": {
+    "lexbrief/admin/panel.py": 4,
+    "lexbrief/studio/api.py": 1,
+    "lexbrief/studio/web.py": 1
+   },
+   "paths": [
+    "/goals/<goal_id>/measurements/from-analytics",
+    "/studio/analytics",
+    "/studio/analytics/approve",
+    "/studio/analytics/reject",
+    "/studio/analytics/reverse",
+    "/studio/goals/<goal_id>/measurements/from-analytics"
+   ]
+  },
+  "system": {
+   "by_module": {},
+   "paths": []
+  },
+  "global": {
+   "by_module": {},
+   "paths": []
+  },
+  "notifications:pending": {
+   "by_module": {},
+   "paths": []
+  }
+ },
+ "blueprints_unregistered": [],
+ "destinations": [
+  "autopilot|Autopilot Control Room",
+  "brand|Brand Studio",
+  "news|News and Trend Intelligence",
+  "legal|Legal Intelligence",
+  "research|Research and Evidence",
+  "knowledge|Expert Knowledge / RAG",
+  "editorial|Editorial Studio",
+  "website|Website Management",
+  "seo|SEO and Search Console",
+  "linkedin|LinkedIn Studio",
+  "instagram|Instagram Studio",
+  "facebook|Facebook Studio",
+  "youtube|YouTube and Video Studio",
+  "xthreads|X and Threads Studio",
+  "calendar|Publishing Calendar and Queue",
+  "analytics|Analytics and ML Studio",
+  "system|API, Cost, Security and System Health",
+  "global|Emergency pause is ON",
+  "notifications:pending|Pending review notification is present"
+ ],
+ "engines": [
+  {
+   "engine_id": "ENG-01",
+   "engine_name": "AI Model Gateway Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "ai/client.py;ai/cloud.py;ai/gateway.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_auth.py;test_admin_distribute.py;test_admin_panel.py;test_admin_providers.py",
+   "test_module_count": 49,
+   "persistence_tables": "providers=19; provider_calls=304",
+   "persistence_rows_now": "{\"providers\": 19, \"provider_calls\": 312}",
+   "tables_nonzero": 2,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-02",
+   "engine_name": "Model Routing Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "ai/gateway.py;providers/catalogue.py;providers/registry.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_distribute.py;test_admin_panel.py;test_admin_providers.py;test_admin_studio.py",
+   "test_module_count": 47,
+   "persistence_tables": "model_prices=0; providers=19",
+   "persistence_rows_now": "{\"model_prices\": 3, \"providers\": 19}",
+   "tables_nonzero": 2,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-03",
+   "engine_name": "Agent Orchestration Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "orchestrator.py;studio/agents.py;studio/workflow.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_ai_gateway.py;test_ai_prompts_client.py;test_analytics_cli.py;test_budget.py",
+   "test_module_count": 28,
+   "persistence_tables": "workflow_runs=0; workflow_stages=0",
+   "persistence_rows_now": "{\"workflow_runs\": 0, \"workflow_stages\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-04",
+   "engine_name": "Agent Runtime Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "eic.py;experts.py;studio/agents.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_migrations_v13.py;test_phase9_restore_drill.py;test_r5_eic.py;test_r5_experts.py",
+   "test_module_count": 10,
+   "persistence_tables": "agents=0; agent_runs=330; expert_profiles=0",
+   "persistence_rows_now": "{\"agents\": 0, \"agent_runs\": 338, \"expert_profiles\": 0}",
+   "tables_nonzero": 1,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-05",
+   "engine_name": "Skill Execution Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "none",
+   "modules_present_now": "0/0",
+   "modules_absent_now": "none",
+   "test_modules": "none",
+   "test_module_count": 0,
+   "persistence_tables": "none",
+   "persistence_rows_now": "none",
+   "tables_nonzero": 0,
+   "derived_state": "no_module_claimed",
+   "prior_p0_status": "missing",
+   "agree": "pending",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-06",
+   "engine_name": "Tool Execution Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "studio/scripts.py;video/tools.py",
+   "modules_present_now": "2/2",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_cli.py;test_admin_distribute.py;test_admin_providers.py;test_admin_studio.py",
+   "test_module_count": 37,
+   "persistence_tables": "none",
+   "persistence_rows_now": "none",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-07",
+   "engine_name": "Prompt Engineering Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "ai/prompts.py",
+   "modules_present_now": "1/1",
+   "modules_absent_now": "none",
+   "test_modules": "test_ai_prompts_client.py;test_analytics_learning.py;test_r1_cloud_model.py",
+   "test_module_count": 3,
+   "persistence_tables": "none",
+   "persistence_rows_now": "none",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-08",
+   "engine_name": "Memory Engine",
+   "priority": "high",
+   "p0_claimed_modules": "studio/knowledge.py",
+   "modules_present_now": "1/1",
+   "modules_absent_now": "none",
+   "test_modules": "test_analytics_sources.py;test_migrations_v7.py;test_phase9_restore_drill.py;test_r10_desktop.py",
+   "test_module_count": 11,
+   "persistence_tables": "knowledge_entries=0",
+   "persistence_rows_now": "{\"knowledge_entries\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-09",
+   "engine_name": "Agent Evaluation Engine",
+   "priority": "high",
+   "p0_claimed_modules": "analytics_eval.py;connector_eval.py;desktop_eval.py;evaluation.py;expert_eval.py;hardening_eval.py",
+   "modules_present_now": "6/6",
+   "modules_absent_now": "none",
+   "test_modules": "test_ai_gateway.py;test_ai_generator.py;test_analytics_learning.py;test_content_feedback.py",
+   "test_module_count": 17,
+   "persistence_tables": "ml_evaluations=0",
+   "persistence_rows_now": "{\"ml_evaluations\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "partial",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-10",
+   "engine_name": "Source Discovery Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "scraper/registry.py;source_registry.py",
+   "modules_present_now": "2/2",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_panel.py;test_admin_providers.py;test_admin_studio.py;test_ai_gateway.py",
+   "test_module_count": 37,
+   "persistence_tables": "source_registry=0; research_sources=0",
+   "persistence_rows_now": "{\"source_registry\": 0, \"research_sources\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-11",
+   "engine_name": "Data Acquisition Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "ingest.py;scraper/controller.py;scraper/http.py;scraper/rss.py",
+   "modules_present_now": "4/4",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_distribute.py;test_admin_panel.py;test_admin_providers.py;test_admin_studio.py",
+   "test_module_count": 105,
+   "persistence_tables": "fetch_state=0; source_health=0",
+   "persistence_rows_now": "{\"fetch_state\": 0, \"source_health\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-12",
+   "engine_name": "Document Processing Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "ingest.py;passages.py;processing/__init__.py;processing/events.py;processing/pipeline.py;processing/tags.py",
+   "modules_present_now": "6/6",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_panel.py;test_admin_studio.py;test_ai_gateway.py;test_ai_generator.py",
+   "test_module_count": 92,
+   "persistence_tables": "documents=0; document_versions=0; passages=0",
+   "persistence_rows_now": "{\"documents\": 0, \"document_versions\": 0, \"passages\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-13",
+   "engine_name": "Research Planning Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "studio/dossier.py;studio/research.py",
+   "modules_present_now": "2/2",
+   "modules_absent_now": "none",
+   "test_modules": "test_content_cli.py;test_content_lifecycle.py;test_content_sync.py;test_migrations_v13.py",
+   "test_module_count": 24,
+   "persistence_tables": "dossiers=0",
+   "persistence_rows_now": "{\"dossiers\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-14",
+   "engine_name": "Knowledge and RAG Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "retrieval.py;storage/repo.py;studio/knowledge.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_auth.py;test_admin_cli.py;test_admin_distribute.py;test_admin_panel.py",
+   "test_module_count": 137,
+   "persistence_tables": "retrieval_traces=0; knowledge_fts=0",
+   "persistence_rows_now": "{\"retrieval_traces\": 0, \"knowledge_fts\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-15",
+   "engine_name": "Evidence and Citation Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "evidence/__init__.py;evidence/identifiers.py;evidence/ledger.py;evidence/report.py;evidence/text.py",
+   "modules_present_now": "5/5",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_auth.py;test_admin_cli.py;test_admin_distribute.py;test_admin_panel.py",
+   "test_module_count": 147,
+   "persistence_tables": "evidence_claims=1716; evidence_links=1936; citations=0",
+   "persistence_rows_now": "{\"evidence_claims\": 1764, \"evidence_links\": 1992, \"citations\": 272}",
+   "tables_nonzero": 3,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-16",
+   "engine_name": "Legal Intelligence Engine",
+   "priority": "high",
+   "p0_claimed_modules": "legal.py;legal_brief.py;legal_eval.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_studio.py;test_ai_generator.py;test_content_cli.py;test_content_lifecycle.py",
+   "test_module_count": 36,
+   "persistence_tables": "legal_instruments=0; legal_provisions=0; judgment_extractions=0",
+   "persistence_rows_now": "{\"legal_instruments\": 0, \"legal_provisions\": 0, \"judgment_extractions\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_not_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-17",
+   "engine_name": "Event and Entity Intelligence Engine",
+   "priority": "high",
+   "p0_claimed_modules": "analytics/events.py;processing/events.py;watchlists.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_panel.py;test_admin_studio.py;test_ai_generator.py;test_analytics_reports.py",
+   "test_module_count": 52,
+   "persistence_tables": "events=0; topic_entities=0",
+   "persistence_rows_now": "{\"events\": 4605, \"topic_entities\": 0}",
+   "tables_nonzero": 1,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-18",
+   "engine_name": "Cross-domain Synthesis Engine",
+   "priority": "high",
+   "p0_claimed_modules": "studio/research.py",
+   "modules_present_now": "1/1",
+   "modules_absent_now": "none",
+   "test_modules": "test_content_cli.py;test_content_lifecycle.py;test_content_sync.py;test_migrations_v7.py",
+   "test_module_count": 16,
+   "persistence_tables": "expert_reports=0; expert_conflicts=0",
+   "persistence_rows_now": "{\"expert_reports\": 0, \"expert_conflicts\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-19",
+   "engine_name": "Content Strategy Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "content/__init__.py;content/backfill.py;content/feedback.py;content/items.py;content/lifecycle.py;content/profiles.py",
+   "modules_present_now": "6/6",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_providers.py;test_admin_studio.py;test_ai_gateway.py;test_ai_generator.py",
+   "test_module_count": 103,
+   "persistence_tables": "ideas=0; content_items=0; discovered_topics=0",
+   "persistence_rows_now": "{\"ideas\": 0, \"content_items\": 109, \"discovered_topics\": 0}",
+   "tables_nonzero": 1,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-20",
+   "engine_name": "Brand Intelligence Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "content/profiles.py;studio/brand.py",
+   "modules_present_now": "2/2",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_studio.py;test_ai_generator.py;test_analytics_cli.py;test_analytics_learning.py",
+   "test_module_count": 22,
+   "persistence_tables": "brand_profiles=0; brand_pillars=0",
+   "persistence_rows_now": "{\"brand_profiles\": 0, \"brand_pillars\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-21",
+   "engine_name": "Content Generation Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "ai/generator.py;legal_brief.py;newsletter.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_providers.py;test_admin_studio.py;test_ai_gateway.py;test_ai_generator.py",
+   "test_module_count": 28,
+   "persistence_tables": "briefs=0; editorial_briefs=0",
+   "persistence_rows_now": "{\"briefs\": 109, \"editorial_briefs\": 0}",
+   "tables_nonzero": 1,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "partial",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-22",
+   "engine_name": "Platform Adaptation Engine",
+   "priority": "high",
+   "p0_claimed_modules": "distribute/carousel.py;distribute/controls.py;distribute/credentials.py;distribute/http.py;distribute/instagram.py;distribute/packages.py",
+   "modules_present_now": "6/6",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_auth.py;test_admin_cli.py;test_admin_distribute.py;test_admin_panel.py",
+   "test_module_count": 116,
+   "persistence_tables": "editorial_adaptations=0",
+   "persistence_rows_now": "{\"editorial_adaptations\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-23",
+   "engine_name": "Creative and Media Engine",
+   "priority": "high",
+   "p0_claimed_modules": "creative/__init__.py;creative/library.py;creative/render.py;creative/studio.py;creative/templates.py;media/__init__.py",
+   "modules_present_now": "6/6",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_distribute.py;test_admin_panel.py;test_admin_providers.py;test_admin_studio.py",
+   "test_module_count": 93,
+   "persistence_tables": "media_assets=0; video_projects=0",
+   "persistence_rows_now": "{\"media_assets\": 15, \"video_projects\": 0}",
+   "tables_nonzero": 1,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-24",
+   "engine_name": "Editorial Quality Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "qc.py;studio/review.py",
+   "modules_present_now": "2/2",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_distribute.py;test_admin_panel.py;test_admin_studio.py;test_ai_gateway.py",
+   "test_module_count": 67,
+   "persistence_tables": "qc_gates=0; qc_runs=0; qc_scores=0; review_queue=0",
+   "persistence_rows_now": "{\"qc_gates\": 0, \"qc_runs\": 0, \"qc_scores\": 0, \"review_queue\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-25",
+   "engine_name": "Publishing and Distribution Engine",
+   "priority": "high",
+   "p0_claimed_modules": "distribute/carousel.py;distribute/controls.py;distribute/credentials.py;distribute/http.py;distribute/instagram.py;distribute/packages.py",
+   "modules_present_now": "6/6",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_auth.py;test_admin_cli.py;test_admin_distribute.py;test_admin_panel.py",
+   "test_module_count": 116,
+   "persistence_tables": "publications=5; publication_records=0",
+   "persistence_rows_now": "{\"publications\": 5, \"publication_records\": 0}",
+   "tables_nonzero": 1,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-26",
+   "engine_name": "Analytics and Growth Engine",
+   "priority": "high",
+   "p0_claimed_modules": "analytics/cohorts.py;analytics/events.py;analytics/learning.py;analytics/ml.py;analytics/reports.py;analytics/review.py",
+   "modules_present_now": "6/6",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_auth.py;test_admin_cli.py;test_admin_distribute.py;test_admin_panel.py",
+   "test_module_count": 131,
+   "persistence_tables": "analytics_events=0; goals=0; experiments=0",
+   "persistence_rows_now": "{\"analytics_events\": 0, \"goals\": 0, \"experiments\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-27",
+   "engine_name": "API and Integration Management Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "connectors.py;distribute/credentials.py;providers/__init__.py;providers/catalogue.py;providers/checks.py;providers/flux.py",
+   "modules_present_now": "6/6",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_auth.py;test_admin_cli.py;test_admin_distribute.py;test_admin_panel.py",
+   "test_module_count": 81,
+   "persistence_tables": "providers=19; secret_refs=0; channel_connectors=0",
+   "persistence_rows_now": "{\"providers\": 19, \"secret_refs\": 0, \"channel_connectors\": 0}",
+   "tables_nonzero": 1,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-28",
+   "engine_name": "Workflow and Scheduling Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "jobs.py;maintenance.py;worker.py;workqueue.py",
+   "modules_present_now": "4/4",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_distribute.py;test_admin_panel.py;test_admin_providers.py;test_admin_studio.py",
+   "test_module_count": 30,
+   "persistence_tables": "jobs=71; workers=0",
+   "persistence_rows_now": "{\"jobs\": 72, \"workers\": 0}",
+   "tables_nonzero": 1,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-29",
+   "engine_name": "Security and Permission Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "admin/auth.py;console_guard.py;dns_gate.py;policy.py;studio/netguard.py",
+   "modules_present_now": "5/5",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_auth.py;test_admin_cli.py;test_admin_distribute.py;test_admin_panel.py",
+   "test_module_count": 84,
+   "persistence_tables": "audit_logs=0",
+   "persistence_rows_now": "{\"audit_logs\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-30",
+   "engine_name": "Approval and Policy Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "content/lifecycle.py;policy.py;studio/approval.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_providers.py;test_admin_studio.py;test_ai_gateway.py;test_ai_generator.py",
+   "test_module_count": 73,
+   "persistence_tables": "campaign_approvals=0; publish_controls=6",
+   "persistence_rows_now": "{\"campaign_approvals\": 0, \"publish_controls\": 6}",
+   "tables_nonzero": 1,
+   "derived_state": "present_tested_with_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-31",
+   "engine_name": "Budget and Resource Engine",
+   "priority": "critical",
+   "p0_claimed_modules": "budget.py;hosting_costs.py;resources.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_studio.py;test_ai_gateway.py;test_ai_generator.py;test_analytics_learning.py",
+   "test_module_count": 26,
+   "persistence_tables": "budget_ledger=0; hosting_costs=0",
+   "persistence_rows_now": "{\"budget_ledger\": 0, \"hosting_costs\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "partial",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-32",
+   "engine_name": "Audit and Observability Engine",
+   "priority": "high",
+   "p0_claimed_modules": "actionlog.py;observability.py;runlog.py;studio/audit.py",
+   "modules_present_now": "4/4",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_distribute.py;test_admin_panel.py;test_admin_providers.py;test_admin_studio.py",
+   "test_module_count": 58,
+   "persistence_tables": "audit_logs=0",
+   "persistence_rows_now": "{\"audit_logs\": 0}",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-33",
+   "engine_name": "Backup and Recovery Engine",
+   "priority": "high",
+   "p0_claimed_modules": "backup.py;restore.py;restore_cli.py",
+   "modules_present_now": "3/3",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_cli.py;test_admin_panel.py;test_admin_providers.py;test_admin_studio.py",
+   "test_module_count": 55,
+   "persistence_tables": "none",
+   "persistence_rows_now": "none",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_and_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  },
+  {
+   "engine_id": "ENG-34",
+   "engine_name": "Notification Engine",
+   "priority": "medium",
+   "p0_claimed_modules": "notifications.py",
+   "modules_present_now": "1/1",
+   "modules_absent_now": "none",
+   "test_modules": "test_admin_panel.py;test_notifications.py;test_r10_desktop.py",
+   "test_module_count": 3,
+   "persistence_tables": "none",
+   "persistence_rows_now": "none",
+   "tables_nonzero": 0,
+   "derived_state": "present_tested_zero_live_rows",
+   "prior_p0_status": "implemented_not_verified",
+   "agree": "yes",
+   "evidence": "paths re-tested against git ls-files at 5215b72 and row counts from the live database opened mode=ro"
+  }
+ ],
+ "workspaces": [
+  {
+   "workspace_id": "UI-01",
+   "workspace_name": "Command Centre",
+   "purpose": "Overview of research, drafts, approvals, workflows, agent health, source health, provider status, budget and incidents.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "none",
+   "candidate_routes": "none",
+   "module_count": 0,
+   "route_count": 0,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "UNRELIABLE generic-token match (count saturated at 0 of 218 routes)"
+  },
+  {
+   "workspace_id": "UI-02",
+   "workspace_name": "Newsroom and Discovery",
+   "purpose": "Source registry, ingestion, trend/current-affairs monitoring, entities, events, relevance, risk and watchlists.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio_newsroom.html;lexbrief/studio/newsroom.py",
+   "candidate_routes": "/newsroom/execute;/newsroom/run;/newsroom/runs;/newsroom/runs/<run_id>;/newsroom/runs/<run_id>/retry;/studio/newsroom",
+   "module_count": 2,
+   "route_count": 9,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "weak-name-heuristic"
+  },
+  {
+   "workspace_id": "UI-03",
+   "workspace_name": "Research Workbench",
+   "purpose": "Research requests, planning, specialist routing, dossier progress, evidence, contradictions, findings and export.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio_research.html;lexbrief/studio/research.py",
+   "candidate_routes": "/research/sources;/research/sources/<source_id>/fetch;/research/sources/<source_id>/toggle;/research/sources/seed;/research/topics;/research/topics/<topic_id>/decision",
+   "module_count": 2,
+   "route_count": 15,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "weak-name-heuristic"
+  },
+  {
+   "workspace_id": "UI-04",
+   "workspace_name": "Legal Intelligence",
+   "purpose": "Legislation lifecycle, Gazette, commencement, judgments, citations, precedent and legal dossiers.",
+   "desktop_destination_title": "Legal Intelligence",
+   "desktop_destination_id": "legal",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/legal.py;lexbrief/legal_brief.py;lexbrief/legal_eval.py",
+   "candidate_routes": "none",
+   "module_count": 3,
+   "route_count": 0,
+   "dest_own_route_paths": "",
+   "dest_route_counts": "{}",
+   "join_confidence": "title"
+  },
+  {
+   "workspace_id": "UI-05",
+   "workspace_name": "Finance and Business Intelligence",
+   "purpose": "Financial regulation, markets, corporate finance, accounting, taxation, economics and business research.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/scraper/sources/businessstandard.py",
+   "candidate_routes": "none",
+   "module_count": 1,
+   "route_count": 0,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "UNRELIABLE generic-token match (count saturated at 0 of 218 routes)"
+  },
+  {
+   "workspace_id": "UI-06",
+   "workspace_name": "Technology and AI Intelligence",
+   "purpose": "AI, LLMs, software releases, technical papers, GitHub, AI policy and technical research.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "none",
+   "candidate_routes": "none",
+   "module_count": 0,
+   "route_count": 0,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "UNRELIABLE generic-token match (count saturated at 0 of 218 routes)"
+  },
+  {
+   "workspace_id": "UI-07",
+   "workspace_name": "Knowledge Base and RAG",
+   "purpose": "Document upload, collections, parsing, indexing, retrieval, provenance, access and retention.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/base.html;lexbrief/admin/templates/studio_knowledge.html;lexbrief/scraper/base.py;lexbrief/studio/knowledge.py",
+   "candidate_routes": "/knowledge/entries;/knowledge/rebuild;/knowledge/search;/knowledge/stats;/studio/knowledge;/studio/knowledge/notes",
+   "module_count": 4,
+   "route_count": 7,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "weak-name-heuristic"
+  },
+  {
+   "workspace_id": "UI-08",
+   "workspace_name": "Agent Studio",
+   "purpose": "Agent registry, profile configuration, model/skill/tool assignments, permissions, limits and evaluation.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio.html;lexbrief/admin/templates/studio_analytics.html;lexbrief/admin/templates/studio_brand.html;lexbrief/admin/templates/studio_evidence.html;lexbrief/admin/templates/studio_goals.html",
+   "candidate_routes": "/agents;/agents/<agent>/toggle;/agents/register;/brand;/brand/pillars;/brand/profile",
+   "module_count": 20,
+   "route_count": 163,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "UNRELIABLE generic-token match (count saturated at 163 of 218 routes)"
+  },
+  {
+   "workspace_id": "UI-09",
+   "workspace_name": "Skills and Tools Studio",
+   "purpose": "Skill manifests, schemas, dependencies, permissions, tools, testing, versioning and rollback.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio.html;lexbrief/admin/templates/studio_analytics.html;lexbrief/admin/templates/studio_brand.html;lexbrief/admin/templates/studio_evidence.html;lexbrief/admin/templates/studio_goals.html",
+   "candidate_routes": "/agents;/agents/<agent>/toggle;/agents/register;/brand;/brand/pillars;/brand/profile",
+   "module_count": 20,
+   "route_count": 163,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "UNRELIABLE generic-token match (count saturated at 163 of 218 routes)"
+  },
+  {
+   "workspace_id": "UI-10",
+   "workspace_name": "Prompt Studio",
+   "purpose": "Prompt registry, templates, context assembly, structured outputs, version comparison, golden tests and rollback.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio.html;lexbrief/admin/templates/studio_analytics.html;lexbrief/admin/templates/studio_brand.html;lexbrief/admin/templates/studio_evidence.html;lexbrief/admin/templates/studio_goals.html",
+   "candidate_routes": "/agents;/agents/<agent>/toggle;/agents/register;/brand;/brand/pillars;/brand/profile",
+   "module_count": 21,
+   "route_count": 163,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "UNRELIABLE generic-token match (count saturated at 163 of 218 routes)"
+  },
+  {
+   "workspace_id": "UI-11",
+   "workspace_name": "Editorial Studio",
+   "purpose": "Ideas, angles, briefs, articles, LinkedIn/X drafts, newsletters, content versions and evidence-linked review.",
+   "desktop_destination_title": "Editorial Studio",
+   "desktop_destination_id": "editorial",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio.html;lexbrief/admin/templates/studio_analytics.html;lexbrief/admin/templates/studio_brand.html;lexbrief/admin/templates/studio_evidence.html;lexbrief/admin/templates/studio_goals.html",
+   "candidate_routes": "/agents;/agents/<agent>/toggle;/agents/register;/brand;/brand/pillars;/brand/profile",
+   "module_count": 19,
+   "route_count": 163,
+   "dest_own_route_paths": "",
+   "dest_route_counts": "{}",
+   "join_confidence": "title"
+  },
+  {
+   "workspace_id": "UI-12",
+   "workspace_name": "Creative Studio",
+   "purpose": "Images, infographics, carousels, storyboards, video, media library and rights provenance.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio.html;lexbrief/admin/templates/studio_analytics.html;lexbrief/admin/templates/studio_brand.html;lexbrief/admin/templates/studio_evidence.html;lexbrief/admin/templates/studio_goals.html",
+   "candidate_routes": "/agents;/agents/<agent>/toggle;/agents/register;/brand;/brand/pillars;/brand/profile",
+   "module_count": 19,
+   "route_count": 163,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "UNRELIABLE generic-token match (count saturated at 163 of 218 routes)"
+  },
+  {
+   "workspace_id": "UI-13",
+   "workspace_name": "Brand Studio",
+   "purpose": "Owner-approved identity, biography, expertise boundaries, audience, pillars, voice, projects and portfolio.",
+   "desktop_destination_title": "Brand Studio",
+   "desktop_destination_id": "brand",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio.html;lexbrief/admin/templates/studio_analytics.html;lexbrief/admin/templates/studio_brand.html;lexbrief/admin/templates/studio_evidence.html;lexbrief/admin/templates/studio_goals.html",
+   "candidate_routes": "/agents;/agents/<agent>/toggle;/agents/register;/brand;/brand/pillars;/brand/profile",
+   "module_count": 20,
+   "route_count": 163,
+   "dest_own_route_paths": "/brand;/brand/pillars;/brand/profile;/brand/seed;/studio/brand;/studio/brand/audience;/studio/brand/audience/toggle;/studio/brand/pillar;/studio/brand/profile;/studio/brand/rule;/studio/brand/rule/toggle;/studio/brand/se",
+   "dest_route_counts": "{\"lexbrief/studio/api.py\": 4, \"lexbrief/studio/web.py\": 8}",
+   "join_confidence": "title"
+  },
+  {
+   "workspace_id": "UI-14",
+   "workspace_name": "Publishing Centre",
+   "purpose": "Accounts, connector capabilities, approvals, version freezes, calendar, publication, remote read-back and manual packages.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio_publishing.html;lexbrief/publishing.py;lexbrief/studio/publishing.py",
+   "candidate_routes": "/publishing/accounts;/publishing/accounts/<account_id>/disable;/publishing/accounts/<account_id>/enable;/publishing/capabilities;/publishing/capabilities/refresh;/publishing/controls",
+   "module_count": 3,
+   "route_count": 31,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "weak-name-heuristic"
+  },
+  {
+   "workspace_id": "UI-15",
+   "workspace_name": "Analytics and Goals",
+   "purpose": "Research, editorial, platform, website and professional outcomes, metrics, goals and experiments.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio_analytics.html;lexbrief/admin/templates/studio_goals.html;lexbrief/analytics_cli.py;lexbrief/analytics_eval.py;lexbrief/studio/goals.py",
+   "candidate_routes": "/goals;/goals/<goal_id>;/goals/<goal_id>/delete;/goals/<goal_id>/measurements;/goals/<goal_id>/measurements/from-analytics;/goals/<goal_id>/update",
+   "module_count": 5,
+   "route_count": 16,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "weak-name-heuristic"
+  },
+  {
+   "workspace_id": "UI-16",
+   "workspace_name": "PR and Opportunities",
+   "purpose": "Approved identity monitoring, mentions, conferences, publications, internships, collaborations and response drafts.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "none",
+   "candidate_routes": "none",
+   "module_count": 0,
+   "route_count": 0,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "UNRELIABLE generic-token match (count saturated at 0 of 218 routes)"
+  },
+  {
+   "workspace_id": "UI-17",
+   "workspace_name": "Settings and Operations",
+   "purpose": "Providers, credentials, model routing, budgets, security, jobs, logs, backups, incidents and system health.",
+   "desktop_destination_title": "none",
+   "desktop_destination_id": "none",
+   "id_in_destinations": "no",
+   "candidate_modules": "lexbrief/admin/templates/studio_operations.html;lexbrief/admin/templates/studio_settings.html;lexbrief/studio/envsettings.py",
+   "candidate_routes": "/settings;/studio/operations;/studio/settings;/studio/settings/env;/studio/settings/secret;/studio/settings/secret/revoke",
+   "module_count": 3,
+   "route_count": 6,
+   "dest_own_route_paths": "no_destination_match",
+   "dest_route_counts": "none",
+   "join_confidence": "weak-name-heuristic"
+  }
+ ],
+ "db_rows": {
+  "meta": 1,
+  "articles": 5139,
+  "events": 4605,
+  "event_sources": 5139,
+  "briefs": 109,
+  "runs": 256,
+  "content_items": 109,
+  "content_versions": 132,
+  "content_states": 159,
+  "dossiers": 0,
+  "citations": 272,
+  "evidence_claims": 1764,
+  "evidence_links": 1992,
+  "editorial_feedback": 0,
+  "editorial_profiles": 0,
+  "seo_records": 36,
+  "media_assets": 15,
+  "video_projects": 0,
+  "video_scenes": 0,
+  "providers": 19,
+  "jobs": 72,
+  "source_health": 0,
+  "analytics_snapshots": 0,
+  "publish_controls": 6,
+  "schema_migrations": 12,
+  "model_prices": 3,
+  "budget_ledger": 0,
+  "verification_reports": 5,
+  "provider_calls": 312,
+  "agent_runs": 338,
+  "publications": 5,
+  "analytics_observations": 0,
+  "analytics_reports": 0,
+  "profile_proposals": 0,
+  "brand_profiles": 0,
+  "brand_pillars": 0,
+  "editorial_series": 0,
+  "editorial_rules": 0,
+  "audience_segments": 0,
+  "brand_templates": 0,
+  "research_sources": 0,
+  "discovered_topics": 0,
+  "topic_entities": 0,
+  "topic_scores": 0,
+  "ideas": 0,
+  "campaigns": 0,
+  "campaign_approvals": 0,
+  "workflow_runs": 0,
+  "workflow_stages": 0,
+  "agents": 0,
+  "goals": 0,
+  "goal_measurements": 0,
+  "social_accounts": 0,
+  "secret_refs": 0,
+  "audit_logs": 0,
+  "knowledge_entries": 0,
+  "knowledge_fts": 0,
+  "knowledge_fts_data": 2,
+  "knowledge_fts_idx": 0,
+  "knowledge_fts_content": 0,
+  "knowledge_fts_docsize": 0,
+  "knowledge_fts_config": 1,
+  "publication_records": 0,
+  "experiments": 0,
+  "hosting_costs": 0,
+  "workers": 0,
+  "source_registry": 0,
+  "documents": 0,
+  "document_versions": 0,
+  "passages": 0,
+  "fetch_state": 0,
+  "retrieval_traces": 0,
+  "legal_instruments": 0,
+  "legal_dates": 0,
+  "legal_instrument_versions": 0,
+  "legal_provisions": 0,
+  "section_diffs": 0,
+  "judgment_extractions": 0,
+  "precedent_treatments": 0,
+  "watchlists": 0,
+  "legal_alerts": 0,
+  "legal_lifecycle_events": 0,
+  "legal_briefs": 0,
+  "expert_profiles": 0,
+  "expert_reports": 0,
+  "expert_conflicts": 0,
+  "editorial_briefs": 0,
+  "editorial_adaptations": 0,
+  "qc_runs": 0,
+  "qc_gates": 0,
+  "qc_scores": 0,
+  "qc_policies": 0,
+  "review_queue": 0,
+  "incident_cases": 0,
+  "incident_evidence": 0,
+  "incident_actions": 0,
+  "site_pages": 0,
+  "site_page_revisions": 0,
+  "site_redirects": 0,
+  "site_deploys": 0,
+  "newsletter_subscribers": 0,
+  "newsletter_events": 0,
+  "dns_zone_backups": 0,
+  "dns_change_requests": 0,
+  "channel_connectors": 0,
+  "connector_health_checks": 0,
+  "analytics_events": 0,
+  "content_features": 0,
+  "metric_definitions": 0,
+  "analytics_recommendations": 0,
+  "ml_models": 0,
+  "ml_evaluations": 0,
+  "ml_predictions": 0,
+  "ai_visibility_events": 0
+ },
+ "stubs": [],
+ "todo_modules": [
+  "lexbrief/admin/panel.py",
+  "lexbrief/admin/static/panel.css",
+  "lexbrief/admin/templates/cms.html",
+  "lexbrief/admin/templates/dashboard.html",
+  "lexbrief/admin/templates/distribute.html",
+  "lexbrief/admin/templates/providers.html",
+  "lexbrief/admin/templates/studio.html",
+  "lexbrief/admin/templates/studio_analytics.html",
+  "lexbrief/admin/templates/studio_brand.html",
+  "lexbrief/admin/templates/studio_evidence.html",
+  "lexbrief/admin/templates/studio_media.html",
+  "lexbrief/admin/templates/studio_operations.html",
+  "lexbrief/admin/templates/studio_research.html",
+  "lexbrief/admin/templates/studio_seo.html",
+  "lexbrief/admin/templates/studio_settings.html",
+  "lexbrief/admin/templates/studio_video.html",
+  "lexbrief/admin/templates/youtube.html",
+  "lexbrief/cli.py",
+  "lexbrief/creative/render.py",
+  "lexbrief/creative/studio.py"
+ ],
+ "todo_count": 44,
+ "duplicate_names": {
+  "__init__.py": 18,
+  "__main__.py": 2,
+  "jobs.py": 2,
+  "events.py": 2,
+  "review.py": 2,
+  "store.py": 2,
+  "profiles.py": 2,
+  "studio.py": 3,
+  "http.py": 2,
+  "instagram.py": 2,
+  "website.py": 2,
+  "youtube.py": 2,
+  "text.py": 2,
+  "worker.py": 2,
+  "audit.py": 3,
+  "registry.py": 2,
+  "publishing.py": 2
+ },
+ "connect_outside_storage": [
+  {
+   "module": "lexbrief/admin/panel.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/analytics_cli.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/analytics_eval.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/backup.py",
+   "count": 3
+  },
+  {
+   "module": "lexbrief/connector_eval.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/console_guard.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/desktop_eval.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/expert_eval.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/hardening.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/hardening_eval.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/legal_eval.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/qc_eval.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/restore.py",
+   "count": 5
+  },
+  {
+   "module": "lexbrief/retrieval_eval.py",
+   "count": 1
+  },
+  {
+   "module": "lexbrief/startup.py",
+   "count": 4
+  },
+  {
+   "module": "lexbrief/website_eval.py",
+   "count": 1
+  }
+ ],
+ "migration_modules": [
+  "lexbrief/storage/migrations.py",
+  "lexbrief/storage/migrations_v12.py",
+  "lexbrief/storage/migrations_v13.py",
+  "lexbrief/storage/migrations_v14.py",
+  "lexbrief/storage/migrations_v15.py",
+  "lexbrief/storage/migrations_v16.py",
+  "lexbrief/storage/migrations_v17.py"
+ ],
+ "adapters": {
+  "scraper": 14,
+  "distribute": 11
+ },
+ "tree_identity": {
+  "published_archive_114e9d5": {
+   "their_files": 50,
+   "our_files": 246,
+   "common": 50,
+   "identical_blobs": 38,
+   "differing_blobs": 12,
+   "only_in_head": 196,
+   "only_in_theirs": 0,
+   "only_in_theirs_sample": []
+  }
+ },
+ "fb01": {
+  "head": "5215b721109a005af70cbe49972242054041450a",
+  "oldest_open_job_h": 395.47,
+  "isolation": {
+   "files": 159,
+   "mem": 63,
+   "tmp": 105,
+   "tmpf": 0,
+   "root": 81,
+   "settings": 69,
+   "storage": 113,
+   "iso": 137,
+   "storage_no_isolation": 0,
+   "storage_no_isolation_list": [],
+   "settings_no_isolation": 3,
+   "settings_no_isolation_list": [
+    "tests/test_ai_prompts_client.py",
+    "tests/test_evaluation.py",
+    "tests/test_policy.py"
+   ]
+  },
+  "guards": {
+   "LEXBRIEF_TEST_ROOT": "absent",
+   "require_test_root": "absent",
+   "assert_not_production": "absent"
+  }
+ }
+}

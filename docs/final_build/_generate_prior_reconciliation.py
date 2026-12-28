@@ -928,15 +928,31 @@ w("| oldest open job | {} |".format(
 w("| last job completed `ok` | {} |".format(db_probe.get("last_ok") or "none"))
 w("| owner decisions still open | {} of 8 (`OD-02`…`OD-08`) |".format(
     sum(1 for r in by_type.get("owner_decision", []) if r["status_assigned"] != "verified")))
+_pack = {p: len([l for l in sh("git", "ls-files", p).splitlines() if l.strip()])
+         for p in ("docs/manifest_v1", "docs/final_build")}
+_remote = {}
+for _l in sh("git", "ls-remote", "--heads", "origin").splitlines():
+    if "\trefs/" in _l:
+        _remote[_l.split("\t")[1].strip()] = _l.split()[0]
+_pub_head = sh("git", "rev-parse", "HEAD").strip()
+_wt = [l for l in sh("git", "status", "--porcelain", "docs/manifest_v1",
+                     "docs/final_build").splitlines() if l.strip()]
+_mb = sh("git", "merge-base", "HEAD", other_head).strip() if other_head else ""
+_MB_TEXT = _mb[:7] + " (shared ancestry)" if _mb else \
+    "nothing — exit 1, the histories remain unrelated"
 w("| the two `Agent_J` trees | `C:\\LexBrief` at `{}`, `Agent_j` at `{}`, zero shared "
   "objects |".format(head[:7], other_head or "pending"))
-w("| publish state | no commit, no push; the audit pack itself is still `?? docs/manifest_v1/` |")
+w("| publish state | `origin/main` = {} ({}) · `docs/manifest_v1` tracked {} · "
+  "`docs/final_build` tracked {} · uncommitted in those dirs {} |".format(
+    _remote.get("refs/heads/main", "unreachable")[:7],
+    "matches local HEAD" if _remote.get("refs/heads/main") == _pub_head else "differs",
+    _pack["docs/manifest_v1"], _pack["docs/final_build"], len(_wt)))
 w("")
-w("`FB-02` requires a fresh test baseline \"on the exact current HEAD\". Record the "
-  "consequence of the last row above before that runs: HEAD `{}` does **not** contain "
-  "`docs/manifest_v1/` or the two authorised documentation edits, so a baseline taken "
-  "against it is not reproducible from committed state. Left uncommitted deliberately, "
-  "per the git-safety clause; noted as a limitation rather than resolved.".format(head[:7]))
+w("`FB-02` requires a fresh test baseline \"on the exact current HEAD\". Measured here: "
+  "HEAD `{}` tracks {} file(s) under `docs/manifest_v1/` and {} under `docs/final_build/`, "
+  "with {} path(s) in those directories still uncommitted — i.e. the pack is reproducible "
+  "from committed state apart from files this very run wrote.".format(
+    head[:7], _pack["docs/manifest_v1"], _pack["docs/final_build"], len(_wt)))
 w("")
 w("## 8. The next executable Goal, from verified dependencies")
 w("")
@@ -1024,15 +1040,24 @@ gaps = [
      "R11 sign-off, FB-22, FB-25",
      "Owner decision D-1 (drain / cancel / leave)."),
     ("G-5", "P1", "Two repositories, one remote, no shared history",
-     "`C:\\LexBrief` at `{}` ({} commits) and `Agent_j` at `{}`; `git merge-base` between "
-     "them fails.".format(head[:7], commits, other_head or "pending"),
+     "`C:\\LexBrief` at `{}` ({} commits) and `Agent_j` at `{}`; `git merge-base HEAD {}` "
+     "returns {} (re-checked this run). `origin/main` = `{}`; the prior tip survives as "
+     "`{}`.".format(
+         head[:7], commits, other_head or "pending", other_head or "?", _MB_TEXT,
+         (_remote.get("refs/heads/main") or "unreachable")[:7],
+         "refs/heads/archive/agent-j-main-20261228"
+         if "refs/heads/archive/agent-j-main-20261228" in _remote else "no archive ref"),
      "FB-01, FB-25, and any `git push`",
-     "Owner decision D-3. Destructive either way."),
+     "**Overtaken by events** — resolved 2026-12-28 by the owner-authorised force-push of "
+     "`main`, with the old tip retained server-side. Destructive either way; `P0_GATE_"
+     "SUMMARY.md:62` recorded force-push as \"Not proposed\" and is now stale."),
     ("G-6", "P1", "Evidence is not in version control",
-     "`docs/manifest_v1/` and `docs/final_build/` are untracked; HEAD `{}` cannot "
-     "reproduce either pack.".format(head[:7]),
+     "`docs/manifest_v1` tracked {} · `docs/final_build` tracked {} at HEAD `{}` · {} "
+     "path(s) in them uncommitted.".format(
+         _pack["docs/manifest_v1"], _pack["docs/final_build"], head[:7], len(_wt)),
      "FB-00 acceptance, FB-02 SHA recording",
-     "Owner authorisation to commit."),
+     "**Closed** for the committed portion (owner authorisation used, commit `5215b72`); "
+     "the residual uncommitted paths are those written by this run."),
     ("G-7", "P2", "The new plan does not cite the register it continues from",
      "{} of {} prior IDs appear nowhere in the FB manifest.".format(
          len(unmapped), len(csv_rows)),
