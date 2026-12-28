@@ -1,0 +1,14 @@
+RUN 2026-12-27T19:04:28+00:00 HEAD 0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c
+INPUT MANIFEST_TRACEABILITY_MATRIX.csv sha 3eee5d82336742579b4fa0b5ee741392ff0606944521267f693381c512c1dee6
+ROWS matrix=218 tasks=38 others=180
+TASKS verified=4 open=34
+DANGLING_DEPS none
+WAVES [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] CYCLES none
+OPEN_NON_TASK 171 by_type={'core_agent': 13, 'engine': 28, 'owner_decision': 7, 'release_gate': 8, 'required_documentation': 35, 'skill': 24, 'specialist_profile': 30, 'user_workflow': 9, 'workspace': 17}
+VERIFIED basis tested=3/4 exercised=0/4 · never_exercised=38/38
+NON_TASK_TABLE_ROWS 58 largest=[('events', 4591), ('evidence_links', 1955), ('evidence_claims', 1734), ('agent_runs', 332), ('provider_calls', 306), ('citations', 268)]
+BRAND_ROWS 89
+BRAND_ID_CLASH 0
+PHASE0_IDS 62 CLASH 35
+BRAND_OVERLAP pairs=1 strong=0 top=[('P5-01', 'CNT-005', 0.20833333333333334)]
+FILE CORRECTED_BACKLOG.md 41060 B sha 3335c4ddbf8b72a6cf399eb7949b76013a030b5cc56d3c520927ce2adba09e15

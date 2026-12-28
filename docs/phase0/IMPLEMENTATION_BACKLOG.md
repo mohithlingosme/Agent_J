@@ -1,5 +1,23 @@
 # Implementation backlog
 
+> **⚠ Namespace collision — superseded as a task register.** The `P<n>-<nn>` IDs in
+> this document are **not** the IDs in the master manifest
+> (`C:\Users\mohit\Downloads\tasks.json`, `document_type:
+> qoder_development_task_manifest`). 31 of the manifest's 38 task IDs reuse this shape
+> with different meanings — `P1-01` is "private repo + baseline tag" here and
+> "coherent application shell" there; `P4-02` is "dossier service" here and "skill
+> registry" there; `P9-02` is "PySide6 shell" here and "final handover" there. Commits
+> `6ba7850` and `f29eb2a` use the meaning given here. Only `P0-01`…`P0-04` and
+> `P2-04`…`P2-06` mean the same thing in both.
+>
+> **The authoritative register is [`docs/manifest_v1/`](../manifest_v1/)** —
+> `MANIFEST_TRACEABILITY_MATRIX.csv` for the crosswalk, `CORRECTED_BACKLOG.md` for the
+> remaining work, `OWNER_DECISION_LIST.md` for what is gated on the owner. Manifest
+> tasks are written `M-P1-01` in prose and this document's own IDs as `B-P1-01`.
+>
+> This file is **retained for history** as a Phase 0 deliverable (11 of 13). Its
+> content is not deleted or rewritten; nothing in it is a current status source.
+
 **Phase 0 deliverable 11 of 13.** A separate backlog for the cloud product. It is
 **not** the hourly `docs\DESKTOP_MIGRATION_BACKLOG.md`; nothing here is read by
 `scripts\work.cmd tick`, and no task starts until the owner approves Phase 1.

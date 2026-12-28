@@ -1,0 +1,85 @@
+GIT head=0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c commits=10 tracked_paths=698 dirty=5
+GIT DIRTY M docs/architecture/ARCHITECTURE_RECONCILIATION.md
+GIT DIRTY  M docs/phase0/IMPLEMENTATION_BACKLOG.md
+GIT DIRTY  D todo.md.txt
+GIT DIRTY ?? docs/manifest_v1/
+GIT DIRTY ?? docs/onboarding/
+TEST_INDEX files=159
+MANIFEST bytes=77439 sha256=0d31e84eca3aa5b0bea8775816127fe17e82db2fb9c055c75dc4747ac744bd02
+MANIFEST COUNT task=38
+MANIFEST COUNT engine=34
+MANIFEST COUNT core_agent=13
+MANIFEST COUNT specialist_profile=30
+MANIFEST COUNT skill=24
+MANIFEST COUNT workspace=17
+MANIFEST COUNT user_workflow=9
+MANIFEST COUNT release_gate=9
+MANIFEST COUNT owner_decision=8
+MANIFEST COUNT required_documentation=36
+MANIFEST TOTAL_ROWS_EXPECTED=218
+MANIFEST task_status_values=['not_started', 'ready', 'in_progress', 'blocked', 'implemented', 'verified', 'deferred', 'cancelled']
+MANIFEST component_status_values=['implemented_and_verified', 'implemented_not_verified', 'partial', 'missing', 'broken', 'blocked_by_owner', 'deferred']
+MANIFEST declared_task_statuses=['not_started']
+ENGINE_MATRIX rows=34 cols=['engine_id', 'engine', 'status', 'candidate_modules', 'modules_with_test_reference', 'owner_module', 'breadth', 'modules', 'persistence_tables_measured']
+ENGINE_MATRIX status_tally={'implemented_and_verified': 28, 'missing': 1, 'partial': 3, 'implemented_not_verified': 2}
+GAP_MAP rows=36 at_required_path=1 with_candidate=29 elsewhere=28 genuinely_absent=7
+FR_MATRIX rows=75 tally={'Partial': 11, 'Implemented': 63, 'Other': 1}
+ROADMAP releases=12 ids=['R0', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11']
+ROADMAP releases_starting_complete=12 ['R0', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11']
+ROADMAP releases_saying_empty_until_first_run=2
+RELEASE_GATE critical_glob_count=33
+RELEASE_GATE critical_test_files_expanded=73
+DESKTOP destinations=17 ids=['autopilot', 'brand', 'news', 'legal', 'research', 'knowledge', 'editorial', 'website', 'seo', 'linkedin', 'instagram', 'facebook', 'youtube', 'xthreads', 'calendar', 'analytics', 'system']
+EXPERTS profile_key_count=7 keys=['indian_law_regulation', 'finance_economics', 'accounting_audit_taxation', 'business_management', 'technology_automobiles', 'ai_ml', 'software_engineering']
+SOURCE_ID_CARRIER AGT-CORE-* occurrences=0 files=0
+SOURCE_ID_CARRIER AGT-*-specialist occurrences=0 files=0
+SOURCE_ID_CARRIER SKL-0nn occurrences=0 files=0
+SOURCE_ID_CARRIER UI-nn occurrences=0 files=0
+SOURCE_ID_CARRIER UJ-nn occurrences=0 files=0
+SOURCE_ID_CARRIER GATE-n occurrences=0 files=0
+SOURCE_ID_CARRIER OD-nn occurrences=0 files=0
+SOURCE_ID_CARRIER ENG-nn occurrences=0 files=0
+SOURCE_ID_CARRIER skill_substring occurrences=0 files=0
+DB bytes=69181440 tables=115 schema_migrations=['6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17'] naive_max=9 cast_max=17 user_version=0
+DB tables_with_zero_rows=89 tables_with_rows=26
+GATE_EVIDENCE r0 result=pass collected=3182 exit=0 checks=9/9 at=2026-12-17T03:08:01+00:00
+GATE_EVIDENCE r1 result=pass collected=3213 exit=0 checks=9/9 at=2026-12-17T05:12:07+00:00
+GATE_EVIDENCE r10 result=pass collected=3532 exit=0 checks=9/9 at=2026-12-18T14:40:26+00:00
+GATE_EVIDENCE r11 result=pass collected=3557 exit=0 checks=9/9 at=2026-12-18T17:02:00+00:00
+GATE_EVIDENCE r2 result=pass collected=3277 exit=0 checks=9/9 at=2026-12-17T09:01:57+00:00
+GATE_EVIDENCE r3 result=pass collected=3324 exit=0 checks=9/9 at=2026-12-17T12:14:35+00:00
+GATE_EVIDENCE r4 result=pass collected=3356 exit=0 checks=9/9 at=2026-12-17T14:47:55+00:00
+GATE_EVIDENCE r5 result=pass collected=3378 exit=0 checks=9/9 at=2026-12-17T18:42:30+00:00
+GATE_EVIDENCE r6 result=pass collected=3417 exit=0 checks=9/9 at=2026-12-18T00:45:48+00:00
+GATE_EVIDENCE r7 result=pass collected=3461 exit=0 checks=9/9 at=2026-12-18T05:00:52+00:00
+GATE_EVIDENCE r8 result=pass collected=3489 exit=0 checks=9/9 at=2026-12-18T09:49:29+00:00
+GATE_EVIDENCE r9 result=pass collected=3507 exit=0 checks=9/9 at=2026-12-18T11:53:24+00:00
+CHECKLIST engineering_ready=False counts={'fail': 1, 'pass': 7, 'pending_owner': 1, 'unmeasured': 0} digest=bfe7c6bcd58d generated_at=2026-12-18T17:33:40+00:00
+CHECKLIST ITEM slo_state state=fail detail=overall breached: met=3, at_risk=0, breached=1, unmeasured=4
+CHECKLIST ITEM owner_signoff state=pending_owner detail=not signed; the owner records it with `python -m lexbrief.hardening signoff --signer <name> --statement <text> --i-am-the-owner` after reading the checklist
+DOC_ENGINE_PAIRS asserted=8 ids_with_pairs=2
+DOC_ENGINE_PAIRS asserted=8 ids_with_pairs=2
+TASK_ENGINE_JOIN tasks=38 with_engines=37 repo_declared=2 derived=35 unmapped=1
+MATRIX_ROWS 218 TALLY {'task': 38, 'engine': 34, 'core_agent': 13, 'specialist_profile': 30, 'skill': 24, 'workspace': 17, 'user_workflow': 9, 'release_gate': 9, 'owner_decision': 8, 'required_documentation': 36}
+MATRIX_STATUS_TALLY {'verified': 13, 'implemented': 47, 'not_started': 3, 'blocked_by_owner': 4, 'partial': 34, 'implemented_not_verified': 2, 'missing': 91, 'pending': 17, 'blocked': 7}
+PENDING_ROWS 17
+ROW_COUNT_MATCH expected=218 actual=218 OK
+FILE _generate_backlog.py 17666 B sha b28988c033d37a62
+FILE _generate_backlog_log.txt 1026 B sha b499313b2417b28c
+FILE _generate_decisions.py 29026 B sha e1b0b38a599c8292
+FILE _generate_decisions_log.txt 1983 B sha c9eff2f994709d34
+FILE _generate_evidence_index.py 20583 B sha 36e8722ce4423147
+FILE _generate_evidence_index_log.txt 1272 B sha 7c6235ff3f10d56f
+FILE _generate_log.txt 6283 B sha fc61e8bfd8e2dd18
+FILE _generate_manifest_matrix.py 48143 B sha 555f34e394b3fbc7
+FILE _generate_manifest_matrix.py.sha256 64 B sha 09bb90b15771619f
+FILE _generate_queue_diagnosis.py 47696 B sha e6161ad70f9940a1
+FILE _generate_queue_diagnosis_log.txt 4397 B sha a93e02a17817b16b
+FILE _repro_snapshot.json 357 B sha 8f347a6e732481ba
+FILE CORRECTED_BACKLOG.md 41473 B sha e8357acd2dbaf8d1
+FILE EVIDENCE_INDEX.md 1655 B sha 6d5e2d72e0f615ac
+FILE MANIFEST_SOURCE_RECORD.md 2306 B sha c69314cf3e34d908
+FILE MANIFEST_TRACEABILITY_MATRIX.csv 297969 B sha 3eee5d8233674257
+FILE MANIFEST_TRACEABILITY_MATRIX.md 14655 B sha e283b1dd02fc0238
+FILE OWNER_DECISION_LIST.md 13317 B sha 6a20082503062c01
+FILE QUEUE_DIAGNOSIS.md 21718 B sha 2ef9147912f36039

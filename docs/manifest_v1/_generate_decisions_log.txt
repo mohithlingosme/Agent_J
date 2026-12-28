@@ -1,0 +1,22 @@
+RUN 2026-12-27T19:04:29+00:00 HEAD 0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c branch main commits 10
+STATUS_SHORT 'M docs/architecture/ARCHITECTURE_RECONCILIATION.md\n M docs/phase0/IMPLEMENTATION_BACKLOG.md\n D todo.md.txt\n?? docs/manifest_v1/\n?? docs/onboarding/'
+QUOTED queue open=55 targets=16 drain=7.50/2.18 oldest=383.79 backlog remaining=34 waves=16 exercise=25 verified=4
+RO_ASSERTION ok - writes refused (`attempt to write a readonly database`)
+JOB_STATUS_CENSUS {'deferred': 54, 'error': 5, 'ok': 11, 'queued': 1}
+OLDEST_OPEN_H 383.79452143500004 LAST_OK_DAYS 8.706322663981481
+OPEN_KINDS {'model.extraction': 49, 'model.brief': 2, 'model.pack-review': 1, 'model.caption': 1, 'model.brief-length-repair': 1, 'migration.claim': 1}
+MIGRATION_LEDGER rows=(12, 17, 6, '9') user_version=0
+TABLES 115
+CHECKLIST keys=['checklist_digest', 'counts', 'engineering_ready', 'evidence', 'generated_at', 'items', 'kind', 'model_calls'] states={'pass': 7, 'fail': 1, 'pending_owner': 1} engineering_ready=False signoff=None
+CHECKLIST_SHA 59601904b322d76c
+SCHEDULED_ROWS 2 raw='LexBrief Journalist|Ready|12/27/2026 23:22:52|12/28/2026 01:22:52|3221225786\nLexBrief Work Selector|Ready|12/28/2026 00:02:32|12/28/2026 01:02:32|0'
+CONSTANTS retry_min=30.0 cold_floor=1500 resident=256
+ENV_MATCHES ''
+MATRIX tasks=38 od=8 blocked=4 implemented=25 partial=3
+RELEASE_GATES 9 {'verified': 1, 'pending': 8}
+DESTINATIONS n=17 workspace_key_joins=0 ids=['autopilot', 'brand', 'news', 'legal', 'research', 'knowledge', 'editorial', 'website', 'seo', 'linkedin', 'instagram', 'facebook', 'youtube', 'xthreads', 'calendar', 'analytics', 'system']
+CATALOGUE n=67 Counter({'specialist_profile': 30, 'skill': 24, 'core_agent': 13})
+OTHER_TREE C:\Users\mohit\OneDrive\Desktop\Agent_j head=114e9d5 commits=2
+MERGE_BASE_PROBE 'fatal: Not a valid object name 114e9d5'
+FILE OWNER_DECISION_LIST.md 13188 B sha 4882734a9cf236df3504d0cf40d9a10ceb0045c9912d823dd77d86d015356774
+PENDING_ROWS 0

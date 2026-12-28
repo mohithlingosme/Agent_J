@@ -34,7 +34,7 @@ Acceptance requires each engine to have one owner module or a documented gap. Ow
 
 **No owner module - documented gap:** ENG-05 (Skill Execution).
 
-ENG-05 is the only unimplemented engine. The manifest's SKL-001..SKL-024 skill library, their versioning and their execution contract therefore have no carrier in this tree; that is P1-04 work, not a naming variation of existing code.
+ENG-05 is the only unimplemented engine. The manifest's SKL-001..SKL-024 skill library, their versioning and their execution contract therefore have no carrier in this tree; that is **`M-P4-02` work** (the manifest's "skill registry" task), not a naming variation of existing code. *Citation corrected 2026-12-27: this line previously read "P1-04 work", which is wrong under both readings — `M-P1-04` in the master manifest is the frontend Settings surface, and `P1-04` in the retired `docs/phase0/IMPLEMENTATION_BACKLOG.md` is a different task again. See `docs/manifest_v1/MANIFEST_TRACEABILITY_MATRIX.csv`. The gap itself is unchanged.*
 
 **Engineered but narrow - exactly one candidate module:** ENG-07 (Prompt Engineering, `ai/prompts.py`), ENG-08 (Memory, `studio/knowledge.py`), ENG-18 (Cross-domain Synthesis, `studio/research.py`), ENG-34 (Notification, `notifications.py`).
 

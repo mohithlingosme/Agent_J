@@ -1,0 +1,56 @@
+URI file:C:/LexBrief/data/lexbrief.db?mode=ro
+READONLY_ASSERT ok - writes refused (`attempt to write a readonly database`)
+DB_BYTES 69181440 MTIME 2026-12-27T18:32:12+00:00
+DEFERRED_BY_KIND {"model.brief": 2, "model.brief-length-repair": 1, "model.caption": 1, "model.extraction": 49, "model.pack-review": 1}
+JOBS_ALL {"deferred": 54, "error": 5, "ok": 11, "queued": 1}
+OPEN_JOBS 55
+OLDEST 2026-12-11T19:16:49+00:00 AGE_HOURS 383.79
+NEWEST 2026-12-27T12:31:15+00:00 AGE_HOURS 6.55
+ATTEMPTS [0] MAX_ATTEMPTS [0] PRIORITY [40, 100] TIMEOUT [0.0]
+LEASE_OWNER {"<empty>": 55}
+ERROR_NON_NULL 0
+DUE 55 NOT_DUE 0 NOW 2026-12-27T19:04:27+00:00
+REASONS {"client refusal: inference headroom at 256 MB": 4, "pre-check FREE_BUT_QUEUED": 38, "pre-check TEMPORARILY_UNAVAILABLE": 12, "stale claim text (no live lease)": 1}
+EMBEDDED_FLOOR {"inference headroom 256 MB": 8, "load floor 1500 MB": 2, "no client reason quoted inside": 45}
+NESTING {"inside a pre-check row": 6, "same row": 4}
+HEADROOM_ROWS 8
+INNER_CAUSES {"('FREE_BUT_QUEUED', 'brief-length-repair', 'client refused: 256 MB resident headroom')": 1, "('FREE_BUT_QUEUED', 'caption', 'client refused: 1500 MB cold-load floor')": 2, "('FREE_BUT_QUEUED', 'extraction', 'client refused: 256 MB resident headroom')": 1, "('FREE_BUT_QUEUED', 'extraction', 'echo of a prior pre-check status (no new attempt text)')": 34, "('TEMPORARILY_UNAVAILABLE', 'extraction', 'model answered, JSON did not parse')": 9, "('TEMPORARILY_UNAVAILABLE', 'extraction', 'model degraded: token repeat limit')": 3}
+TU_ROWS 12 TU_PARSE 9 TU_REPEAT 3 TU_MEMO 0 ECHO 34
+ENV_OVERRIDE None
+STALE_CLAIM_ROWS 1 [('mig_P02-01', 'migration.claim')]
+TARGETS 16 JOBS_WITH_TARGET 18 UNPARSED 0 NO_TARGET 1
+DUPLICATED_TARGETS 2 ROWS_ON_THEM 40
+KEY_SHAPES {"content `job_model_<digest>`": 16, "other": 1, "random `job_<12>`": 38}
+KEY_SPLIT rand=38@('2026-12-11T19:16:49+00:00', '2026-12-12T12:42:10+00:00') content=16@('2026-12-12T18:35:42+00:00', '2026-12-27T12:31:15+00:00')
+SPLIT_SPANS_DAYS random=0.73 content=14.75
+ROWS_PER_TARGET random=19.00 content=1.07
+REMINT_GAP_MIN_MEDIAN 39.45
+TARGET_RESOLVE evt=14/14 brf=2/2 UNRESOLVED=0
+TARGETS_WITH_CLAIMS 12/14 TOTAL_CLAIMS_ON_TARGETS 221
+PROVIDER_CALLS rows=306 with_duration=306 status={"deferred": 41, "error": 31, "ok": 229, "unavailable": 5} sum_cost_inr=0.0
+DURATION median=491.024 mean=572.593 p10=0.011 p90=1184.268 n=306
+DURATION_OK n=229 median=493.775
+DRAIN_HOURS_ALL 7.50 DRAIN_HOURS_TARGETS 2.18 DRAIN_HOURS_OKMED 7.54
+SCHEDULED_JOBS_CSV rows=2 cols=['task_path', 'name', 'state', 'last_run', 'next_run', 'last_result', 'action_and_trigger']
+SCHEDULED_TASKS_STDERR <none>
+SCHEDULED_TASKS LexBrief Journalist|Ready|2026-12-27T23:22:52|2026-12-28T01:22:52|3221225786 ;; LexBrief Work Selector|Ready|2026-12-28T00:02:32|2026-12-28T01:02:32|0
+LIVE_SCHED_ROWS 2
+NONZERO_EXIT [('LexBrief Journalist', '3221225786')]
+LAST_OK_FINISH 2026-12-19T02:07:23+00:00 OK_ROWS 11 RECENT [('2026-12-19T02:07:23+00:00', 'instagram'), ('2026-12-16T05:36:56+00:00', 'instagram'), ('2026-12-16T05:23:29+00:00', 'instagram')]
+DAYS_SINCE_LAST_OK 8.70631454263889 LIVE_SCHED_ROWS 2
+SIDECARS {"lexbrief.db": 69181440, "lexbrief.db-shm": 32768, "lexbrief.db-wal": 0}
+STMT_CENSUS {"select": 19}
+CITATION lexbrief/ai/client.py:37 token='RESIDENT_MIN_FREE_MB = 256' exact=True nearby=True
+CITATION lexbrief/config.py:39 token='DEFAULT_MIN_FREE_RAM_MB = 1500' exact=True nearby=True
+CITATION lexbrief/providers/checks.py:261 token='FREE_BUT_QUEUED' exact=True nearby=True
+CITATION lexbrief/providers/checks.py:130 token='min_free_mb=int(settings.min_free_ram_mb)' exact=True nearby=True
+CITATION lexbrief/jobs.py:255 token='def defer' exact=True nearby=True
+CITATION lexbrief/jobs.py:515 token='def due' exact=True nearby=True
+CITATION lexbrief/ai/gateway.py:312 token='retry_in_minutes: float = 30.0' exact=True nearby=True
+CITATION lexbrief/budget.py:43 token='BUDGET_INR' exact=True nearby=True
+CITATION lexbrief/ai/gateway.py:103 token='QUEUE_JOB_PREFIX' exact=True nearby=True
+CITATION lexbrief/hardening.py:99 token='queue_backlog' exact=True nearby=True
+CITATION lexbrief/ai/gateway.py:875 token='def drain' exact=True nearby=True
+CITATIONS 11 ALL_OK
+FILE QUEUE_DIAGNOSIS.md 21432 B sha 7ef575d4ad0fcfbbf1d0a89a87ad5e66c94c42063844044bd85b00ae2e24d670
+OPEN_JOBS_FINAL 55 TARGETS 16 AGE_HOURS 383.79

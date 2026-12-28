@@ -1,0 +1,16 @@
+{
+ "run_at": "2026-12-27T19:04:31+00:00",
+ "rows": 218,
+ "csv_sha": "3eee5d82336742579b4fa0b5ee741392ff0606944521267f693381c512c1dee6",
+ "status_tally": {
+  "verified": 13,
+  "implemented": 47,
+  "not_started": 3,
+  "blocked_by_owner": 4,
+  "partial": 34,
+  "implemented_not_verified": 2,
+  "missing": 91,
+  "pending": 17,
+  "blocked": 7
+ }
+}

@@ -1,0 +1,15 @@
+RUN 2026-12-27T19:04:31+00:00 HEAD 0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c commits 10
+CENSUS total=218 match=True tally={'task': 38, 'engine': 34, 'core_agent': 13, 'specialist_profile': 30, 'skill': 24, 'workspace': 17, 'user_workflow': 9, 'release_gate': 9, 'owner_decision': 8, 'required_documentation': 36}
+CATALOGUE_COUNTS logical_engine_catalogue=34 core_agent_catalogue=13 domain_specialist_profiles=30 skill_catalogue=24 workspaces=17 primary_user_workflows=9 task_plan=38 release_gates=9 owner_decisions_required=8 required_documentation=36
+ORPHANS source_ids=218 matrix_ids=218 orphans=0 []
+DEPS_DANGLING 0
+EVIDENCE_PATHS missing=0 []
+RELEASE_REFS 0 []
+CAP_GUARD violations=0 []
+GENERATORS 4 stamp_source=3/4
+STAMPS {'CORRECTED_BACKLOG.md': '0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c', 'OWNER_DECISION_LIST.md': '0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c', 'QUEUE_DIAGNOSIS.md': '0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c', 'EVIDENCE_INDEX.md': '0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c'}
+ARTEFACTS 18
+SPOT_CHECK rows=7 fails=0 []
+REPRO prior_run=2026-12-27T19:03:48+00:00 csv_sha_changed=True status_tally_same=True prior_rows=218 rows=218
+FILE EVIDENCE_INDEX.md 9256 B sha 307ed65d86739493bee254ed140a2b8d5c629c617cc662f75986ea7550696c23
+FAILS 0

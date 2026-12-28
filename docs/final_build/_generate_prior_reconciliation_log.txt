@@ -1,0 +1,46 @@
+RUN 2026-12-28T05:37:25+00:00 HEAD 0d68f3b952ba2ad7fa3fb4aa354d81ecfbb3a72c branch main commits 10
+STATUS_PORCELAIN 'M docs/architecture/ARCHITECTURE_RECONCILIATION.md\n M docs/phase0/IMPLEMENTATION_BACKLOG.md\n D todo.md.txt\n?? docs/final_build/\n?? docs/manifest_v1/\n?? docs/onboarding/'
+TRACKED_COUNT 698
+MANIFEST C:\Users\mohit\Downloads\LexBrief_Final_Build_and_Validation_Plan.json 74803 B sha256 c241264a5d8aae6b
+PRIOR_TASKS_JSON 77439 B sha256 0d31e84eca3aa5b0
+FB_TASKS 27 FB-00,FB-01,FB-02,FB-03,FB-04,FB-05,FB-06,FB-07,FB-08,FB-09,FB-10,FB-11,FB-12,FB-13,FB-14,FB-15,FB-16,FB-17,FB-18,FB-19,FB-20,FB-21,FB-22,FB-23,FB-24,FB-25,FB-26
+FB_PHASES 10 FB_PRIORITY {'P0': 23, 'P1': 4} FB_STATUS ['to_be_reconciled_with_qoder_execution_state']
+RFG ['RFG-0', 'RFG-1', 'RFG-2', 'RFG-3', 'RFG-4', 'RFG-5', 'RFG-6'] UJ 12 VS 6 VOCAB 11 MODES ['mocked_unit_or_contract', 'isolated_integration', 'staging_or_sandbox_live', 'production_live_verified']
+SECTIONS dropped=18 carried=5
+MATRIX rows=218 cols=27
+CATALOGUE_SET_EQUALITY {'core_agent': True, 'specialist_profile': True, 'skill': True}
+GIT_GREX lexbrief/ AGT-CORE   -> no hits
+GIT_GREX lexbrief/ AGT-LAW    -> no hits
+GIT_GREX lexbrief/ AGT-FIN    -> no hits
+GIT_GREX lexbrief/ AGT-ACC    -> no hits
+GIT_GREX lexbrief/ AGT-BIZ    -> no hits
+GIT_GREX lexbrief/ AGT-TECH   -> no hits
+GIT_GREX lexbrief/ AGT-AI     -> no hits
+GIT_GREX lexbrief/ AGT-AUTO   -> no hits
+GIT_GREX lexbrief/ SKL-0      -> no hits
+MODULES_MENTIONING_SKILL none
+LEXBRIEF_MODULE_COUNT 214
+DB_TABLES 115 NOTE mode=ro, write refused (attempt to write a readonly database)
+CARRIER_TABLES {'agents': 0, 'skills': None, 'prompts': None, 'domain_specialist_profiles': None, 'agent_runs': 338, 'providers': 19, 'secret_refs': 0, 'budget_ledger': 0, 'model_prices': 3, 'provider_calls': 312, 'schema_migrations': 12, 'jobs': 71}
+AGT_CORE_IN_DB_TOTAL 0
+JOB_TIME_COLS ['status', 'attempts', 'created_at', 'started_at', 'finished_at', 'updated_at', 'lease_expires_at', 'heartbeat_at', 'max_attempts', 'timeout_seconds']
+ENVSETTINGS_KNOWN_KEYS {'LEXBRIEF_MODEL_PROVIDER': False, 'LEXBRIEF_CLOUD_MODEL': False, 'LEXBRIEF_CLOUD_CREDENTIAL': False, 'LEXBRIEF_FX_INR_PER_USD': False, 'LEXBRIEF_CLOUD_BASE_URL': False, 'LEXBRIEF_CLOUD_SECRETS_DIR': False}
+DOTENV_PRESENT False DOTENV_EXAMPLE_VARS 17
+SECOND_TREE_HEAD 114e9d5
+JOIN_BASIS_TALLY {'absent': 142, 'genuine': 67, 'COLLIDED': 9}
+ASSERTED_JOINS 67/218
+SUBSTRING_COINCIDENCES 0 []
+COLLISIONS 9 ['UJ-01', 'UJ-02', 'UJ-03', 'UJ-04', 'UJ-05', 'UJ-06', 'UJ-07', 'UJ-08', 'UJ-09']
+CATALOGUE_NAME_AGREEMENT {'core_agent': '13/13', 'specialist_profile': '30/30', 'skill': '24/24'}
+FB00_DELIVERABLES {'docs/final_build/PRIOR_EXECUTION_RECONCILIATION.md': True, 'docs/final_build/PRIOR_TASK_STATUS_MATRIX.csv': True, 'docs/final_build/OPEN_GAPS_AND_BLOCKERS.md': True}
+REQUIRED_OUTPUTS present_now=1/19
+CSV_ROWS 218
+V11_TALLY {'working_with_limitations': 85, 'not_implemented': 18, 'deferred': 11, 'partially_implemented': 6, 'verified_working': 5, 'proposed': 67, 'unknown': 26}
+PRIOR_TALLY {'verified': 13, 'implemented': 47, 'not_started': 3, 'blocked_by_owner': 4, 'partial': 34, 'implemented_not_verified': 2, 'missing': 91, 'pending': 17, 'blocked': 7}
+MODE_TALLY {"none (the manifest's four modes do not cover an untested row)": 150, 'isolated_integration': 67, 'mocked_unit_or_contract': 1}
+UNMAPPED_TO_FB 151
+WROTE PRIOR_EXECUTION_RECONCILIATION.md 19399 B
+WROTE OPEN_GAPS_AND_BLOCKERS.md 6499 B
+CROSSWALK_RULE_SUM 218 of 218 rows
+PENDING_ROWS 0
+PENDING_PRIOR_STATUSES 17 -> {('user_workflow', 'unknown', "this ID is reused by the new manifest for a different journey, so neither register's status transfers"): 9, ('release_gate', 'not_implemented', 'named across'): 8}
